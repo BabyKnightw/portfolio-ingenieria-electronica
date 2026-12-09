@@ -1,0 +1,468 @@
+﻿\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+
+\title[U-KAN]{U-KAN: una U-Net con redes Kolmogorov-Arnold}
+\subtitle{SegmentaciÃ³n y generaciÃ³n de imÃ¡genes mÃ©dicas}
+\author{PresentaciÃ³n basada en Li et al.}
+\institute[]{AAAI 2025 \,--\, arXiv:2406.02918}
+\date{}
+
+\newcommand{\best}[1]{\textbf{#1}}
+
+\begin{document}
+
+% ------------------------------------------------------------
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Contenido}
+  \tableofcontents
+\end{frame}
+
+% ============================================================
+\section{MotivaciÃ³n}
+
+\begin{frame}{Problema: los backbones tipo U-Net}
+  \begin{itemize}
+    \item La U-Net es el backbone estÃ¡ndar en segmentaciÃ³n mÃ©dica y en modelos de difusiÃ³n.
+    \item Variantes con \textbf{transformers}, \textbf{MLPs} o \textbf{Mamba} mejoran el contexto global, pero:
+    \begin{itemize}
+      \item Usan nÃºcleos convencionales (convoluciÃ³n, atenciÃ³n, MLP) que modelan patrones de forma esencialmente \textbf{lineal} entre canales.
+      \item Son \textbf{cajas negras}: poca interpretabilidad, un riesgo en decisiones clÃ­nicas.
+    \end{itemize}
+    \item Los transformers, ademÃ¡s, tienden a sobreajustar con pocos datos.
+  \end{itemize}
+  \vspace{0.4em}
+  \begin{alertblock}{Idea del paper}
+    Reemplazar el bloque MLP en las capas profundas de la U-Net por una capa \textbf{KAN} (Kolmogorov-Arnold Network) sobre caracterÃ­sticas tokenizadas.
+  \end{alertblock}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{MLP vs.\ KAN}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{MLP}
+      \begin{itemize}
+        \item Pesos lineales $W$ en las aristas.
+        \item ActivaciÃ³n fija $\sigma$ en los nodos.
+      \end{itemize}
+      \[
+        \mathrm{MLP}(\mathbf{Z}) = (W_{K-1}\circ\sigma\circ\cdots\circ\sigma\circ W_0)\,\mathbf{Z}
+      \]
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{KAN}
+      \begin{itemize}
+        \item \textbf{Activaciones aprendibles} $\phi_{q,p}(\cdot)$ en las aristas.
+        \item Sin matrices de pesos lineales.
+      \end{itemize}
+      \[
+        \mathrm{KAN}(\mathbf{Z}) = (\Phi_{K-1}\circ\cdots\circ\Phi_{0})\,\mathbf{Z}
+      \]
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  Cada capa KAN con $n_{in}$ entradas y $n_{out}$ salidas tiene $n_{in}\times n_{out}$ funciones aprendibles:
+  \[
+    \Phi=\{\phi_{q,p}\},\quad p=1,\dots,n_{in},\; q=1,\dots,n_{out}
+  \]
+  Inspiradas en el teorema de representaciÃ³n de Kolmogorov-Arnold, prometen \textbf{igual o mejor rendimiento con menos parÃ¡metros} y mÃ¡s interpretabilidad.
+\end{frame}
+
+% ============================================================
+\section{Arquitectura}
+
+\begin{frame}{Arquitectura general de U-KAN}
+  \centering
+  \begin{tikzpicture}[scale=0.88, transform shape,
+    cb/.style={draw, fill=orange!25, rounded corners=1pt, minimum width=0.55cm, inner sep=0pt},
+    kb/.style={draw, fill=green!30, rounded corners=1pt, minimum width=1.0cm, minimum height=0.8cm, font=\scriptsize},
+    arr/.style={-{Stealth[length=2mm]}, thick},
+    skip/.style={dashed, gray, -{Stealth[length=2mm]}},
+    lab/.style={font=\tiny, align=center}]
+    % Encoder convolucional
+    \node[cb, minimum height=2.6cm] (c1) at (0,0) {};
+    \node[cb, minimum height=2.0cm] (c2) at (1.3,0) {};
+    \node[cb, minimum height=1.4cm] (c3) at (2.6,0) {};
+    % Tok-KAN
+    \node[kb] (e1) at (4.0,-0.9) {Tok-KAN};
+    \node[kb] (e2) at (5.3,-1.9) {Tok-KAN};
+    \node[kb] (d2) at (7.0,-1.9) {Tok-KAN};
+    \node[kb] (d1) at (8.3,-0.9) {Tok-KAN};
+    % Decoder convolucional
+    \node[cb, minimum height=1.4cm] (c3p) at (9.6,0) {};
+    \node[cb, minimum height=2.0cm] (c2p) at (10.9,0) {};
+    \node[cb, minimum height=2.6cm] (c1p) at (12.2,0) {};
+    % Entrada y salida
+    \node[lab] (in) at (-1.3,0) {Imagen\\$H\times W\times C_0$};
+    \node[lab] (out) at (13.6,0) {Predicci\'on\\$H\times W\times C_0$};
+    % Flechas
+    \draw[arr] (in) -- (c1);
+    \draw[arr] (c1) -- (c2);
+    \draw[arr] (c2) -- (c3);
+    \draw[arr] (c3.east) -- (e1.west);
+    \draw[arr] (e1.east) -| (e2.north);
+    \draw[arr] (e2) -- (d2);
+    \draw[arr] (d2.north) |- (d1.west);
+    \draw[arr] (d1.east) -- (c3p.west);
+    \draw[arr] (c3p) -- (c2p);
+    \draw[arr] (c2p) -- (c1p);
+    \draw[arr] (c1p) -- (out);
+    % Skip connections
+    \draw[skip] (c1.north) -- ++(0,0.3) -| (c1p.north);
+    \draw[skip] (c2.north) -- ++(0,0.3) -| (c2p.north);
+    \draw[skip] (c3.north) -- ++(0,0.3) -| (c3p.north);
+    \draw[skip] (e1.north) -- ++(0,0.3) -| (d1.north);
+    % Etiquetas de resolucion
+    \node[lab] at (0,-1.75) {$\frac{H}{2}\!\times\!\frac{W}{2}$\\$C_1$};
+    \node[lab] at (1.3,-1.45) {$\frac{H}{4}\!\times\!\frac{W}{4}$\\$C_2$};
+    \node[lab] at (2.6,-1.15) {$\frac{H}{8}\!\times\!\frac{W}{8}$\\$C_3$};
+    \node[lab] at (4.0,-1.75) {$\frac{H}{16}\!\times\!\frac{W}{16}$\\$D_1$};
+    \node[lab] at (5.3,-2.75) {$\frac{H}{32}\!\times\!\frac{W}{32}$\\$D_2$};
+    \node[lab] at (7.0,-2.75) {$\frac{H}{32}\!\times\!\frac{W}{32}$\\$D_2$};
+    \node[lab] at (8.3,-1.75) {$\frac{H}{16}\!\times\!\frac{W}{16}$\\$D_1$};
+    \node[lab] at (9.6,-1.15) {$\frac{H}{8}\!\times\!\frac{W}{8}$\\$C_3$};
+    \node[lab] at (10.9,-1.45) {$\frac{H}{4}\!\times\!\frac{W}{4}$\\$C_2$};
+    \node[lab] at (12.2,-1.75) {$\frac{H}{2}\!\times\!\frac{W}{2}$\\$C_1$};
+    % Leyenda
+    \node[cb, minimum height=0.4cm] at (3.0,-3.7) {};
+    \node[lab, anchor=west] at (3.3,-3.7) {Bloque convolucional};
+    \node[kb, minimum height=0.4cm, minimum width=0.55cm] at (6.3,-3.7) {};
+    \node[lab, anchor=west] at (6.6,-3.7) {Bloque Tok-KAN};
+    \draw[skip] (8.7,-3.7) -- (9.4,-3.7);
+    \node[lab, anchor=west] at (9.5,-3.7) {Skip connection};
+  \end{tikzpicture}
+  \vspace{0.3em}
+
+  {\small 3 bloques convolucionales + 2 bloques Tok-KAN en el codificador; el decodificador es sim\'etrico.}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Fase convolucional}
+  \begin{itemize}
+    \item Cada bloque: \textbf{Conv $3\times3$} (stride 1, padding 1) $\to$ \textbf{BatchNorm} $\to$ \textbf{ReLU}.
+    \item En el codificador se a\~nade \emph{max-pooling} $2\times2$ (resoluci\'on a la mitad); en el decodificador se duplica.
+    \item Se usan $L=3$ bloques:
+  \end{itemize}
+  \[
+    \mathbf{X}_\ell = \mathrm{Pool}\big(\mathrm{Conv}(\mathbf{X}_{\ell-1})\big),\qquad \mathbf{X}_0=\mathbf{I}\in\mathbb{R}^{H_0\times W_0\times C_0}
+  \]
+  \begin{itemize}
+    \item Canales por bloque: $C_1, C_2, C_3$ (en el modelo base: 128, 160, 256).
+    \item La convoluci\'on se mantiene donde importa el detalle espacial fino; la KAN se aplica en niveles profundos, cerca del cuello de botella.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Bloque Tok-KAN}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{enumerate}
+        \item \textbf{Tokenizaci\'on}: el mapa $\mathbf{X}_L$ se divide en $N=\frac{H_L W_L}{P^2}$ parches de $P\times P$ y se proyecta a un espacio de dimensi\'on $D$ con una convoluci\'on de kernel 3 (aporta informaci\'on posicional, sin codificaci\'on posicional expl\'icita).
+        \item \textbf{Capas KAN} (3 en el modelo base).
+        \item \textbf{DwConv} depthwise + BN + ReLU.
+        \item \textbf{Residual} + \textbf{LayerNorm}.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Salida del bloque $k$}
+        \[
+          \mathbf{Z}_k = \mathrm{LN}\big(\mathbf{Z}_{k-1} + \mathrm{DwConv}(\mathrm{KAN}(\mathbf{Z}_{k-1}))\big)
+        \]
+      \end{block}
+      \vspace{0.3em}
+      \small Con $K=2$ bloques Tok-KAN en el codificador y 2 en el decodificador.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Decodificador y funci\'on de p\'erdida}
+  \begin{itemize}
+    \item Arquitectura en U con \textbf{skip connections} por concatenaci\'on:
+  \end{itemize}
+  \[
+    \mathbf{X}'_\ell = \mathrm{Cat}\big(\mathbf{X}'_{\ell+1},\,\mathbf{X}_\ell\big),\qquad
+    \mathbf{Z}'_k = \mathrm{Cat}\big(\mathbf{Z}'_{k+1},\,\mathbf{Z}_k\big)
+  \]
+  \begin{itemize}
+    \item Los skips recuperan detalle de bajo nivel; el codificador extrae informaci\'on de alto nivel.
+    \item P\'erdida de segmentaci\'on: entrop\'ia cruzada por p\'ixel
+    $\mathcal{L}_{Seg}=\mathrm{CE}(Y,\text{U-KAN}(I))$.
+    \item En la implementaci\'on se usa \textbf{BCE + Dice}.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Diffusion U-KAN}
+  \begin{itemize}
+    \item Se usa U-KAN como \textbf{predictor de ruido} en DDPM: $\epsilon_t=\text{U-KAN}(I_t,t)$, con $T=1000$.
+    \item Dos modificaciones respecto a la versi\'on de segmentaci\'on:
+    \begin{enumerate}
+      \item \textbf{Embedding de tiempo} en cada bloque; se eliminan DwConv y residuales:
+      \[
+        \mathbf{Z}_k = \mathrm{LN}\big(\mathrm{KAN}(\mathbf{Z}_{k-1})\big) + F\big(\mathrm{TE}(t)\big)
+      \]
+      \item El objetivo pasa a ser el ruido (p\'erdida MSE):
+      \[
+        \mathcal{L}_{Diff} = \big\|\epsilon_t - \text{U-KAN}(I_t,t)\big\|^2
+      \]
+    \end{enumerate}
+    \item El muestreo usa el algoritmo DDPM est\'andar con la red ya entrenada.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Experimentos}
+
+\begin{frame}{Datasets y configuraci\'on}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \textbf{Datasets}
+      \begin{itemize}
+        \item \textbf{BUSI}: ecograf\'ias de mama (647 im\'agenes, $256\times256$).
+        \item \textbf{GlaS}: histolog\'ia (165 im\'agenes, $512\times512$).
+        \item \textbf{CVC-ClinicDB}: p\'olipos en colonoscop\'ia ($256\times256$).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \textbf{Segmentaci\'on}
+      \begin{itemize}
+        \item RTX 4090, PyTorch, Adam, $\text{lr}=10^{-4}$, cosine annealing.
+        \item Batch 8, 400 \'epocas, split 80/20.
+        \item Resultados: promedio de 3 corridas.
+        \item M\'etricas: IoU, F1, GFLOPs, par\'ametros.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.5em}
+  \textbf{Generaci\'on}: im\'agenes de $64\times64$, 1000 \'epocas, 2048 muestras; m\'etricas FID (menor es mejor) e IS (mayor es mejor).
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Segmentaci\'on: IoU por dataset}
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    M\'etodo & BUSI & GlaS & CVC \\
+    \midrule
+    U-Net       & 57.22 & 86.66 & 83.79 \\
+    Att-UNet    & 55.18 & 86.84 & 84.52 \\
+    U-Net++     & 57.41 & 87.07 & 84.61 \\
+    U-NeXt      & 59.06 & 84.51 & 74.83 \\
+    Rolling-UNet& 61.00 & 86.42 & 82.87 \\
+    U-Mamba     & 61.81 & 87.01 & 84.79 \\
+    \midrule
+    \best{U-KAN (propuesto)} & \best{63.38} & \best{87.64} & \best{85.05} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.8em}
+  \small U-KAN obtiene el mejor IoU en los tres datasets. En BUSI la desviaci\'on est\'andar es alta ($\pm 2.83$), as\'i que las diferencias con U-Mamba son modestas.
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Precisi\'on vs.\ eficiencia}
+  \centering
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    M\'etodo & IoU prom. & GFLOPs & Par\'ametros (M) \\
+    \midrule
+    U-Net        & 75.89 & 524.2 & 34.53 \\
+    Att-UNet     & 75.51 & 533.1 & 34.9 \\
+    U-Net++      & 76.36 & 1109  & 36.6 \\
+    U-NeXt       & 72.80 & \best{4.58} & \best{1.47} \\
+    Rolling-UNet & 76.76 & 16.82 & 1.78 \\
+    U-Mamba      & 77.87 & 2087  & 86.3 \\
+    \midrule
+    \best{U-KAN} & \best{78.69} & 14.02 & 6.35 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.8em}
+  \begin{itemize}
+    \item Frente a U-Net: $+2.8$ puntos de IoU con $\approx 37\times$ menos GFLOPs.
+    \item Solo U-NeXt es m\'as liviano, pero pierde $\approx 5.9$ puntos de IoU.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Generaci\'on: Diffusion U-Net vs.\ Diffusion U-KAN}
+  \centering
+  \scriptsize
+  \begin{tabular}{llcccccc}
+    \toprule
+    & & \multicolumn{2}{c}{BUSI} & \multicolumn{2}{c}{GlaS} & \multicolumn{2}{c}{CVC} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+    M\'etodo & Bloque central & FID$\downarrow$ & IS$\uparrow$ & FID$\downarrow$ & IS$\uparrow$ & FID$\downarrow$ & IS$\uparrow$ \\
+    \midrule
+    Diffusion U-Net & ResBlock+Attn & 116.52 & 2.54 & 42.65 & 2.45 & 49.30 & 2.65 \\
+                    & Identity      & 124.46 & 2.71 & 42.63 & 2.41 & 50.42 & 2.49 \\
+                    & MLP           & 104.95 & 2.59 & 44.21 & 2.43 & 51.16 & 2.69 \\
+    \midrule
+    \best{Diffusion U-KAN} & KANBlock & \best{101.93} & \best{2.76} & \best{41.55} & \best{2.46} & \best{46.34} & \best{2.75} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{1em}
+  \normalsize
+  Mejor FID en los tres datasets. En IS la ventaja es peque\~na (p.\,ej., GlaS: 2.46 vs.\ 2.45).
+\end{frame}
+
+% ============================================================
+\section{An\'alisis}
+
+\begin{frame}{Ablaciones (1/2): n\'umero de capas y KAN vs.\ MLP}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \textbf{N\'umero de capas KAN}\\[0.4em]
+      \small
+      \begin{tabular}{lccc}
+        \toprule
+        \#KAN & IoU & F1 & GFLOPs \\
+        \midrule
+        1 & 64.20 & 77.81 & 13.97 \\
+        2 & 64.56 & 78.01 & 14.00 \\
+        \best{3} & \best{65.26} & \best{78.75} & 14.02 \\
+        4 & 64.72 & 78.35 & 14.05 \\
+        5 & 64.86 & 78.42 & 14.07 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \centering
+      \textbf{KAN vs.\ MLP (3 capas)}\\[0.4em]
+      \small
+      \begin{tabular}{lccc}
+        \toprule
+        Configuraci\'on & IoU & F1 & GFLOPs \\
+        \midrule
+        \best{KAN$\times$3} & \best{65.26} & \best{78.75} & 14.02 \\
+        MLP+KAN+KAN & 64.12 & 77.86 & 14.29 \\
+        KAN+MLP+KAN & 63.82 & 77.58 & 14.29 \\
+        KAN+KAN+MLP & 64.30 & 77.95 & 14.29 \\
+        MLP$\times$3 & 63.49 & 77.07 & 14.84 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{1em}
+  \begin{itemize}
+    \item 3 capas KAN es el punto \'optimo.
+    \item Sustituir capas KAN por MLP empeora el rendimiento y aumenta ligeramente el costo.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Ablaciones (2/2): escala del modelo}
+  \centering
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    Modelo & $(C_1,C_2,C_3)$ & IoU & F1 & GFLOPs \\
+    \midrule
+    U-KAN-S & (64, 96, 128)   & 64.62 & 78.28 & 3.74 \\
+    \best{U-KAN (base)} & (128, 160, 256) & 65.26 & 78.75 & 14.02 \\
+    U-KAN-L & (256, 320, 512) & 66.01 & 79.09 & 55.11 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{1em}
+  \begin{itemize}
+    \item A mayor n\'umero de canales, mejor rendimiento (comportamiento tipo \emph{scaling law}).
+    \item Se eligi\'o el modelo base como compromiso entre precisi\'on y costo.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Interpretabilidad}
+  \begin{itemize}
+    \item Se compara la activaci\'on por canal con la m\'ascara real mediante el \textbf{Plausibility IoU} (mayor es mejor).
+    \item Con capas KAN, las regiones activadas coinciden mucho mejor con el tumor:
+  \end{itemize}
+  \vspace{0.5em}
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    Ejemplo (BUSI) & Sin KAN & Con KAN \\
+    \midrule
+    Imagen 1 & 48.15 & \best{60.25} \\
+    Imagen 2 & 36.71 & \best{61.70} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.8em}
+  \raggedright
+  \small Es evidencia cualitativa sobre dos ejemplos; el paper no ofrece un an\'alisis cuantitativo sobre todo el conjunto.
+\end{frame}
+
+% ============================================================
+\section{Conclusiones}
+
+\begin{frame}{Cu\'ando considerar U-KAN}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Fortalezas}
+      \begin{itemize}
+        \item Mejor IoU/F1 que U-Net, U-Mamba y otras variantes en los 3 datasets.
+        \item Muy bajo costo: 14 GFLOPs y 6.35M de par\'ametros.
+        \item Se integra como reemplazo del bloque profundo de una U-Net convolucional.
+        \item Funciona tambi\'en como predictor de ruido en difusi\'on.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Limitaciones}
+      \begin{itemize}
+        \item Solo 3 datasets m\'edicos 2D peque\~nos y 3 corridas por experimento.
+        \item No se eval\'ua clasificaci\'on ni datasets grandes.
+        \item No se reportan tiempos de entrenamiento ni inferencia.
+        \item U-NeXt y Rolling-UNet son m\'as livianos en par\'ametros.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Conclusiones}
+  \begin{itemize}
+    \item U-KAN es el primer intento de integrar KAN en el backbone U-Net, mediante un bloque \textbf{Tok-KAN} compatible con convoluciones.
+    \item Logra \textbf{m\'as precisi\'on con mucho menos c\'omputo} que U-Net y U-Mamba en segmentaci\'on m\'edica.
+    \item Como predictor de ruido en difusi\'on, mejora el FID frente a variantes de U-Net.
+    \item Las ablaciones muestran que las capas KAN aportan m\'as que MLPs equivalentes.
+    \item \textbf{Trabajo futuro}: datos temporales, gen\'omicos y representaciones 3D.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Referencias}
+  \footnotesize
+  \begin{itemize}
+    \item C.\ Li, X.\ Liu, W.\ Li, C.\ Wang, H.\ Liu, Y.\ Liu, Z.\ Chen, Y.\ Yuan. \emph{U-KAN Makes Strong Backbone for Medical Image Segmentation and Generation}. AAAI 2025. arXiv:2406.02918.
+    \item Z.\ Liu et al. \emph{KAN: Kolmogorov-Arnold Networks}. arXiv:2404.19756, 2024.
+    \item O.\ Ronneberger, P.\ Fischer, T.\ Brox. \emph{U-Net: Convolutional Networks for Biomedical Image Segmentation}. MICCAI 2015.
+    \item J.\ Ho, A.\ Jain, P.\ Abbeel. \emph{Denoising Diffusion Probabilistic Models}. NeurIPS 2020.
+    \item J.\ Ma, F.\ Li, B.\ Wang. \emph{U-Mamba: Enhancing Long-range Dependency for Biomedical Image Segmentation}. arXiv:2401.04722, 2024.
+  \end{itemize}
+  \vspace{0.5em}
+  \small Proyecto del paper: \texttt{https://yes-u-kan.github.io/}
+\end{frame}
+
+\end{document}

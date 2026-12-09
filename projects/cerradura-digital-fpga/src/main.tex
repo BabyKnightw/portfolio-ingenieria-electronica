@@ -1,0 +1,538 @@
+﻿\documentclass[10pt,conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{algorithmic}
+
+% ConfiguraciÃ³n para cÃ³digo VHDL
+\lstdefinestyle{vhdlstyle}{
+    language=VHDL,
+    basicstyle=\ttfamily\tiny,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{green!60!black},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{white},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    frame=single,
+    tabsize=2,
+    captionpos=b,
+    breaklines=true,
+    breakatwhitespace=false,
+    escapeinside={\%*}{*)},
+    xleftmargin=2em,
+    framexleftmargin=1.5em
+}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    breakatwhitespace=true,
+    language=VHDL,
+    keywordstyle=\bfseries\color{blue},
+    commentstyle=\itshape\color{gray},
+    stringstyle=\color{red},
+    showstringspaces=false
+}
+
+\title{Sistema de Control de Acceso para Maqueta de CÃ¡rcel Basado en Teclado Matricial 4x4 e FPGA mediante VHDL}
+
+\author{
+    \IEEEauthorblockN{
+        Mariana Enciso Montoya\IEEEauthorrefmark{1},
+        Victoria Alejandra Triana Buritica\IEEEauthorrefmark{2},
+        Cesar Alejandro Gonzalez Bazzani\IEEEauthorrefmark{3}
+    }
+    \IEEEauthorblockA{
+        \IEEEauthorrefmark{1}Facultad de IngenierÃ­a ElectrÃ³nica, 
+        Universidad de IbaguÃ©, IbaguÃ©, Tolima\\
+        [correo eliminado]
+    }
+    \IEEEauthorblockA{
+        \IEEEauthorrefmark{2}Facultad de IngenierÃ­a ElectrÃ³nica, 
+        Universidad de IbaguÃ©, IbaguÃ©, Tolima\\
+        [correo eliminado]
+    }
+    \IEEEauthorblockA{
+        \IEEEauthorrefmark{3}Facultad de IngenierÃ­a ElectrÃ³nica, 
+        Universidad de IbaguÃ©, IbaguÃ©, Tolima\\
+        [correo eliminado]
+    }
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este documento presenta el diseÃ±o e implementaciÃ³n de un sistema de control de acceso para una maqueta fÃ­sica de cÃ¡rcel, desarrollado en VHDL para su implementaciÃ³n en FPGA. El sistema utiliza un teclado matricial 4x4 como interfaz de entrada e incorpora lÃ³gica de validaciÃ³n de contraseÃ±a mediante mÃ¡quina de estados finitos. El sistema controla tres cerraduras electroimÃ¡n de 12V para las celdas de la cÃ¡rcel y proporciona retroalimentaciÃ³n visual mediante cuatro LEDs. La arquitectura incluye componentes para manejo del teclado, anti-rebote, y mÃ¡quina de estados para gestionar la seguridad del sistema. Los resultados demuestran un sistema funcional, robusto y escalable para aplicaciones de control de acceso en tiempo real.
+\end{abstract}
+
+\begin{IEEEkeywords}
+VHDL, FPGA, teclado matricial, sistema de seguridad, mÃ¡quina de estados, control de acceso, electroimÃ¡n
+\end{IEEEkeywords}
+
+\section{IntroducciÃ³n}
+
+Los sistemas de control de acceso basados en contraseÃ±as son fundamentales en aplicaciones que requieren seguridad fÃ­sica. La implementaciÃ³n de estos sistemas en hardware mediante lenguajes de descripciÃ³n de hardware (HDL) como VHDL ofrece ventajas significativas en tÃ©rminos de velocidad, confiabilidad y capacidad de personalizaciÃ³n \cite{chu2008}.
+
+Este proyecto presenta un sistema de seguridad implementado en FPGA que controla el acceso a una maqueta fÃ­sica de cÃ¡rcel utilizando un teclado matricial 4x4 como interfaz de entrada. El sistema permite:
+
+\begin{itemize}
+    \item Ingreso de dÃ­gitos mediante teclado matricial
+    \item ValidaciÃ³n de contraseÃ±a predeterminada
+    \item Control automÃ¡tico de tres cerraduras electroimÃ¡n de 12V
+    \item RetroalimentaciÃ³n visual mediante LEDs indicadores
+    \item Bloqueo del sistema tras mÃºltiples intentos fallidos
+    \item Reset mediante pulsador fÃ­sico externo
+    \item IntegraciÃ³n exitosa con estructura fÃ­sica de cÃ¡rcel
+\end{itemize}
+
+\section{DescripciÃ³n del Sistema}
+
+\subsection{Arquitectura General}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{Captura de pantalla 2025-11-25 223211.png}
+    \caption{Diagrama de bloques del sistema de control de cÃ¡rcel}
+    \label{fig:placeholder}
+\end{figure}
+
+El sistema estÃ¡ compuesto por los siguientes mÃ³dulos principales:
+
+\begin{itemize}
+    \item \textbf{MÃ¡quina de Estados Principal}: MÃ³dulo que contiene la lÃ³gica de control y gestiÃ³n de acceso
+    \item \textbf{Teclado Matricial 4x4}: Gestiona el barrido del teclado y decodifica las teclas presionadas
+    \item \textbf{Anti-rebote}: Elimina los rebotes mecÃ¡nicos de las teclas
+    \item \textbf{Controlador de Cerraduras}: Controla las tres electroimanes de 12V mediante drivers
+    \item \textbf{Indicadores LED}: Proporciona retroalimentaciÃ³n visual al usuario
+    \item \textbf{Divisor de Frecuencia}: Genera seÃ±ales de temporizaciÃ³n
+\end{itemize}
+
+\subsection{Entradas y Salidas del Sistema}
+
+\textbf{Entradas:}
+\begin{itemize}
+    \item $\texttt{clk}$: SeÃ±al de reloj del sistema (50 MHz)
+    \item $\texttt{reset\_btn}$: Pulsador fÃ­sico de reset (activo en bajo)
+    \item $\texttt{columnas[3:0]}$: SeÃ±ales de las columnas del teclado
+\end{itemize}
+
+\textbf{Salidas:}
+\begin{itemize}
+    \item $\texttt{filas[3:0]}$: SeÃ±ales de barrido para las filas del teclado
+    \item $\texttt{led\_ok}$: LED indicador de acceso correcto
+    \item $\texttt{led\_error[2:0]}$: LEDs indicadores de intentos fallidos
+    \item $\texttt{abrir\_celda[2:0]}$: SeÃ±ales de control para los electroimanes
+\end{itemize}
+
+\section{Componentes FÃ­sicos}
+
+\subsection{Materiales Utilizados}
+
+La Tabla \ref{tab:materiales} presenta los materiales empleados en la construcciÃ³n de la maqueta.
+
+\begin{table}[H]
+\centering
+\caption{Materiales utilizados en el proyecto}
+\label{tab:materiales}
+\begin{tabular}{p{3cm}p{4cm}}
+\toprule
+\textbf{Componente} & \textbf{EspecificaciÃ³n} \\
+\midrule
+Maqueta de CÃ¡rcel & Ladrillos de cerÃ¡mica \\
+Caja Principal & Caja de cartÃ³n resistente \\
+Cerraduras ElectrÃ³nicas & 3 Cantoneras de 12V \\
+Bisagras & 3 Bisagras metÃ¡licas \\
+Indicadores & 4 LEDs (1 verde, 3 rojos) \\
+Interfaz de Entrada & Teclado 4x4 negro plÃ¡stico \\
+Adhesivo & Silicona lÃ­quida \\
+FPGA & Tarjeta de desarrollo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{ConstrucciÃ³n de la Maqueta}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Maqueta.jpeg}
+    \caption{Maqueta fÃ­sica de cÃ¡rcel - Vista general}
+    \label{fig:placeholder}
+\end{figure}
+
+La estructura de la maqueta fue construida utilizando ladrillos de cerÃ¡mica pegados con silicona lÃ­quida para crear una estructura robusta y realista. La caja de cartÃ³n principal alberga la FPGA y los componentes electrÃ³nicos de control.
+
+\subsubsection{IntegraciÃ³n de Cerraduras}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{Cantonera.jpg}
+    \caption{InstalaciÃ³n de cerraduras electroimÃ¡n}
+    \label{fig:placeholder}
+\end{figure}
+
+Las tres cantoneras de 12V se instalaron en las puertas de cada celda, accionadas mediante bisagras metÃ¡licas. Cada cerradura estÃ¡ controlada independientemente por la FPGA.
+
+\subsubsection{Sistema de Interfaz de Usuario}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{xddd.png}
+    \caption{Panel de control - Teclado y LEDs}
+    \label{fig:placeholder}
+\end{figure}
+
+El teclado matricial 4x4 de plÃ¡stico se integrÃ³ como principal interfaz de entrada. Los cuatro LEDs se distribuyen como sigue:
+
+\begin{itemize}
+    \item 1 LED Verde: Indica acceso correcto concedido
+    \item 3 LEDs Rojos: Indican intentos fallidos (uno por intento)
+\end{itemize}
+
+\section{DescripciÃ³n de MÃ³dulos}
+
+\subsection{MÃ¡quina de Estados Principal}
+
+El mÃ³dulo principal implementa una mÃ¡quina de estados finitos (FSM) con los siguientes estados:
+
+\begin{enumerate}
+    \item REPOSO: Estado inicial, esperando entrada del usuario
+    \item INGRESANDO\_CLAVE: Captura dÃ­gitos del teclado
+    \item ESPERANDO\_CELDA: Espera selecciÃ³n de celda a abrir
+    \item CELDA\_ABIERTA: Cerradura activada, temporizador activo
+    \item CAMBIO\_CLAVE\_VIEJA: Solicita contraseÃ±a anterior
+    \item CAMBIO\_CLAVE\_NUEVA: Captura nueva contraseÃ±a
+    \item CLAVE\_CAMBIADA: Confirma cambio completado
+    \item BLOQUEADO: Sistema bloqueado tras mÃºltiples errores
+\end{enumerate}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Captura de pantalla 2025-11-25 223231.png}
+    \caption{Diagrama de estados - MÃ¡quina de seguridad}
+    \label{fig:placeholder}
+\end{figure}
+
+\textbf{CaracterÃ­sticas principales:}
+
+\begin{itemize}
+    \item ContraseÃ±a configurable de 3 dÃ­gitos (por defecto: 123)
+    \item Tecla \#: ConfirmaciÃ³n de contraseÃ±a
+    \item Tecla *: CancelaciÃ³n del ingreso
+    \item Teclas 0-9: Ingreso de dÃ­gitos
+    \item Contador de errores con mÃ¡ximo de 2 intentos
+    \item Temporizador para cierre automÃ¡tico (1 segundo)
+    \item Pulsador fÃ­sico de reset con prioridad mÃ¡xima
+\end{itemize}
+
+\subsection{MÃ³dulo: Teclado Matricial}
+
+Implementa la tÃ©cnica de barrido para detectar teclas presionadas en una matriz 4x4 \cite{pedroni2010}.
+
+\begin{table}[H]
+\centering
+\caption{DistribuciÃ³n del teclado matricial 4x4}
+\label{tab:teclado}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{cccc}
+\toprule
+\textbf{Col 0} & \textbf{Col 1} & \textbf{Col 2} & \textbf{Col 3} \\
+\midrule
+1 & 2 & 3 & A \\
+4 & 5 & 6 & B \\
+7 & 8 & 9 & C \\
+* & 0 & \# & D \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{AsignaciÃ³n de teclas especiales:}
+
+\begin{itemize}
+    \item \#: ConfirmaciÃ³n de contraseÃ±a (ENTER)
+    \item *: CancelaciÃ³n del ingreso (CANCEL)
+    \item A: Abrir celda 1
+    \item B: Abrir celda 2
+    \item C: Abrir celda 3
+    \item D: FunciÃ³n disponible para futuras extensiones
+\end{itemize}
+
+\textbf{ParÃ¡metros de temporizaciÃ³n:}
+
+\begin{itemize}
+    \item Ciclos por fila: 2,000,000 (20 ms a 50 MHz)
+    \item Punto de lectura: 80\% del ciclo
+    \item SincronizaciÃ³n de doble etapa para eliminar metaestabilidad
+\end{itemize}
+
+\subsection{MÃ³dulo: Anti-rebote}
+
+El mÃ³dulo de anti-rebote elimina las oscilaciones mecÃ¡nicas que ocurren cuando se presiona una tecla \cite{brown2009}.
+
+\textbf{CaracterÃ­sticas:}
+
+\begin{itemize}
+    \item DetecciÃ³n de flanco de subida en la seÃ±al de entrada
+    \item Contador de espera de 50 ms (2,500,000 ciclos a 50 MHz)
+    \item GeneraciÃ³n de pulso de validaciÃ³n tras el perÃ­odo de espera
+    \item SeÃ±al de estado que indica tecla presionada estable
+\end{itemize}
+
+\subsection{MÃ³dulo: Controlador de Cerraduras}
+
+Gestiona las tres electroimanes de 12V mediante drivers de potencia:
+
+\begin{itemize}
+    \item Activa secuencialmente cada cerradura segÃºn la selecciÃ³n del usuario
+    \item Temporizador de 1 segundo para cierre automÃ¡tico
+    \item ProtecciÃ³n contra activaciÃ³n simultÃ¡nea de mÃºltiples cerraduras
+    \item SeÃ±ales de salida compatibles con drivers MOSFETs o relÃ©s
+\end{itemize}
+
+\subsection{MÃ³dulo: Divisor de Frecuencia}
+
+Genera seÃ±ales de habilitaciÃ³n periÃ³dicas dividiendo la frecuencia del reloj principal.
+
+\textbf{Aplicaciones en el sistema:}
+
+\begin{itemize}
+    \item TemporizaciÃ³n del barrido del teclado
+    \item Control del perÃ­odo de anti-rebote
+    \item TemporizaciÃ³n del cierre automÃ¡tico de cerraduras
+\end{itemize}
+
+\section{Funcionamiento del Sistema}
+
+\subsection{Secuencia de OperaciÃ³n Normal}
+
+\begin{enumerate}
+    \item El sistema inicia en estado REPOSO
+    \item El usuario ingresa 3 dÃ­gitos (0-9)
+    \item El usuario presiona \# para confirmar
+    \item Si la contraseÃ±a es correcta:
+    \begin{itemize}
+        \item LED verde se enciende
+        \item Sistema pasa a ESPERANDO\_CELDA
+        \item Usuario selecciona celda (A, B o C)
+        \item Cerradura correspondiente se abre por 1 segundo
+    \end{itemize}
+    \item Si la contraseÃ±a es incorrecta:
+    \begin{itemize}
+        \item Se enciende un LED rojo
+        \item Sistema regresa a REPOSO
+    \end{itemize}
+    \item Tras 2 intentos fallidos, el sistema pasa a BLOQUEADO
+\end{enumerate}
+
+\subsection{Casos Especiales}
+
+\textbf{CancelaciÃ³n:} Presionar * cancela el ingreso actual y regresa al estado REPOSO.
+
+\textbf{Reset Prioritario:} El pulsador fÃ­sico de reset tiene prioridad mÃ¡xima:
+\begin{itemize}
+    \item Restaura el sistema al estado REPOSO
+    \item Apaga todos los LEDs
+    \item Resetea el contador de errores
+    \item Cierra todas las cerraduras
+\end{itemize}
+
+\textbf{Bloqueo:} Cuando el sistema estÃ¡ bloqueado, solo el pulsador fÃ­sico de reset puede desbloquearlo.
+
+\section{Resultados}
+
+El sistema ha sido diseÃ±ado e implementado exitosamente en FPGA con integraciÃ³n fÃ­sica en la maqueta. Las caracterÃ­sticas implementadas incluyen:
+
+\begin{itemize}
+    \item DetecciÃ³n confiable de teclas mediante barrido sincronizado
+    \item EliminaciÃ³n efectiva de rebotes mecÃ¡nicos
+    \item MÃ¡quina de estados principal robusta
+    \item Control independiente de tres cerraduras
+    \item Sistema de reset con prioridad mÃ¡xima
+    \item TemporizaciÃ³n precisa para todas las operaciones
+    \item Interfaz de usuario intuitiva con retroalimentaciÃ³n visual
+    \item SincronizaciÃ³n adecuada para prevenir metaestabilidad
+\end{itemize}
+
+\subsection{Recursos Utilizados}
+
+El diseÃ±o es eficiente en tÃ©rminos de recursos:
+
+\begin{itemize}
+    \item LÃ³gica combinacional para decodificaciÃ³n
+    \item Registros para almacenamiento de estado
+    \item Contadores para temporizaciones
+    \item MÃ¡quina de estados con 8 estados
+    \item Sin uso de memoria RAM externa
+\end{itemize}
+
+\subsection{Rendimiento}
+
+La Tabla \ref{tab:rendimiento} presenta los parÃ¡metros de rendimiento del sistema.
+
+\begin{table}[H]
+\centering
+\caption{ParÃ¡metros de rendimiento del sistema}
+\label{tab:rendimiento}
+\begin{tabular}{lc}
+\toprule
+\textbf{ParÃ¡metro} & \textbf{Valor} \\
+\midrule
+Frecuencia de operaciÃ³n & 50 MHz \\
+Tiempo de respuesta de tecla & < 100 ms \\
+Tiempo de barrido completo & 80 ms \\
+Tiempo de activaciÃ³n de cerradura & < 1 ciclo \\
+Tiempo de cierre automÃ¡tico & 1 segundo \\
+Latencia total del sistema & < 150 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pruebas de Funcionamiento}
+
+La Tabla \ref{tab:pruebas} resume los resultados de las pruebas de funcionamiento realizadas.
+
+\begin{table}[H]
+\centering
+\caption{Resultados de pruebas de funcionamiento}
+\label{tab:pruebas}
+\begin{tabular}{ll}
+\toprule
+\textbf{Prueba} & \textbf{Resultado} \\
+\midrule
+DetecciÃ³n de teclas & Exitoso \\
+Anti-rebote & Exitoso \\
+ContraseÃ±a correcta & Exitoso \\
+ContraseÃ±a incorrecta & Exitoso \\
+Bloqueo del sistema & Exitoso \\
+Reset fÃ­sico & Exitoso \\
+Cierre de cerraduras & Exitoso \\
+Indicadores LED & Exitoso \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{ImplementaciÃ³n FÃ­sica}
+
+\subsection{Montaje en FPGA}
+
+
+El sistema fue implementado en una tarjeta FPGA utilizando los siguientes componentes:
+
+\begin{itemize}
+    \item FPGA: Tarjeta de desarrollo Xilinx/Altera
+    \item Teclado Matricial 4x4: Interfaz de entrada
+    \item LEDs: 4 indicadores de estado
+    \item Drivers de Potencia: MOSFETs o relÃ©s
+    \item Pulsador de Reset: BotÃ³n fÃ­sico independiente
+    \item Resistencias Pull-up/Pull-down: Para estabilizaciÃ³n
+\end{itemize}
+
+\subsection{ConfiguraciÃ³n de Hardware}
+
+\textbf{AsignaciÃ³n de Pines:}
+
+\begin{itemize}
+    \item Filas del teclado: Pines GPIO de salida
+    \item Columnas del teclado: Pines GPIO de entrada
+    \item LEDs de estado: 4 pines de salida
+    \item Cerraduras: 3 pines de salida
+    \item Pulsador reset: Pin de entrada
+    \item Clock: Oscilador interno a 50 MHz
+\end{itemize}
+
+
+\subsection{Observaciones de ImplementaciÃ³n}
+
+Durante la implementaciÃ³n fÃ­sica se observaron los siguientes aspectos:
+
+\begin{itemize}
+    \item \textbf{Estabilidad}: OperaciÃ³n estable sin resets espontÃ¡neos
+    \item \textbf{Respuesta}: Tiempo de respuesta < 100 ms
+    \item \textbf{Anti-rebote}: Efectivo para eliminar rebotes mecÃ¡nicos
+    \item \textbf{Consumo}: Bajo consumo de potencia
+    \item \textbf{Escalabilidad}: FÃ¡cil agregar mÃ¡s celdas
+    \item \textbf{Confiabilidad}: Funcionamiento consistente en mÃºltiples ciclos
+\end{itemize}
+
+\section{Conclusiones}
+
+Se ha desarrollado exitosamente un sistema de control de acceso basado en teclado matricial para una maqueta fÃ­sica de cÃ¡rcel, implementado en VHDL e integrado en FPGA. Las principales contribuciones de este trabajo son:
+
+\begin{enumerate}
+    \item Arquitectura modular con componentes independientes y reutilizables
+    \item ImplementaciÃ³n robusta de mÃ¡quina de estados para control de acceso
+    \item IntegraciÃ³n efectiva de hardware fÃ­sico (cerraduras, LEDs, teclado)
+    \item DetecciÃ³n confiable de teclas mediante barrido sincronizado
+    \item ImplementaciÃ³n robusta de anti-rebote y sincronizaciÃ³n
+    \item Sistema de temporizaciÃ³n preciso y configurable
+    \item Interfaz de usuario intuitiva con retroalimentaciÃ³n visual clara
+    \item Pulsador fÃ­sico de reset con prioridad mÃ¡xima
+    \item ProtecciÃ³n contra metaestabilidad mediante sincronizaciÃ³n
+    \item ConstrucciÃ³n fÃ­sica realista utilizando materiales convencionales
+\end{enumerate}
+
+El uso de una mÃ¡quina de estados dedicada para control de acceso, combinada con la integraciÃ³n fÃ­sica de electroimanes, proporciona una plataforma robusta y escalable para sistemas de seguridad. El proyecto demuestra la viabilidad de implementar sistemas complejos de control en FPGA con integraciÃ³n exitosa de componentes electromecÃ¡nicos.
+
+\section*{Trabajo Futuro}
+
+Posibles mejoras al sistema incluyen:
+
+\begin{itemize}
+    \item ImplementaciÃ³n de mÃºltiples contraseÃ±as por usuario
+    \item Registro de acceso en memoria no volÃ¡til
+    \item ComunicaciÃ³n serial para monitoreo remoto
+    \item Tiempo de bloqueo progresivo tras mÃºltiples intentos
+    \item Display LCD para mensajes descriptivos
+    \item SeÃ±al audible (buzzer) para retroalimentaciÃ³n adicional
+    \item Modo de configuraciÃ³n para cambiar contraseÃ±a desde teclado
+    \item Soporte para mÃºltiples usuarios
+    \item IntegraciÃ³n con sistemas biomÃ©tricos
+    \item ExpansiÃ³n a mÃ¡s celdas controlables
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{chu2008} P. P. Chu, ``FPGA Prototyping by VHDL Examples: Xilinx Spartan-3 Version,'' Wiley-IEEE Press, 2008.
+
+\bibitem{pedroni2010} V. A. Pedroni, ``Circuit Design and Simulation with VHDL,'' 2nd ed., MIT Press, 2010.
+
+\bibitem{ciletti2011} M. D. Ciletti, ``Advanced Digital Design with the Verilog HDL,'' 2nd ed., Prentice Hall, 2011.
+
+\bibitem{brown2009} S. Brown and Z. Vranesic, ``Fundamentals of Digital Logic with VHDL Design,'' 3rd ed., McGraw-Hill, 2009.
+
+\bibitem{fraleigh1995} J. B. Fraleigh and R. A. Beauregard, ``Digital State Machines in Hardware Design,'' 3rd ed., Addison-Wesley, 1995.
+
+\end{thebibliography}
+
+\newpage
+\appendix
+\section{CÃ³digo VHDL}
+
+\subsection{Sistema de Seguridad}
+\lstinputlisting[style=vhdlstyle, caption={sistema\_seguridad.vhd}]{sistema_seguridad.vhd}
+
+\subsection{Teclado Matricial}
+\lstinputlisting[style=vhdlstyle, caption={teclado\_matricial.vhd}]{teclado_matricial.vhd}
+
+\subsection{Anti-rebote}
+\lstinputlisting[style=vhdlstyle, caption={anti\_rebote.vhd}]{anti_rebote.vhd}
+
+\subsection{Divisor de Frecuencia}
+\lstinputlisting[style=vhdlstyle, caption={divisor\_frecuencia.vhd}]{divisor_frecuencia.vhd}
+
+\end{document}

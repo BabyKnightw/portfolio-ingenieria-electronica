@@ -1,0 +1,705 @@
+﻿\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{circuitikz}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric}
+\geometry{a4paper, margin=2.5cm}
+
+\begin{document}
+
+% ============================================================
+% PORTADA
+% ============================================================
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+
+    {\Large \textbf{UNIVERSIDAD DE IBAGUÃ‰}}\\[0.3cm]
+    {\large FACULTAD DE INGENIERÃA}\\[0.2cm]
+    {\large PROGRAMA DE INGENIERÃA ELECTRÃ“NICA}\\[2cm]
+
+    {\Large \textbf{MEDICIONES E INSTRUMENTACIÃ“N}}\\[0.5cm]
+    {\large PRIMERA ENTREGA}\\[1.5cm]
+
+    \rule{0.8\textwidth}{0.5pt}\\[0.4cm]
+    {\Large \textbf{MEDIDOR DE NIVEL DE LÃQUIDO CON CIRCUITO}}\\
+    {\Large \textbf{ACONDICIONADOR BASADO EN AMPLIFICADORES OPERACIONALES}}\\[0.4cm]
+    \rule{0.8\textwidth}{0.5pt}\\[2cm]
+
+     
+
+% ============================================================
+% 1. TÃTULO
+% ============================================================
+\section*{1. TÃ­tulo}
+DiseÃ±o e implementaciÃ³n de un sistema de mediciÃ³n de nivel de lÃ­quido con semÃ¡foro de alerta visual y alarma sonora para escasez y desborde, basado en un sensor de nivel por presiÃ³n hidrostÃ¡tica y un circuito acondicionador de seÃ±al con amplificadores operacionales.
+
+% ============================================================
+% 2. RESUMEN
+% ============================================================
+\section*{2. Resumen}
+El presente proyecto aborda el problema de la falta de monitoreo continuo del nivel de lÃ­quido en recipientes de almacenamiento, situaciÃ³n que puede generar desperdicio de agua por desbordamiento o interrupciones en procesos por escasez no detectada a tiempo. Para dar soluciÃ³n a esta problemÃ¡tica se implementa un sistema de mediciÃ³n de nivel utilizando un transductor de nivel por presiÃ³n hidrostÃ¡tica modelo YB-2J-F, con polarizaciÃ³n de 24 VDC, rango de mediciÃ³n de 0 a 1 metro y salida en lazo de corriente de 4 a 20 mA, instalado en un recipiente construido para el proyecto con una capacidad Ãºtil de hasta 80 cm de columna de lÃ­quido. La seÃ±al de corriente entregada por el sensor se convierte en una seÃ±al de tensiÃ³n mediante una resistencia de precisiÃ³n y posteriormente se acondiciona con un circuito analÃ³gico basado en amplificadores operacionales, el cual traslada y escala dicha seÃ±al a un rango normalizado de 0 a 5 V. A partir de esta seÃ±al acondicionada se implementa una etapa de comparaciÃ³n por ventana que activa un sistema tipo semÃ¡foro (LED verde, amarillo y rojo) y una alarma sonora, permitiendo indicar de forma visual y audible los estados de nivel bajo (riesgo de escasez), nivel normal y nivel alto (riesgo de desborde). Como resultado se espera obtener un sistema de instrumentaciÃ³n funcional, capaz de medir el nivel de lÃ­quido con buena linealidad en todo el rango de trabajo del recipiente y de generar las seÃ±ales de alerta correspondientes de manera confiable y oportuna.
+
+% ============================================================
+% 3. OBJETIVOS
+% ============================================================
+\section*{3. Objetivos}
+
+\subsection*{Objetivo general}
+DiseÃ±ar e implementar un sistema de mediciÃ³n de nivel de lÃ­quido que, a partir de un transductor de presiÃ³n hidrostÃ¡tica y un circuito acondicionador de seÃ±al con amplificadores operacionales, permita monitorear de forma continua el nivel de un recipiente y generar alertas visuales tipo semÃ¡foro y sonoras ante condiciones de escasez o desborde de lÃ­quido.
+
+\subsection*{Objetivos especÃ­ficos}
+\begin{itemize}[leftmargin=1cm]
+    \item Caracterizar el transductor de nivel YB-2J-F y su lazo de corriente de 4 a 20 mA para determinar la relaciÃ³n entre el nivel de lÃ­quido en el recipiente y la corriente de salida del sensor.
+    \item DiseÃ±ar un circuito de conversiÃ³n corriente-voltaje mediante una resistencia de precisiÃ³n que permita obtener una seÃ±al de tensiÃ³n proporcional a la corriente del lazo del sensor.
+    \item DiseÃ±ar e implementar un circuito acondicionador de seÃ±al basado en amplificadores operacionales que escale y desplace la seÃ±al de tensiÃ³n obtenida a un rango normalizado de 0 a 5 V.
+    \item DiseÃ±ar una etapa de comparaciÃ³n por ventana con amplificadores operacionales que permita clasificar el nivel de lÃ­quido en zonas de escasez, nivel normal y desborde.
+    \item Implementar un sistema de indicaciÃ³n tipo semÃ¡foro (LED verde, amarillo y rojo) y una alarma sonora que informen al usuario el estado del nivel de lÃ­quido en tiempo real.
+    \item Validar experimentalmente el funcionamiento del sistema completo, comparando el nivel real de lÃ­quido en el recipiente con la seÃ±al acondicionada y con la activaciÃ³n de las alertas correspondientes.
+\end{itemize}
+
+% ============================================================
+% 4. DESCRIPCIÃ“N DEL PROBLEMA Y CONTEXTO
+% ============================================================
+\section*{4. DescripciÃ³n del problema y contexto}
+
+\subsection*{4.1 Problema de ingenierÃ­a}
+En muchos procesos industriales, agrÃ­colas y domÃ©sticos que dependen del almacenamiento de agua u otros lÃ­quidos, la ausencia de un sistema de monitoreo continuo de nivel puede generar dos problemas crÃ­ticos: el desborde del recipiente, que produce pÃ©rdida de lÃ­quido, riesgos de humedad o inundaciÃ³n y desperdicio de un recurso muchas veces limitado, y la escasez no detectada a tiempo, que puede provocar la interrupciÃ³n de un proceso que depende del suministro continuo de dicho lÃ­quido (por ejemplo, el funcionamiento de una bomba en seco). Resolver este problema requiere que el estudiante enfrente varios retos tÃ©cnicos propios de la instrumentaciÃ³n electrÃ³nica: en primer lugar, la correcta interpretaciÃ³n y uso de un transductor industrial con salida en lazo de corriente de 4 a 20 mA, garantizando su polarizaciÃ³n adecuada (24 VDC) y la conversiÃ³n fiel de dicha corriente en una seÃ±al de tensiÃ³n sin introducir errores de mediciÃ³n; en segundo lugar, el diseÃ±o de un circuito acondicionador basado en amplificadores operacionales capaz de escalar y desplazar dicha seÃ±al a un rango de tensiÃ³n estÃ¡ndar (0 a 5 V) compatible con las etapas posteriores del sistema; y en tercer lugar, el diseÃ±o de una etapa de comparaciÃ³n y decisiÃ³n analÃ³gica que traduzca la seÃ±al continua de nivel en informaciÃ³n discreta y fÃ¡cilmente interpretable por un usuario (semÃ¡foro de LEDs y alarma sonora), sin recurrir a un microcontrolador o sistema digital de procesamiento.
+
+\medskip
+\noindent \textbf{Pregunta orientadora:} Â¿CuÃ¡les son los principales retos tÃ©cnicos que deben resolverse para que el sistema propuesto funcione correctamente?
+
+\medskip
+\noindent Entre los principales retos tÃ©cnicos identificados se encuentran: (i) realizar una conversiÃ³n corriente-voltaje precisa y estable a partir del lazo de 4-20 mA del transductor, minimizando el efecto de la resistencia de los conductores y del ruido elÃ©ctrico; (ii) diseÃ±ar una etapa acondicionadora con amplificadores operacionales que logre, de manera simultÃ¡nea, un desplazamiento (offset) y una ganancia adecuados para que la seÃ±al resultante ocupe completamente el rango de 0 a 5 V dentro del rango Ãºtil del recipiente (0 a 80 cm); (iii) definir de forma correcta los niveles de referencia (umbrales de tensiÃ³n) que delimitan las zonas de escasez, nivel normal y desborde, de modo que el semÃ¡foro y la alarma respondan de forma oportuna y sin oscilaciones falsas cerca de los umbrales (efecto de rebote); y (iv) integrar la etapa de potencia necesaria para accionar los LED indicadores y el dispositivo sonoro de alarma a partir de la salida de los comparadores.
+
+\subsection*{4.2 Contexto del proyecto}
+El proyecto se desarrolla en el contexto acadÃ©mico de la asignatura de Mediciones e InstrumentaciÃ³n del programa de IngenierÃ­a ElectrÃ³nica, y busca aplicar de forma prÃ¡ctica los conceptos de transductores industriales, acondicionamiento analÃ³gico de seÃ±ales y amplificadores operacionales en un caso de aplicaciÃ³n real y de bajo costo. TecnolÃ³gicamente, el proyecto se enmarca en el Ã¡rea de la instrumentaciÃ³n electrÃ³nica analÃ³gica orientada al monitoreo de variables fÃ­sicas (nivel de lÃ­quido) mediante sensores industriales de uso comÃºn en procesos de control de nivel, tales como tanques de almacenamiento de agua, pozos, sistemas de riego o depÃ³sitos en plantas de tratamiento. El sistema desarrollado corresponde a un prototipo de laboratorio construido sobre un recipiente con capacidad Ãºtil de hasta 80 cm de nivel de lÃ­quido, en el cual se instala el transductor YB-2J-F para captar el nivel real y se implementa el circuito acondicionador y de alarma con componentes electrÃ³nicos discretos (amplificadores operacionales, comparadores, resistencias y diodos LED), sin emplear procesamiento digital.
+
+% ============================================================
+% 5. ALTERNATIVAS DE DISEÃ‘O
+% ============================================================
+\section*{5. Alternativas de diseÃ±o}
+
+Para dar soluciÃ³n al problema planteado se consideraron dos alternativas de diseÃ±o con una funciÃ³n similar: un sistema de semÃ¡foro y alarma sonora para detecciÃ³n de escasez y desborde de lÃ­quido en un recipiente.
+
+\subsection*{5.1 Alternativa 1: MediciÃ³n por sensor de presiÃ³n hidrostÃ¡tica (lazo 4-20 mA)}
+\textbf{Arquitectura general:} Un transductor de nivel por presiÃ³n hidrostÃ¡tica modelo YB-2J-F, sumergido en el recipiente, polarizado con una fuente de 24 VDC, entrega una seÃ±al de corriente de 4 a 20 mA proporcional al nivel de lÃ­quido en un rango de 0 a 1 m. Esta corriente circula por una resistencia de precisiÃ³n (resistencia \emph{shunt}) que la convierte en una seÃ±al de tensiÃ³n de 1 a 5 V. Dicha tensiÃ³n se acondiciona mediante una etapa de amplificadores operacionales (amplificador restador con ganancia) que la traslada a un rango de 0 a 5 V. La seÃ±al acondicionada se envÃ­a a un banco de comparadores (amplificadores operacionales en configuraciÃ³n de comparador) que definen ventanas de decisiÃ³n y activan un semÃ¡foro de LEDs (verde, amarillo, rojo) y una alarma sonora ante condiciones de escasez o desborde. Todo el procesamiento es analÃ³gico, sin microcontrolador.
+
+\noindent\textbf{Ventajas:}
+\begin{itemize}[leftmargin=1cm]
+    \item Alta precisiÃ³n y buena linealidad en todo el rango de mediciÃ³n, al tratarse de un sensor industrial calibrado.
+    \item El lazo de corriente de 4-20 mA es robusto frente al ruido elÃ©ctrico y a la longitud del cableado, lo cual es ideal para instalaciones reales.
+    \item No requiere contacto Ã³ptico ni depende de las condiciones de la superficie del lÃ­quido (transparencia, espuma, turbulencia).
+\end{itemize}
+
+\noindent\textbf{Desventajas:}
+\begin{itemize}[leftmargin=1cm]
+    \item Mayor costo del transductor en comparaciÃ³n con sensores de bajo costo (ultrasÃ³nicos o resistivos).
+    \item Requiere que el sensor estÃ© en contacto directo (sumergido) con el lÃ­quido, lo cual puede no ser adecuado para lÃ­quidos corrosivos o de uso alimentario sin un sensor con protecciÃ³n adecuada.
+    \item El diseÃ±o del acondicionamiento analÃ³gico (offset y ganancia) requiere mayor precisiÃ³n en la selecciÃ³n de resistencias para no introducir error de escala.
+\end{itemize}
+
+\subsection*{5.2 Alternativa 2: MediciÃ³n por sensor ultrasÃ³nico de distancia}
+\textbf{Arquitectura general:} Un sensor ultrasÃ³nico de distancia (por ejemplo, tipo HC-SR04 o un transductor ultrasÃ³nico industrial anÃ¡logo) se instala en la parte superior del recipiente, orientado hacia la superficie del lÃ­quido, y mide la distancia entre el sensor y dicha superficie. A partir de esta distancia y de la altura total conocida del recipiente se obtiene el nivel de lÃ­quido de forma indirecta (nivel = altura total $-$ distancia medida). La seÃ±al de salida del sensor (pulso de eco o seÃ±al analÃ³gica de tensiÃ³n, segÃºn el modelo) se acondiciona con un circuito de amplificadores operacionales que la convierte a una seÃ±al de tensiÃ³n proporcional al nivel, en un rango normalizado de 0 a 5 V, la cual alimenta la misma etapa de comparadores, semÃ¡foro de LEDs y alarma sonora descrita en la alternativa 1.
+
+\noindent\textbf{Ventajas:}
+\begin{itemize}[leftmargin=1cm]
+    \item Menor costo del sensor y no requiere contacto directo con el lÃ­quido, lo que facilita su uso con lÃ­quidos corrosivos, calientes o de uso alimentario.
+    \item InstalaciÃ³n sencilla, ya que el sensor se ubica en la parte superior del recipiente sin necesidad de perforaciones ni sellado hermÃ©tico.
+    \item FÃ¡cil de reubicar o reutilizar en recipientes de diferente geometrÃ­a.
+\end{itemize}
+
+\noindent\textbf{Desventajas:}
+\begin{itemize}[leftmargin=1cm]
+    \item Menor precisiÃ³n y mayor sensibilidad a factores ambientales como turbulencia en la superficie del lÃ­quido, espuma, condensaciÃ³n o cambios de temperatura del aire, que afectan la velocidad del sonido.
+    \item Requiere una zona muerta cerca del sensor en la que no es posible medir de forma confiable, reduciendo el rango Ãºtil real del recipiente.
+    \item En algunos modelos la seÃ±al de salida (pulso digital) requiere una etapa adicional de conversiÃ³n tiempo-tensiÃ³n antes de poder acondicionarse con amplificadores operacionales, aumentando la complejidad del circuito analÃ³gico.
+\end{itemize}
+
+\subsection*{5.3 ComparaciÃ³n de alternativas}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{3.0cm} p{4.1cm} p{4.1cm}}
+\toprule
+\textbf{Criterio} & \textbf{Alt. 1: PresiÃ³n hidrostÃ¡tica (YB-2J-F)} & \textbf{Alt. 2: UltrasÃ³nico} \\
+\midrule
+Costo aproximado & Medio-alto (sensor industrial) & Bajo \\
+Complejidad de implementaciÃ³n & Media (acondicionamiento de lazo 4-20 mA) & Media-alta (conversiÃ³n tiempo-tensiÃ³n adicional) \\
+Facilidad de implementaciÃ³n & Alta, seÃ±al ya lineal en corriente & Media, sensible al montaje y Ã¡ngulo \\
+Confiabilidad del sistema & Alta, poco afectada por el ambiente & Media, afectada por turbulencia y temperatura \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{5.4 JustificaciÃ³n de la alternativa seleccionada}
+Se seleccionÃ³ la \textbf{alternativa 1}, basada en el transductor de presiÃ³n hidrostÃ¡tica YB-2J-F con salida de 4 a 20 mA, debido a que ofrece mayor confiabilidad y precisiÃ³n en la mediciÃ³n del nivel dentro del rango de trabajo del recipiente (0 a 80 cm), sin verse afectada por condiciones ambientales como turbulencia en la superficie del lÃ­quido, que sÃ­ afectan de forma importante a la alternativa ultrasÃ³nica. Adicionalmente, el uso de un lazo de corriente estÃ¡ndar en la industria permite aplicar directamente los conceptos de conversiÃ³n corriente-voltaje y acondicionamiento con amplificadores operacionales que son el eje central de la asignatura, y el hecho de contar fÃ­sicamente con este sensor para el desarrollo del proyecto hace de esta alternativa la mÃ¡s viable en tÃ©rminos de tiempo y recursos disponibles.
+
+% ============================================================
+% 6. DISEÃ‘O PROPUESTO
+% ============================================================
+\section*{6. DiseÃ±o propuesto}
+
+\subsection*{6.1 Diagrama de bloques del sistema}
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=0.9cm and 1.1cm,
+    block/.style={rectangle, draw, thick, minimum height=1.1cm, minimum width=2.6cm, align=center, fill=blue!6},
+    arr/.style={-{Latex[length=2.5mm]}, thick}
+]
+\node[block] (sensor) {Recipiente + Transductor\\YB-2J-F\\(0--1 m, 4--20 mA)};
+\node[block, right=of sensor] (iv) {ConversiÃ³n\\I--V\\(resistencia shunt)};
+\node[block, right=of iv] (acond) {Acondicionador\\de seÃ±al\\(Op-Amp)\\ 0--5 V};
+\node[block, below=1.3cm of acond] (comp) {Comparadores\\por ventana\\(niveles de referencia)};
+\node[block, left=of comp] (pot) {Etapa de\\potencia\\(driver LED/buzzer)};
+\node[block, left=of pot] (ind) {Indicadores:\\semÃ¡foro LED\\+ alarma sonora};
+
+\draw[arr] (sensor) -- (iv);
+\draw[arr] (iv) -- (acond);
+\draw[arr] (acond) -- (comp);
+\draw[arr] (comp) -- (pot);
+\draw[arr] (pot) -- (ind);
+\end{tikzpicture}
+\end{center}
+
+\subsection*{6.2 Principio de funcionamiento}
+El transductor YB-2J-F, alimentado con 24 VDC, entrega una corriente $I_S$ en el lazo de 4 a 20 mA proporcional al nivel de lÃ­quido $h$ dentro de su rango nominal de 0 a 1 m:
+\[
+I_S = 4\ \text{mA} + \left(\dfrac{h}{1\,\text{m}}\right)\cdot 16\ \text{mA}
+\]
+
+\noindent\textbf{Etapa de conversiÃ³n corriente-voltaje.} Para convertir la corriente del lazo en una seÃ±al de tensiÃ³n se utilizÃ³ una resistencia de precisiÃ³n $R_{sh} = 100\ \Omega$, de modo que $V_{in} = I_S \cdot R_{sh}$. Con el recipiente construido (capacidad Ãºtil de 80 cm) se realizÃ³ la caracterizaciÃ³n experimental del sensor, tomando la tensiÃ³n sobre $R_{sh}$, la corriente del lazo y el nivel real de lÃ­quido en el recipiente para distintos puntos de llenado. Los datos obtenidos se presentan en la Tabla~\ref{tab:datos_sensor}.
+
+\begin{table}[h!]
+\centering
+\caption{Datos experimentales del transductor de nivel ($R_{sh}=100\ \Omega$)}
+\label{tab:datos_sensor}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{ccc}
+\toprule
+$V_{in}$ (V) & $I$ (mA) & $h$ (cm) \\
+\midrule
+0.420 & 4.0  & 4.0 \\
+0.454 & 4.2  & 5.0 \\
+0.520 & 5.0  & 10.0 \\
+0.601 & 5.7  & 15.0 \\
+0.686 & 6.6  & 20.0 \\
+0.764 & 7.4  & 25.0 \\
+0.847 & 8.1  & 30.0 \\
+0.924 & 8.9  & 35.0 \\
+1.007 & 9.7  & 40.0 \\
+1.106 & 10.7 & 46.5 \\
+1.165 & 11.2 & 50.0 \\
+1.249 & 12.0 & 55.3 \\
+1.324 & 12.8 & 60.0 \\
+1.400 & 13.5 & 65.0 \\
+1.491 & 14.4 & 70.4 \\
+1.565 & 15.1 & 75.0 \\
+1.640 & 15.9 & 80.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{RegresiÃ³n lineal.} Con los datos de la Tabla~\ref{tab:datos_sensor} se realizÃ³ una regresiÃ³n lineal del nivel de lÃ­quido $h$ (cm) en funciÃ³n de la tensiÃ³n medida sobre la resistencia de shunt $V_{in}$ (V), obteniendo:
+\[
+h(V_{in}) = 62.55\, V_{in} - 22.78 \qquad (R^2 = 0.9999)
+\]
+El coeficiente de determinaciÃ³n $R^2 = 0.9999$ confirma una excelente linealidad entre la tensiÃ³n del sensor y el nivel real del recipiente en todo el rango de trabajo (0 a 80 cm), lo cual valida el uso de un acondicionador puramente analÃ³gico (sin necesidad de linealizaciÃ³n adicional).
+
+Despejando de la ecuaciÃ³n de regresiÃ³n la relaciÃ³n inversa, la tensiÃ³n esperada sobre la resistencia de shunt para los extremos del rango Ãºtil del recipiente es:
+\[
+V_{in}(h=0\,\text{cm}) \approx 0.4\ \text{V}, \qquad V_{in}(h=80\,\text{cm}) \approx 1.6\ \text{V}
+\]
+
+Por lo que debemos acondicionar el voltaje para una recepcion digital 0v-5v debemos de cambiar la salida lineal con esta condicion
+
+\noindent\textbf{Etapa acondicionadora (Op-Amp).} A partir de lo anterior, se diseÃ±Ã³ el circuito acondicionador de manera que la seÃ±al de 0.4 V (recipiente vacÃ­o) se traslade a 0 V, y la seÃ±al de 1.6 V (recipiente lleno, 80 cm) se escale a 5 V, cubriendo asÃ­ todo el rango del conversor analÃ³gico-digital o de la etapa de comparadores posterior.
+
+Esta relaciÃ³n se puede expresar como una recta lineal:
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{Recta Circuito.jpeg}
+    \caption{Recta lineal Vout vs Vn}
+    \label{fig:placeholder}
+\end{figure}
+Expresamos la pendiente con:
+
+     
+ \begin{align}
+     m=\frac{y_2-y_1}{x_2-x_1}\\
+     m=\frac{5V-0V}{1.64V-0.42V} \approx 4.01
+     V_{out}= V*4.01+ b
+ \end{align}
+ De esta forma quedaria la forma ahora usamos el $V_{out} = 5V$
+ \begin{align}
+    5V= (1,64V)4,01+b\\
+    5V-(1,64V)4,01=b\\
+    -1.5764V =b\\
+    V_{out}= V*4,01-1.5764V
+ \end{align}
+
+Tenemos dos opciones en terminos de amplificadores operacionales donde podemos usar un amplificador no inversor, luego un sumador no inversor con un divisor de voltaje.
+
+La segunda opciÃ³n es un amplificador diferencial.
+
+Finalmente se decide el amplificador diferencial y al ser un solo OpAmp y ser la opciÃ³n mas barata.
+
+La relaciÃ³n implementada por el amplificador restador con ganancia es:
+ \begin{align}
+    V_{out} = G \cdot (V_{n} - V_{offset})\\
+    V_{out}= V*4.01-1.5764V
+ \end{align}
+ Hacemos un factor comun de 4,01 para usarlo como ganancia del amplificador diferencial:
+  \begin{align}
+    V_{out} = G \cdot (V_{n} - V_{offset})\\
+    V_{out}= 4.01(V_n-0.393V)
+ \end{align}
+ para el operador amplificador diferencial la relacion de resistencias sera:
+\begin{align}
+    4.01 = \frac{R2}{R1}\\
+    R1=1k\Omega \\
+    R2\approx 4k\Omega
+ \end{align}
+ adicional se calcula el divisor de voltaje para con Vcc=5V y un voltaje de salida de 0.393V
+ Para obtener una tensiÃ³n de referencia $V_{out} = 0.393$ V a partir de una alimentaciÃ³n $V_{in} = 5$ V, se emplea un divisor de tensiÃ³n resistivo:
+\[
+V_{out} = V_{in} \cdot \dfrac{R_2}{R_1 + R_2}
+\]
+
+Con $R_1 = 10\ \text{k}\Omega$, se despeja $R_2$:
+\[
+R_2 = \dfrac{V_{out} \cdot R_1}{V_{in} - V_{out}}
+\]
+\[
+R_2 = \dfrac{(0.393\ \text{V})(10\,000\ \Omega)}{5\ \text{V} - 0.393\ \text{V}} = \dfrac{3930}{4.607} \approx 853.05\ \Omega
+\]
+
+Se selecciona un valor comercial cercano, $R_2 = 853\Omega$
+Para aislar  el amplificador diferencial de las resistencias del divisor y de la resistencia de shunt se usaran dos seguidores de tensiÃ³n.
+\subsection*{6.3 Diagrama esquemÃ¡tico del circuito acondicionador}
+Se usara el siguiente esquema
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Esquema.jpeg}
+    \caption{Esquema circuito final}
+    \label{fig:placeholder}
+\end{figure}
+
+\section{Simulacion}
+
+
+\subsection{25cm}
+Se tomo los datos de simulacion en 25 cm:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{25cm sim.png}
+    \caption{simulacion en 25 cmn}
+    \label{fig:placeholder}
+\end{figure}
+Voltaje divisor de tension y seguidor de tension divisor de tension: 0.39V\\
+Voltaje de entrada(Se compara con el de multimetro de banco): 0.72V\\
+Voltaje de salida(Amplificador Diferencial): 1.32V
+
+
+\subsection{40cm}
+Se tomo los datos de simulacion en 40 cm:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{40cm sim.png}
+    \caption{simulacion en 40 cm}
+    \label{fig:placeholder}
+\end{figure}
+
+Voltaje divisor de tension y seguidor de tension divisor de tension: 0.39V\\
+Voltaje de entrada(Se compara con el de multimetro de banco): 0.91V\\
+Voltaje de salida(Amplificador Diferencial): 2.07V
+
+
+\subsection{80cm}
+Se tomo los datos de simulacion en 80 cm:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{80cm sim.png}
+    \caption{simulacion en 80 cm}
+    \label{fig:placeholder}
+\end{figure}
+Voltaje divisor de tension y seguidor de tension divisor de tension: 0.39V\\
+Voltaje de entrada(Se compara con el de multimetro de banco): 1.58V\\
+Voltaje de salida(Amplificador Diferencial): 4.76V
+
+
+\section{Montaje}
+\subsection*{6.4 Recipiente}
+Se construyo un recipiente de contenido con nivel de liquido maximo de 80 cm
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{recipiente.jpeg}
+    \caption{Recipiente}
+    \label{fig:placeholder}
+\end{figure}
+Tambien se hizo el montaje del esquema con 3 LM741CN
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{montaje protoboard2.jpeg}
+    \caption{Montaje Protoboard}
+    \label{fig:placeholder}
+\end{figure}
+
+    Para $R1$ se uso una resistencia de $10k\Omega$ \\
+    Para $R2$ se uso dos resistencias; una de $820\Omega$ y otra en serie de $33\Omega$ \\
+    Para $R3$ se uso una resistencia de $1k\Omega$\\
+    Para $R4$ se uso una resistencia de $3.9k\Omega$\\
+    Para $R_{shunt}$ se uso una resistencia de $100\Omega$
+\section{Resultados}
+\subsection{Toma de datos}
+Se uso el multimetro de banco para medir el voltaje de la $R_{shunt}$ y un multimetro convencional para medir voltajes del divisor de voltaje, el voltaje de salida de los seguidores de tensiÃ³n y el voltaje de salida del amplificador diferencial.
+
+El divisor de tension siempre dio el mismo valor independiente la medida 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Salida divisor de tension.jpeg}
+    \caption{Salida divisor de tension}
+    \label{fig:placeholder}
+\end{figure}
+su valor siempre variaba en la salida del seguidor de tension lo que concluia en un offset
+\subsubsection{Toma de datos en 25 cm}
+En la salida del seguidor de tension del divisor de tension:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Seguidor de tensiÃ³n divisor de voltaj 25 centÃ­metros.jpeg}
+    \caption{salida del seguidor de tension del divisor de tension en 25cm}
+    \label{fig:placeholder}
+\end{figure}
+se vio un cambio de 0.1V en la salida con respecto al divisor de tension. Con un valor de 0.49V
+Ya que el segundo seguidor de tension cumplia perfectamente su funcion el voltaje de salida del segundo seguidor de tension que recibe el voltaje de la $R_{shunt}$ es el mismo del multimetro de banco. Con un valor de 0.72357
+Se tomo tambien el valor de la salida de voltaje:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Voltaje Salida 25 centÃ­metros.jpeg}
+    \caption{salida de voltaje Amplificador diferencia en 25cml}
+    \label{fig:placeholder}
+\end{figure}
+Un voltaje de salida de 0.9V
+
+\subsubsection{Toma de datos en 40 cm}
+En la salida del seguidor de tension del divisor de tension:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Salida seguidor de tensiÃ³n divisor voltaje 40 centÃ­metros.jpeg}
+    \caption{salida del seguidor de tension del divisor de tension en 40cm}
+    \label{fig:placeholder}
+\end{figure}
+se vio un cambio de 0.23V en la salida con respecto al divisor de tension. Con un valor total de 0.62V
+Ya que el segundo seguidor de tension cumplia perfectamente su funcion el voltaje de salida del segundo seguidor de tension que recibe el voltaje de la $R_{shunt}$ es el mismo del multimetro de banco, con un valor de 0.91196V
+Se tomo tambien el valor de la salida de voltaje:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Salida amplificador diferencial divisor voltaje 40 centÃ­metros.jpeg}
+    \caption{salida de voltaje Amplificador diferencia en 40cml}
+    \label{fig:placeholder}
+\end{figure}
+se tomo valor de voltaje de 1.33V
+
+\subsubsection{Toma de datos en 80 cm}
+En la salida del seguidor de tension del divisor de tension:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Salida seguidor de tensiÃ³n divisor de voltaje 80 cm.jpeg}
+    \caption{salida del seguidor de tension del divisor de tension en 80cm}
+    \label{fig:placeholder}
+\end{figure}
+se vio un cambio de 0.3V en la salida con respecto al divisor de tension. con un valor total de 0.69V
+Ya que el segundo seguidor de tension cumplia perfectamente su funcion el voltaje de salida del segundo seguidor de tension que recibe el voltaje de la $R_{shunt}$ es el mismo del multimetro de banco, en este caso 1.5821V
+Se tomo tambien el valor de la salida de voltaje:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Salida amp diferencial 80 cm.jpeg}
+    \caption{salida de voltaje Amplificador diferencia en 80cm}
+    \label{fig:placeholder}
+\end{figure}
+se tomo un valor de 3.4V
+
+
+\subsection{ValidaciÃ³n}
+
+\subsection{ComparaciÃ³n entre simulaciÃ³n y experimentaciÃ³n}
+
+En la Tabla~\ref{tab:comparacion_sim_exp} se resumen los valores obtenidos en simulaciÃ³n frente a los medidos experimentalmente para $V_{in}$ (tensiÃ³n sobre $R_{shunt}$) y $V_{out}$ (salida del amplificador diferencial), junto con el porcentaje de error relativo en cada punto de nivel evaluado.
+
+\begin{table}[H]
+\centering
+\caption{ComparaciÃ³n de resultados de simulaciÃ³n vs. experimentaciÃ³n}
+\label{tab:comparacion_sim_exp}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{ccccccc}
+\toprule
+\textbf{Nivel} & \multicolumn{2}{c}{$V_{in}$ (V)} & \textbf{Error} & \multicolumn{2}{c}{$V_{out}$ (V)} & \textbf{Error} \\
+\textbf{(cm)} & SimulaciÃ³n & Experimental & \textbf{$V_{in}$ (\%)} & SimulaciÃ³n & Experimental & \textbf{$V_{out}$ (\%)} \\
+\midrule
+25 & 0.72   & 0.72357 & 0.50  & 1.32 & 0.90 & 31.82 \\
+40 & 0.91   & 0.91196 & 0.22  & 2.07 & 1.33 & 35.75 \\
+80 & 1.58   & 1.58210 & 0.13  & 4.76 & 3.40 & 28.57 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Como se observa en la Tabla~\ref{tab:comparacion_sim_exp}, la etapa de conversiÃ³n corriente-voltaje (resistencia de shunt) presenta un error relativo muy bajo, siempre inferior al $0.5\,\%$, lo que confirma que el sensor y la resistencia $R_{shunt}$ se comportaron tal como fueron modelados en la simulaciÃ³n. Sin embargo, la seÃ±al de salida del amplificador diferencial ($V_{out}$) presenta errores relativos considerablemente mayores, entre $28\,\%$ y $36\,\%$, siendo en todos los casos un valor experimental por debajo del valor simulado.
+
+Esta diferencia no se explica por el sensor ni por la conversiÃ³n I-V, sino que se atribuye principalmente a dos factores propios de la etapa de acondicionamiento con amplificadores operacionales reales (LM741CN):
+
+\begin{itemize}[leftmargin=1cm]
+    \item \textbf{Offset de entrada de los amplificadores operacionales:} el LM741CN presenta una tensiÃ³n de offset de entrada tÃ­pica de algunos milivoltios que, al no haber sido compensada ni ajustada mediante los pines de \emph{null offset} o una red de compensaciÃ³n externa, se ve amplificada por la ganancia del amplificador diferencial ($G \approx 4.01$), introduciendo un corrimiento apreciable en la seÃ±al de salida final. Este efecto se hace mÃ¡s evidente al usar tres amplificadores en cascada (dos seguidores de tensiÃ³n y un diferencial), ya que el offset de cada etapa se propaga y se suma en la salida.
+    \item \textbf{AproximaciÃ³n de resistencias comerciales:} los valores de $R_1$, $R_2$, $R_3$ y $R_4$ calculados teÃ³ricamente ($1\,\text{k}\Omega$, $\approx 4\,\text{k}\Omega$, etc.) no corresponden exactamente a valores comerciales, por lo que se emplearon combinaciones aproximadas (p. ej. $820\,\Omega$ en serie con $33\,\Omega$ para aproximar $853\,\Omega$). Estas aproximaciones, junto con la tolerancia propia de cada resistencia (tÃ­picamente $\pm5\,\%$), modifican ligeramente la ganancia real del amplificador diferencial respecto a la ganancia teÃ³rica de diseÃ±o ($G=4.01$), lo cual afecta de forma directa y proporcional el valor de $V_{out}$.
+\end{itemize}
+
+En conclusiÃ³n, aunque el sistema logra seguir la tendencia esperada de la seÃ±al (a mayor nivel de lÃ­quido, mayor tensiÃ³n de salida), el error entre los valores simulados y los experimentales en la etapa de salida se explica principalmente por el offset propio de los amplificadores operacionales utilizados y por la aproximaciÃ³n en los valores comerciales de las resistencias del amplificador diferencial y del divisor de tensiÃ³n, mÃ¡s que por un error en el sensor o en el principio de mediciÃ³n implementado.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{fotoVALIDACION PRINCIPAL.jpeg}
+    \caption{Foto validaciÃ³n principal}
+    \label{fig:placeholder}
+\end{figure}
+
+
+% ============================================================
+% ENTREGA II: ETAPA DE VISUALIZACIÃ“N
+% Pegar antes de \end{document}
+% ============================================================
+
+% ============================================================
+% ENTREGA II: ETAPA DE VISUALIZACIÃ“N
+% Pegar antes de \end{document}
+% ============================================================
+
+\newpage
+\section*{Entrega II: Etapa de visualizaciÃ³n}
+
+\subsection*{IntroducciÃ³n}
+
+En la segunda entrega del proyecto se incorporÃ³ la etapa de visualizaciÃ³n del sistema de mediciÃ³n de nivel. Esta etapa recibe la seÃ±al acondicionada proveniente del amplificador diferencial ($V_{out}$) y muestra en una pantalla LCD el nivel de lÃ­quido en centÃ­metros, la presiÃ³n hidrostÃ¡tica en pascales y el porcentaje de llenado del recipiente.
+
+\subsection*{DescripciÃ³n de la pantalla LCD}
+
+La visualizaciÃ³n se implementÃ³ con un microcontrolador ESP32-C3 Super Mini y una pantalla LCD de 16x2 caracteres con mÃ³dulo I2C (pines GND, VCC, SDA y SCL). La tensiÃ³n $V_{out}$ se lleva a la entrada del conversor analÃ³gico-digital (ADC) del microcontrolador mediante un divisor de tensiÃ³n ajustable (trimmer), que adapta la seÃ±al al rango seguro del ADC.
+
+El microcontrolador convierte la lectura del ADC a nivel mediante una calibraciÃ³n lineal de dos puntos, tomada de las mediciones experimentales de $V_{out}$: 0.90 V para 25 cm y 3.40 V para 80 cm. La relaciÃ³n resultante es:
+
+\[
+h_{\text{LCD}} = 25 + \dfrac{80-25}{3.40-0.90}\,(V_{out}-0.90) \approx 22.0\,V_{out} + 5.2
+\]
+
+donde $h_{\text{LCD}}$ estÃ¡ en centÃ­metros. A partir del nivel se calcula el porcentaje de llenado respecto al nivel mÃ¡ximo de 80 cm, y la presiÃ³n hidrostÃ¡tica mediante $P=\rho g h$.
+
+El valor mostrado se compara con la lectura de la regla graduada instalada junto al recipiente, para verificar la correspondencia entre el nivel real, la tensiÃ³n de entrada al sistema y la indicaciÃ³n de la pantalla.
+
+\subsection*{ConexiÃ³n del sistema de visualizaciÃ³n}
+
+La Figura~\ref{fig:esp32_montaje} muestra el montaje del ESP32-C3 Super Mini en protoboard, alimentado por el puerto USB-C, con los cables que lo conectan a la salida del acondicionador y a la pantalla LCD. La Figura~\ref{fig:esquema_visualizacion} presenta el esquema simplificado de la conexiÃ³n.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.60\linewidth]{WhatsApp Image 2026-09-29 at 6.39.01 PM.jpeg}
+    \caption{Montaje del ESP32-C3 Super Mini en protoboard, alimentado por USB-C.}
+    \label{fig:esp32_montaje}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=1.5cm,
+        block/.style={rectangle, draw, thick, minimum height=1.3cm, minimum width=2.3cm, align=center, fill=blue!6, font=\small},
+        arr/.style={-{Latex[length=2.5mm]}, thick}
+    ]
+    \node[block] (vout) {Salida del\\acondicionador\\$V_{out}$};
+    \node[block, right=of vout] (trim) {Divisor de\\tensiÃ³n ajustable\\(trimmer)};
+    \node[block, right=of trim] (esp) {ESP32-C3\\Super Mini\\(entrada ADC)};
+    \node[block, right=of esp] (lcd) {LCD 16x2\\con mÃ³dulo\\I2C};
+    \node[block, below=1cm of esp] (usb) {USB-C\\(alimentaciÃ³n)};
+
+    \draw[arr] (vout) -- node[above, font=\small]{$V_{out}$} (trim);
+    \draw[arr] (trim) -- node[above, font=\small]{$V_{ADC}$} (esp);
+    \draw[arr] (esp) -- node[above, font=\small]{SDA, SCL} (lcd);
+    \draw[arr] (usb) -- (esp);
+    \draw[arr] (usb) -| node[below, pos=0.25, font=\small]{VCC, GND} (lcd);
+    \end{tikzpicture}
+    \caption{Esquema simplificado de conexiÃ³n de la etapa de visualizaciÃ³n.}
+    \label{fig:esquema_visualizacion}
+\end{figure}
+
+El divisor de tensiÃ³n ajustable reduce $V_{out}$ (hasta 3.4 V) a un valor dentro del rango seguro del ADC del ESP32-C3. El microcontrolador calcula el nivel, la presiÃ³n y el porcentaje, y los envÃ­a a la LCD por el bus I2C (pines SDA y SCL); la pantalla se alimenta con VCC y GND del mismo montaje.
+
+\subsection*{Datos de entrada para la visualizaciÃ³n}
+
+Los valores de tensiÃ³n utilizados en la etapa de visualizaciÃ³n se obtuvieron de las mediciones de la Entrega I y de nuevas mediciones con el multÃ­metro de banco Agilent 34401A. La Tabla~\ref{tab:datos_entrega_ii} resume los puntos de prueba.
+
+\begin{table}[H]
+\centering
+\caption{Datos de entrada utilizados en la etapa de visualizaciÃ³n}
+\label{tab:datos_entrega_ii}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Nivel de referencia} & \textbf{$V_{in}$ simulado} &
+\textbf{$V_{in}$ experimental} & \textbf{$V_{out}$ experimental} &
+\textbf{Nivel mostrado} \\
+\textbf{(cm)} & \textbf{(V)} & \textbf{(V)} & \textbf{(V)} &
+\textbf{LCD (cm)} \\
+\midrule
+25 & 0.72 & 0.72216 & 0.90   & 25.4 \\
+40 & 0.91 & 0.91880 & 1.3393 & 40.3 \\
+80 & 1.58 & 1.58210 & 3.40   & 80.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los valores experimentales de $V_{in}$ presentan una diferencia pequeÃ±a respecto a los obtenidos en simulaciÃ³n, lo cual confirma el comportamiento lineal de la conversiÃ³n corriente--voltaje con la resistencia de $100\,\Omega$. Los valores de $V_{out}$ medidos en la salida del amplificador diferencial fueron usados como seÃ±ales de entrada para la visualizaciÃ³n numÃ©rica.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\linewidth]{0.72V.jpeg}\hfill
+    \includegraphics[width=0.48\linewidth]{0.9188V.jpeg}
+    \caption{TensiÃ³n sobre $R_{shunt}$ medida con el multÃ­metro de banco: 0.72216 V (25 cm) y 0.91880 V (40 cm). El signo negativo se debe a la polaridad de las puntas.}
+    \label{fig:vin_multimetro}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\linewidth]{1.33V.jpeg}
+    \caption{Salida del amplificador diferencial en 40 cm: $V_{out}=1.3393$ V.}
+    \label{fig:vout_40}
+\end{figure}
+
+\subsection*{VisualizaciÃ³n del nivel bajo}
+
+Para el primer punto de prueba se estableciÃ³ un nivel de 25 cm. La tensiÃ³n sobre la resistencia de shunt fue de 0.72216 V, la salida del acondicionador fue de 0.90 V y la pantalla mostrÃ³ un nivel de 25.4 cm, con una presiÃ³n de 2487 Pa y un llenado de 31.8\,\%. El nivel real se verificÃ³ en la cinta mÃ©trica adherida al tubo transparente del recipiente (Figura~\ref{fig:rec_25}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.40\linewidth]{25 cm recipiente.jpeg}
+    \caption{Nivel real de 25 cm leÃ­do en la cinta mÃ©trica del recipiente.}
+    \label{fig:rec_25}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\linewidth]{25.4cm.jpeg}
+    \caption{Lectura de la pantalla LCD para un nivel real de 25 cm: 25.4 cm, 2487 Pa y 31.8\,\%. Con $V_{in}=0.72216$ V y $V_{out}\approx0.90$ V.}
+    \label{fig:lcd_25cm}
+\end{figure}
+
+En este punto el sistema se encuentra en la zona normal de funcionamiento, por lo que debe encenderse el LED verde y mantenerse desactivada la alarma sonora.
+
+\subsection*{VisualizaciÃ³n del nivel medio}
+
+Para el segundo punto de prueba se estableciÃ³ un nivel de 40 cm. La tensiÃ³n de entrada fue de 0.91880 V y la salida del amplificador diferencial fue de 1.3393 V. La pantalla mostrÃ³ 40.3 cm, con una presiÃ³n de 3948 Pa y un llenado de 50.4\,\%. El nivel real se verificÃ³ en la cinta mÃ©trica del recipiente (Figura~\ref{fig:rec_40}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.40\linewidth]{40 cm recipiente.jpeg}
+    \caption{Nivel real de 40 cm leÃ­do en la cinta mÃ©trica del recipiente.}
+    \label{fig:rec_40}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\linewidth]{40.3c,.jpeg}
+    \caption{Lectura de la pantalla LCD para un nivel real de 40 cm: 40.3 cm, 3948 Pa y 50.4\,\%. Con $V_{in}=0.91880$ V y $V_{out}=1.3393$ V.}
+    \label{fig:lcd_40cm}
+\end{figure}
+
+El nivel de 40 cm se encuentra dentro del intervalo normal (aproximadamente entre 15 cm y 70 cm), por lo que el semÃ¡foro debe indicar el estado normal con el LED verde, sin activar el buzzer.
+
+\subsection*{VisualizaciÃ³n del nivel alto}
+
+Finalmente, se realizÃ³ una prueba con el recipiente en el nivel mÃ¡ximo de trabajo, 80 cm. Se midiÃ³ una tensiÃ³n de entrada de 1.58210 V y una salida del acondicionador de 3.40 V. La pantalla mostrÃ³ 80.0 cm, con una presiÃ³n de 7834 Pa y un llenado de 100.0\,\%. El nivel real se verificÃ³ en la cinta mÃ©trica del recipiente (Figura~\ref{fig:rec_80}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.40\linewidth]{80cm recipiente.jpeg}
+    \caption{Nivel real de 80 cm leÃ­do en la cinta mÃ©trica del recipiente.}
+    \label{fig:rec_80}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\linewidth]{80cm.jpeg}
+    \caption{Lectura de la pantalla LCD para un nivel real de 80 cm: 80.0 cm, 7834 Pa y 100.0\,\%. Con $V_{in}=1.58210$ V y $V_{out}=3.40$ V.}
+    \label{fig:lcd_80cm}
+\end{figure}
+
+Al superar el umbral de desborde, el comparador correspondiente debe activar el LED rojo y la alarma sonora. La pantalla continÃºa mostrando el valor numÃ©rico, permitiendo observar simultÃ¡neamente la medida y el estado de alerta.
+
+\subsection*{ComparaciÃ³n entre el nivel real y la pantalla}
+
+Para validar la etapa de visualizaciÃ³n se comparÃ³ el nivel real observado en la regla graduada con el valor mostrado en la pantalla. El error relativo se calculÃ³ mediante:
+
+\[
+\text{Error}_{\text{LCD}}(\%) =
+\left|
+\frac{h_{\text{LCD}}-h_{\text{real}}}{h_{\text{real}}}
+\right| \times 100
+\]
+
+\begin{table}[H]
+\centering
+\caption{ComparaciÃ³n final entre el nivel real y la pantalla LCD}
+\label{tab:validacion_lcd}
+\renewcommand{\arraystretch}{1.25}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{cccccccc}
+\toprule
+$h_{real}$ & $V_{in}$ & $V_{out}$ & $h_{LCD}$ & PresiÃ³n & Llenado & Error abs. & Error LCD \\
+(cm) & (V) & (V) & (cm) & (Pa) & (\%) & (cm) & (\%) \\
+\midrule
+25 & 0.72216 & 0.90   & 25.4 & 2487 & 31.8  & 0.4 & 1.60 \\
+40 & 0.91880 & 1.3393 & 40.3 & 3948 & 50.4  & 0.3 & 0.75 \\
+80 & 1.58210 & 3.40   & 80.0 & 7834 & 100.0 & 0.0 & 0.00 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+El error mÃ¡ximo de la pantalla fue de 1.60\,\% (0.4 cm), en 25 cm, y la indicaciÃ³n numÃ©rica sigue correctamente la variaciÃ³n del nivel real en todo el rango. Estos errores son mucho menores que los de $V_{out}$ frente a la simulaciÃ³n (28--36\,\%), porque el microcontrolador se calibrÃ³ con los valores reales medidos de $V_{out}$ y no con los ideales. Las pequeÃ±as diferencias restantes pueden deberse a la resoluciÃ³n del ADC, a la calibraciÃ³n del acondicionador y a la precisiÃ³n de la lectura de la regla.
+
+\subsection*{IntegraciÃ³n con el semÃ¡foro de alerta}
+
+La pantalla LCD funciona en paralelo con la etapa de comparaciÃ³n y el semÃ¡foro de LEDs. Mientras la pantalla presenta el valor numÃ©rico, los comparadores clasifican la seÃ±al acondicionada en tres estados:
+
+\begin{table}[H]
+\centering
+\caption{Estados indicados por la pantalla y el semÃ¡foro}
+\label{tab:estados_visualizacion}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{cccc}
+\toprule
+\textbf{Estado} & \textbf{Rango aproximado} & \textbf{Indicador} &
+\textbf{Alarma sonora} \\
+\midrule
+Escasez & $h<15$ cm & LED amarillo & Activada \\
+Normal & $15\leq h\leq70$ cm & LED verde & Desactivada \\
+Desborde & $h>70$ cm & LED rojo & Activada \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El uso conjunto de la pantalla y el semÃ¡foro mejora la interpretaciÃ³n del sistema: la pantalla da el valor del nivel en centÃ­metros y los indicadores permiten identificar rÃ¡pidamente una condiciÃ³n de riesgo sin observar continuamente el valor numÃ©rico.
+
+\subsection*{AnÃ¡lisis de la Entrega II}
+
+La pantalla LCD complementÃ³ la seÃ±al analÃ³gica del acondicionador con una indicaciÃ³n numÃ©rica directa del nivel. La tensiÃ³n sobre la resistencia de shunt aumenta con el nivel y sirviÃ³ como referencia del comportamiento del sensor; su error frente a la simulaciÃ³n fue inferior al 0.5\,\% en los puntos evaluados de la Entrega I, lo que confirma que el transmisor YB-2J-F y la conversiÃ³n corriente--voltaje mantuvieron el comportamiento esperado.
+
+La principal diferencia frente a la simulaciÃ³n se observÃ³ en la salida del acondicionador, debido al offset de los amplificadores LM741 y a la aproximaciÃ³n de los valores de resistencias. Por ello, la pantalla se calibrÃ³ con los valores reales de $V_{out}$ medidos experimentalmente. Con esa calibraciÃ³n, el error mÃ¡ximo de la indicaciÃ³n fue de 1.60\,\%, lo que valida la etapa de visualizaciÃ³n como representaciÃ³n fiel del nivel del recipiente.
+
+
+\end{document}

@@ -1,0 +1,474 @@
+﻿\documentclass[aspectratio=169]{beamer}
+
+\usepackage[utf8]{inputenc} % For correct encoding
+
+\usepackage{amsmath} % For mathematical formulas
+\usepackage{tikz}
+\usepackage{tikz-cd}
+\usepackage{pgf}
+\usepackage{pgfplots}
+\newcommand\myworries{\textcolor{red}{TODO}}
+
+\pgfplotsset{compat=1.14}
+
+\usetheme[
+% nojauge,
+%nomail,
+%rule,
+amurmapleblue
+]{Amurmaple}
+
+\title{Usage of KAN in Image Classification}
+\author{Jakub Vlk}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\sepframe[title={Table of contents}]
+
+\frame{\tableofcontents}
+
+\section{Introduction}
+
+\subsection{Kan-Thurston theorem}
+
+\begin{frame}{Kan-Thurston theorem}
+   \begin{itemize}
+        \item Says \textbf{every} smooth hyper-dimensional function can be replaced by the finite number of 1D functions. 
+        \item This theorem states that every \textbf{smooth} function f: $R \rightarrow R$ can be written as a \textbf{finite} linear combination of simple functions, such as exponential, trigonometric or \textbf{polynomial functions}.
+        \begin{equation*}
+f(x) = f(x_1, \dots, x_n) = \sum_{q=1}^{2n+1} \Phi\left(\sum_{p=1}^{n} \phi_{q,p}(x_p)\right)
+\end{equation*}
+\item Where $\phi_{q,p}$ : $[0,1] \to \mathbb{R}$ and $\Phi_q : \mathbb{R} \to \mathbb{R}$. 
+   \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Kan-Thurston theorem meaning}
+\begin{enumerate}
+    \item Let's say we we have one function for every dimension:
+    \begin{equation*}
+        \phi_1(x_1) + \cdots + \phi_n(x_n) = \sum_{p=1}^{n} \phi_{p}(x_p)
+    \end{equation*}
+    \item The KAN theorem says that you can find a function that maps the sum to original function:
+    \begin{equation*}
+        f(x_1,\cdots,x_n)  =  g(   \phi_1(x_1) + \cdots + \phi_n(x_n))  = \Phi( \sum_{p=1}^{n} \phi_{p}(x_p))
+    \end{equation*} 
+    \item Let's make this more general\footnote{Every sum of function results it's just new function}:
+    \begin{equation*}
+        f(x_1,\cdots,x_n) = \Phi_1\boldsymbol{(}   \phi_1(x_1) + \cdots + \phi_n(x_n)\boldsymbol{)} + \cdots + \Phi_n(   \phi_1(x_1) + \cdots + \phi_n(x_n))) = 
+    \end{equation*}
+        
+    \begin{equation*}
+        f(x_1,\cdots,x_n) =\sum_{b=1}^{m} (\Phi_b( \sum_{p=1}^{n} \phi_{p}(x_p)))
+    \end{equation*}
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}{Formula}
+The formula $$ \sum_{b=1}^{m} (\Phi_b( \sum_{p=1}^{n} \phi_{p}(x_p)))$$ is essentially just matrix of function:
+
+$$
+       \begin{bmatrix}
+            \phi_{1,1} & \cdots & \phi_{1,n} \\ 
+             \vdots & \ddots & \vdots \\
+            \phi_{n,1} & \cdots & \phi_{n,n} 
+    \end{bmatrix} \Rightarrow
+       \begin{bmatrix}
+            \phi_{1,1} & \cdots & \phi_{1,n} \\ 
+             \vdots & \ddots & \vdots \\
+            \phi_{n,1} & \cdots & \phi_{n,n} 
+    \end{bmatrix}
+           \begin{bmatrix}
+            x_1 \\ 
+            \vdots  \\
+            x_n 
+    \end{bmatrix}\Rightarrow
+       \begin{bmatrix}
+            \phi_{1,1}(x_1) & \cdots & \phi_{1,n}(x_n) \\ 
+             \vdots & \ddots & \vdots \\
+            \phi_{n,1}(x_1) & \cdots & \phi_{n,n}(x_n)
+    \end{bmatrix} \Rightarrow
+    $$
+
+    \centering
+    $$    
+    \Rightarrow
+        \centering
+    \begin{bmatrix}
+            \sum(\phi(x_1) ) \\
+            \vdots  \\
+            \sum(\phi(x_n) ) \\
+    \end{bmatrix}$$
+\end{frame}
+\subsection{KAN networks}
+
+\begin{frame}{How layer looks like?}
+\begin{itemize}
+    \item 1 layer of KAN network.
+    \item 2 inputs, 5 outputs.
+\end{itemize}
+
+
+\centering
+{
+\begin{tikzpicture}[
+    state/.style = {circle, draw, minimum size=2mm},
+    phi/.style = {rectangle, draw, minimum size=7mm},
+    node distance= 3cm and 3cm,auto
+]
+
+% VrchnÃ­ ÃºroveÅˆ
+\node[state] (x01) at (-2,-3) {$x_{1}$};
+\node[state] (x02) at (2,-3) {$x_{2}$};
+
+
+
+\foreach \i in {1,...,5} {
+        \node[state] ({$x_1_\i$}) at ({-7.5+\i*2.5},1.2) {$o_{\i}$};
+}
+
+
+\foreach \i in {1,...,5} {
+        \node[phi] (phi1_\i_1) at ({-7+\i*1.3},-1) {
+            {
+            \begin{tikzpicture}[scale=0.2]
+                \draw[thick] plot[domain=-1:1, samples=100] (\x,{sin(\x*(-2.34+\i) r)});
+            \end{tikzpicture}
+        }
+    };
+}
+
+\foreach \i in {1,...,5} {
+        \node[phi] (phi1_\i_2) at ({(\i*1.3)},-1) 
+                    {
+            \begin{tikzpicture}[scale=0.2]
+                \draw[thick] plot[domain=-1:1, samples=100] (\x,{sin(\x*(\i+\i) r)});
+            \end{tikzpicture}
+        };
+}
+
+
+\foreach \j in {1,2}{
+\foreach \i in {1,...,5} {
+         \draw (phi1_\i_\j) -- (x0\j);
+         
+         }
+}
+
+\foreach \j in {1,2}{
+\foreach \i in {1,...,5} {
+         \draw (phi1_\i_\j) -- ({$x_1_\i$});
+         
+         }
+}
+
+\end{tikzpicture}
+}
+\end{frame}
+
+
+\begin{frame}{Stacking layers?}
+\centering
+
+
+TODOAODAOD
+
+\end{frame}
+
+
+\begin{frame}{Is KAN new idea?}
+    \begin{itemize}
+        \item No
+        \item \textit{"... Unsurprisingly, the possibility of using Kolmogorov-Arnold representation theorem to build neural
+networks has been studied\footnote{The paper cites 8 different sources} most work has stuck with
+the original depth-2 width-(2n + 1) representation, and many did not have the chance to leverage
+more modern techniques (e.g., back propagation) to train the networks....""}
+        \item problem with stacking, finding the right set of functions, definition generally, etc...
+    \end{itemize}
+    
+\end{frame}
+
+
+\subsection{Activation Function}
+\begin{frame}{Activation Function in KAN}
+    \begin{itemize}
+        \item Activation function, in theory, can be any function like polynomial or Sigmoid. 
+        \item But it has to be easily parameterized.
+        \item The function has to be stable and continues\footnote{For small change of parameter small change of the function. }.
+        \item Simple to compute.
+        \item Can explain hard shaves by changing the parameters.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Using polynomial function}
+\begin{multicols}{2}
+
+\begin{itemize}
+    \item [+] can describe hard shapes
+    \item [+] Three trainable parameters $ax^2+bx+c$
+    \item [--] Small changes off parameters cause a lot of change
+    \item [--] Training is pretty much impossible because it's guessing of parameters rather than training.
+\end{itemize}
+
+\textbf{Every parameter should just change one part of the curve and keep the other part untouched.}
+\centering
+\begin{tikzpicture}
+  \begin{axis}[
+  axis line style={draw=none},
+   yticklabel=\empty,
+    xticklabel=\empty,
+    xmin=-2, xmax=2,  % Rozsah na ose x
+    ymin=-1, ymax=1,  % Rozsah na ose y
+  ]
+    \draw[domain=-1:1,smooth,variable=\x,blue] plot ({\x},{1*\x*\x+2*\x-1});
+    \draw[domain=-1:1,smooth,variable=\x,red] plot ({\x},{10*\x*\x+2*\x-1});
+
+    \draw[domain=-1:1,smooth,variable=\x,green] plot ({\x},{-1.1*\x*\x-3*\x-1});
+    \end{axis}
+\end{tikzpicture}
+\end{multicols}
+\end{frame}
+
+
+
+
+\subsection{B-spline}
+\begin{frame}{B-spline}
+        \begin{itemize}
+            \item B-splines offer local control over curve shape
+            \item Changing one control point only affects a portion of the curve
+            \item This property allows for intuitive and efficient curve editing
+            \item All the points are learnable parameters.
+        \end{itemize}
+
+        \centering
+        \begin{figure}
+            \centering
+             \begin{tikzpicture}[scale=3]
+            % Original curve
+            \draw[blue, thick] (0,0) to[out=0,in=180] (1,1) to[out=0,in=180] (2,0) to[out=0,in=180] (3,1);
+            
+            % Control points
+            \fill[red] (0,0) circle (1pt);
+            \fill[red] (1,1) circle (1pt);
+            \fill[red] (2,0) circle (1pt);
+            \fill[red] (3,1) circle (1pt);
+            
+            % Modified curve
+            \draw[green, thick, dashed] (0,0) to[out=0,in=180] (1,1) to[out=0,in=180] (2,0.5) to[out=0,in=180] (3,1);
+            
+            % Modified control point
+            \fill[green] (2,0.5) circle (1pt);
+            
+            % Arrows indicating change
+            \draw[->, red] (2,0) -- (2,0.5);
+        
+        \end{tikzpicture}
+    
+            \caption{Showing of change just local space.}
+        \end{figure}
+      
+\end{frame}
+
+
+\begin{frame}{B-spline params}
+\begin{itemize}
+    \item \textbf{Control Points}: These are the points that influence the shape of the curve. The curve does not necessarily pass through these points but is pulled towards them.
+    
+    \item \textbf{Degree (k)}: The degree of the B-spline defines its smoothness. A B-spline of degree 1 is a series of straight line segments (similar to a polyline), while a B-spline of degree 2 or higher produces smoother curves. The \textbf{Order} is similar just plus 1. So $$Order = 1 + Degree$$
+    
+    \item \textbf{Knot Vector}: The knot vector is a sequence of parameter values that determine where and how the control points affect the B-spline curve. A uniform knot vector results in evenly spaced segments, while a non-uniform knot vector allows for more control, like tightening or loosening the curve around certain control points.    
+
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}{B-Spline and KAN}
+\begin{itemize}
+    \item Learnable Control points of b-splines.
+    \item NO learnable weights.
+\end{itemize}
+    
+\end{frame}
+
+
+\begin{frame}{What is $\phi$ in this design ?}
+\begin{tikzpicture}[scale=1.2]
+    
+    % Time labels
+    \foreach \x/\t in {-3/t_{-3}, -2/t_{-2}, -1/t_{-1},1/t_1, 2/t_2, 3/t_3, 4/t_4, 6/t_6, 7/t_7, 8/t_8}
+        \draw (\x,-0.1) -- (\x,0.1) node[below] {$\t$};
+
+
+    
+    % B-spline basis functions
+    \foreach \i in {0,...,6}
+        \draw[smooth, samples=100, domain=-3:8, opacity=0.5] plot (\x, {exp(-(\x-\i)^2/2)});
+    
+    % Main curve
+    \draw[thick, red] plot [smooth, samples=100, domain=0:5] 
+        (\x, {1*(
+            exp(-(\x-0)^2/2) + 1.2*exp(-(\x-1)^2/2) + 1.5*exp(-(\x-2)^2/2) + 
+            1.8*exp(-(\x-3)^2/2) + 1.5*exp(-(\x-4)^2/2) + 1.2*exp(-(\x-5)^2/2) + 
+            0.8*exp(-(\x-6)^2/2) + 0.5*exp(-(\x-7)^2/2)
+        )});
+    
+    \draw[dashed] (0,4) -- (0,-0);
+    \draw[dashed] (5,4) -- (5,-0);
+
+    \foreach \x/\t in { 0/t_0,  5/t_5}
+        \draw (\x,-0.) -- (\x,0.1) node[below] {\textcolor{blue}{$\t$}};
+    
+    % Labels and equations
+    \node at (2.8,3.3) {$\phi(x) = \sum_{i=0}^{5} B_i $};
+    
+\end{tikzpicture}
+\centering
+Grid of B-spline functions.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{KAN Architecture}
+\begin{figure}[h]
+\centering
+\includegraphics[width=1\textwidth]{x1.png} % Replace with your image path
+\caption{Diagram of KAN Architecture}
+\end{figure}  
+\end{frame}
+
+\begin{frame}
+\section{KAN as the solution for ML}
+    
+\end{frame}
+
+\begin{frame}{Advantage of KAN}
+\begin{enumerate}
+    \item Outperform MLP in some case
+    \item Apparently not course of dimensionality\footnote{:copium:}.
+    \item Simplification -- Symbolic regression
+    \item More
+\end{enumerate}
+    
+\end{frame}
+
+
+
+
+\begin{frame}{Symbolic regression}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{simplification_of_kan.png}
+    \caption{Caption}
+    \label{fig:enter-label}
+\end{figure}
+    
+\end{frame}
+
+\begin{frame}
+\frametitle{Public Opinion}
+\begin{itemize}
+    \item Many studies encounter implementation issues.
+    \item Some studies suggest that KAN is a dead end, especially in hyper-image recognition \footnote{\url{https://arxiv.org/abs/2407.05278}}.
+    \item In theory, it should be more effective than traditional MLP-based classification.
+    \item \emph{"...The results reveal that KANs, despite their theoretical advantages in accuracy and interpretability, do not outperform MLPs in practical classification tasks..."} \footnote{\url{https://arxiv.org/abs/2407.17790}}
+\end{itemize}
+\end{frame}
+
+
+\subsection{Experiment}
+
+\section{Practical KAN Usage}
+\begin{frame}
+\frametitle{Using KAN for Image Classification}
+\begin{itemize}
+    \item Very few researchers are exploring this approach \footnote{\url{https://arxiv.org/abs/2406.00600}}\footnote{\url{https://arxiv.org/abs/2406.02918}}.
+    \item In theory, it should be more effective than traditional MLP-based classification.
+    \item I am experimenting with it to see if there is any potential.
+\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{Real Problems}
+\begin{itemize}
+    \item Many studies face challenges in effective implementation, particularly in hardware execution, which is difficult with current resources \footnote{Only one study, but it seems promising.}\footnote{Synthetization of C++ code for some reason.}\footnote{\url{https://arxiv.org/abs/2407.17790}}.
+    \item Finding optimal parameters is challenging.
+\end{itemize}
+\end{frame}
+
+
+
+\begin{frame}
+\frametitle{Experiment}
+\begin{itemize}
+    \item Classification of brain tumors and comparison with an MLP-based model \footnote{Based on a model from one of the studies.}.
+    \item Experimenting with various layers and parameters to find the best configuration \footnote{\url{https://github.com/hyperopt/hyperopt}}.
+    \item Implemented in PyTorch with CUDA acceleration \footnote{More details on this later.}.
+    \item The model used a dataset containing approximately 10,000 images divided into 4 categories.
+\end{itemize}
+\end{frame}
+
+\section{Results}
+\begin{frame}
+
+\frametitle{Results: Accuracy}
+Comparison of ConvNeXtKAN model with different parameters against MLP \footnote{Results based on a single run}.
+\end{frame}
+
+\begin{frame}{Comments on Results}
+\begin{itemize}
+    \item Achieving 90\% accuracy after the first epoch is impressive.
+    \item However, the overall performance is not very promising.
+    \item New technology still needs further exploration to find better options.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Performance}
+\begin{figure}[h]
+\include{time_for_epoch_based_on_model.pgf}
+\caption{Performance of the models}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Notes on Performance}
+\begin{itemize}
+    \item Batch size was calculated based on model size (around 200).
+    \item KAN-based models were trained on the same GPU.
+    \item On Windows\footnote{ performance was 20-30\% lower, possibly due to driver issues, implementation problems, or cache issues, works well sometimes, fails at others}.
+    \item The KAN-based model has about 100 times more parameters than the MLP-based model.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Challenges}
+\begin{itemize}
+    \item KAN-based models were trained on the same GPU because a single training run only saturated 40\% of the GPU \footnote{Windows might be the cause}.
+    \item Windows showed 20-30\% less performance due to possible driver issues, implementation problems, or cache issues.
+    \item Despite having about 100 times more parameters than the MLP-based model, the KAN-based model is still faster.
+\end{itemize}
+\end{frame}
+
+\section{Conclusion}
+\begin{frame}
+\frametitle{Conclusion}
+\begin{itemize}
+    \item Potential? Yes. A sure thing? No.
+    \item ConvMLP neural networks are popular for a reason. Further investigation into KAN is needed.
+    \item don't use windows :)
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Questions?}
+\centering
+Thank you for your attention!
+\end{frame}
+
+\end{document}
+

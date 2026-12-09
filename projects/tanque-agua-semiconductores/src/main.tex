@@ -1,0 +1,700 @@
+﻿\documentclass[conference]{IEEEtran}
+\bibliographystyle{ieeetr}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{tabularx} % Obligatorio
+\usepackage{array}
+\usepackage{appendix}
+\usepackage{textcomp}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepackage{float}
+\usepackage{circuitikz}
+\usepackage[utf8]{inputenc}
+\pgfplotsset{width=0.9\textwidth, compat=1.18}
+\usepackage[english, spanish]{babel}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+% LISTA DE PENDIENTES
+%3.Lista de los componenetes usados con su precios
+%el resumen (avisar si esta bien o si no para cambiarla
+
+
+\begin{document}
+
+\title{Sistema Conmutador Basado en Transistores para el Monitoreo de Niveles de Agua en Tanques Residenciales\\
+{\footnotesize \textsuperscript{}Proyecto Final de Semiconductores}
+}
+
+\author{
+\IEEEauthorblockN{1\textsuperscript{st} Samuel MarroquÃ­n Isaza}
+\IEEEauthorblockA{\textit{Facultad de ingenierÃ­a} \\
+\textit{Universidad de IbaguÃ©} \\
+Rovira, Tolima \\
+[correo eliminado]}
+
+\IEEEauthorblockN{2\textsuperscript{nd} Cesar Alejandro GonzÃ¡lez Bazzani}
+\IEEEauthorblockA{\textit{Facultad de ingenierÃ­a} \\
+\textit{Universidad de IbaguÃ©} \\
+IbaguÃ©, Tolima \\
+[correo eliminado]}
+\and
+\IEEEauthorblockN{3\textsuperscript{rd} Adriana Michelle DÃ­az SuÃ¡rez}
+\IEEEauthorblockA{\textit{Facultad de ingenierÃ­a} \\
+\textit{Universidad de IbaguÃ©} \\
+IbaguÃ©, Tolima \\
+[correo eliminado]}
+}
+
+\maketitle
+
+
+\begin{abstract}
+\textbf{Resumen:}
+Este proyecto presenta el diseÃ±o e implementaciÃ³n de un sistema electrÃ³nico basado en transistores para monitorear los niveles de agua en un tanque residencial. El sistema detecta tres niveles: alto, medio y bajo, y emite seÃ±ales visuales (LEDs) y sonoras (alarma) que informan al usuario sobre el estado del tanque, con el fin de evitar desbordamientos o insuficiencia de agua.
+ 
+\textbf{Palabras clave:} monitoreo de nivel de agua, transistores, sistema de alarma, seÃ±ales visuales.
+
+\vspace{1em}
+\textbf{Abstract:} 
+This project presents the design and implementation of an electronic system based on transistors to monitor water levels in a residential tank. The system detects three levels: high, medium, and low, and emits visual signals (LEDs) and audible alerts (alarm) to inform the user about the tank's status, aiming to prevent overflows or water shortages.
+
+\textbf{Keywords:} water level monitoring, transistors, alarm system, visual signals.
+
+
+\end{abstract}
+
+
+
+
+\section{IntroducciÃ³n}
+El proyecto tiene como origen un problema cotidiano comÃºn en viviendas: mantener tanques de agua en niveles Ã³ptimos, ya que el desbordamiento puede causar daÃ±os, ademÃ¡s de desperdicio de agua, y un nivel bajo puede comprometer el suministro. El objetivo es desarrollar un sistema que permita detectar y alertar sobre el nivel de agua del tanque con alarmas sonoras y visuales. Se propone un diseÃ±o que utiliza transistores como elementos de conmutaciÃ³n para activar diferentes seÃ±ales dependiendo del nivel de agua detectado, un sistema que presenta las siguientes caracterÃ­sticas:
+\begin{itemize}
+    \item Simplicidad
+    \item EconomÃ­a
+    \item Facilidad de uso
+\end{itemize}
+\section{Objetivos}
+\subsection{Objetivo General}
+Aplicar los fundamentos funcionales de los transistores para diseÃ±ar e implementar un sistema conmutador que permita monitorear y reportar los niveles de agua en un tanque residencial, asegurando la detecciÃ³n de niveles extremos (alto y bajo) y un nivel intermedio, mediante seÃ±ales visuales y sonoras que informen al usuario para evitar desbordes e insuficiencia de agua.
+
+\subsection{Objetivos EspecÃ­ficos}
+
+\begin{itemize}
+    \item DiseÃ±ar y construir un circuito electrÃ³nico utilizando transistores como elementos clave de conmutaciÃ³n, que permita detectar cuando el nivel del agua en el tanque alcanza el punto mÃ¡ximo y active de forma automÃ¡tica una alarma sonora, con el fin de prevenir desbordamientos y posibles daÃ±os estructurales en la vivienda.
+
+    \item Implementar un sistema de monitoreo visual que, mediante un diseÃ±o con transistores, encienda una seÃ±al luminosa cuando el agua estÃ© por debajo del nivel mÃ­nimo, permitiendo al usuario identificar fÃ¡cilmente una situaciÃ³n crÃ­tica y tomar decisiones oportunas para controlar el consumo del recurso.
+
+    \item Desarrollar una etapa intermedia dentro del circuito que, utilizando transistores, permita detectar y seÃ±alar el nivel medio del tanque, facilitando una visualizaciÃ³n completa del estado del agua almacenada y aportando a un control mÃ¡s preciso del uso domÃ©stico del agua.
+\end{itemize}
+
+\section{Marco TeÃ³rico}
+
+\subsection{Principio de Conductividad en LÃ­quidos}
+El agua potable, aunque no es un conductor ideal, presenta suficiente conductividad elÃ©ctrica debido a la presencia de iones disueltos. Esto permite completar circuitos elÃ©ctricos cuando los sensores (cables) estÃ¡n en contacto con el agua \cite{water_conductivity}.
+\subsection{TeorÃ­a de Transistores BJT}
+\subsubsection{Fundamentos FÃ­sicos}
+Los transistores bipolares de uniÃ³n (BJT) son dispositivos de tres terminales (Base, Colector, Emisor) que operan mediante la inyecciÃ³n de portadores minoritarios. En configuraciÃ³n NPN (como el 2N2222):
+
+\begin{equation}
+I_E = I_C + I_B \quad \text{(Analisis nodal)}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{estructura-del-transistor-npn.jpg}
+\caption{Estructura interna de un BJT NPN}
+\label{fig:bjt_structure}
+\end{figure}
+Como se describe en \cite{bjt_fundamentals}, los BJT operan en tres regiones: corte, activa y saturaciÃ³n.
+
+\subsubsection{Modos de OperaciÃ³n}
+Esta tabla presenta las aplicaciones segÃºn la polaridad de las junturas
+\begin{table}[H]
+\centering
+\caption{Modos de operaciÃ³n del BJT}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Modo} & \textbf{UniÃ³n BE} & \textbf{UniÃ³n BC} & \textbf{AplicaciÃ³n} \\ \hline
+Corte & Inversa & Inversa & Interruptor abierto \\ \hline
+Activo & Directa & Inversa & AmplificaciÃ³n \\ \hline
+SaturaciÃ³n & Directa & Directa & Interruptor cerrado \\ \hline
+\end{tabular}
+\end{table}
+\subsection{2N2222}
+El 2N2222 es un transistor bipolar de uniÃ³n (BJT) tipo NPN ampliamente utilizado en aplicaciones electrÃ³nicas. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{2n2222.png}
+    \caption{Enter Caption}
+    \label{fig:enter-label}
+\end{figure}
+\subsubsection{Transistor 2N2222 como Interruptor}
+El sistema utiliza transistores NPN 2N2222 en configuraciÃ³n de interruptor, cuyas caracterÃ­sticas clave son \cite{2n2222_datasheet}:
+
+\begin{itemize}
+\item Corriente de colector mÃ¡xima ($I_C$): 800mA (continua)
+\item Voltaje colector-emisor ($V_{CEO}$): 40V
+\item Ganancia de corriente ($h_{FE}$): 100 (tÃ­pico a 150mA)
+\item Voltaje saturaciÃ³n colector-emisor ($V_{CE(sat)}$): 0.3V (a $I_C$=150mA)
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{circuitikz}[scale=0.9]
+\draw (0,0) node[npn, label=right:2N2222](Q1){};
+\draw (Q1.B) to[R, l=$R_B$, -*] ++(-2,0) node[inputarrow]{};
+\draw (Q1.C) to[R, l=$R_C$] ++(0,2) node[vcc]{$V_{CC}=12V$};
+\draw (Q1.E) node[ground]{};
+\draw (Q1.C) to[short, -*] ++(1.5,0) node[inputarrow, rotate=180]{};
+\end{circuitikz}
+\caption{ConfiguraciÃ³n del 2N2222 como interruptor}
+\label{fig:2n2222_switch}
+\end{figure}
+\subsection{Reele}
+\subsubsection{Principio BÃ¡sico}
+Un relÃ© es un interruptor accionado elÃ©ctricamente que opera mediante principios electromagnÃ©ticos. Su funcionamiento se basa en:
+
+\begin{itemize}
+\item \textbf{Ley de AmpÃ¨re}: Una corriente elÃ©ctrica genera un campo magnÃ©tico
+\item \textbf{Ley de Faraday}: Un campo magnÃ©tico puede mover elementos ferromagnÃ©ticos
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.8]
+% Bobina
+\draw[thick] (0,0) -- (0,2);
+\foreach \i in {0.5,1,1.5} {
+    \draw (\i,0) -- (\i,2);
+}
+\draw[thick] (2,0) -- (2,2);
+
+% NÃºcleo y armadura
+\fill[gray!30] (2.1,1) rectangle (2.5,1.2);
+\draw[thick] (2.5,1.1) -- (3.5,1.1);
+\draw[thick] (3.5,1.1) -- (3.5,0.5);
+
+% Contactos
+\draw[thick] (4,0.5) -- (5,0.5); % ComÃºn
+\fill (5,0.5) circle (0.05);
+\draw[thick] (5,1) -- (5.5,1); % NA
+\draw[thick] (5,0) -- (5.5,0); % NC
+
+% Etiquetas
+\node at (1,-0.5) {Bobina};
+\node at (3,-0.5) {NÃºcleo};
+\node at (5.2,1.2) {NA};
+\node at (5.2,-0.2) {NC};
+\node at (4.5,0.3) {ComÃºn};
+
+% Flecha de movimiento
+\draw[->,red] (3.5,0.5) -- (4,0.5);
+\end{tikzpicture}
+\caption{Componentes principales de un relÃ©}
+\label{fig:componentes_rele}
+\end{figure}
+
+\subsubsection{Proceso de ActivaciÃ³n}
+\vspace{1em}
+Energizado (ON)
+\begin{enumerate}
+\item Se aplica voltaje a la \textbf{bobina} (ej. 12V DC)
+\item La corriente genera un \textbf{campo magnÃ©tico} en el nÃºcleo
+\item La \textbf{armadura} es atraÃ­da por el campo magnÃ©tico
+\item Los \textbf{contactos} cambian de posiciÃ³n:
+\begin{itemize}
+\item Contacto NA (Normalmente Abierto) se cierra
+\item Contacto NC (Normalmente Cerrado) se abre
+\end{itemize}
+\end{enumerate}
+
+Desenergizado (OFF)
+\begin{enumerate}
+\item Se interrumpe la corriente en la bobina
+\item El campo magnÃ©tico desaparece
+\item Un \textbf{resorte} devuelve la armadura a su posiciÃ³n inicial
+\item Los contactos regresan a su estado normal
+\end{enumerate}
+
+
+
+\section{AnÃ¡lisis de Alternativas}
+
+\subsection{SituaciÃ³n Problema}
+Es habitual tener en nuestros sitios de vivienda tanques de almacenamiento de agua, los cuales se usan como suministros de agua sustitutos, que soportan el consumo bÃ¡sico cuando el servicio de la empresa proveedora es suspendido.
+\newline 
+
+Es muy importante que el tanque estÃ© lleno y que no genere desbordes, pues estos pueden causar inundaciones  y pÃ©rdidas innecesarias; ademÃ¡s, cuando su nivel no  es  el  adecuado se deberÃ­a informar al usuario para que raciones el consumo. 
+\newline 
+
+Se requiere diseÃ±ar un sistema de monitoreo para dar a conocer, al usuario, al menos tres estados del nivel del tanque (extremos max-min nivel medio).
+\subsection{Alternativas de SoluciÃ³n}
+Se puede variar la forma en la cual obtenemos los datos provenientes del nivel del agua; cada modelo puede llegar a variar el circuito a diseÃ±ar, razÃ³n por la cual se evaluarÃ¡ mediante las siguientes caracterÃ­sticas:
+\begin{itemize}
+    \item Costo.
+    \item Accesibilidad de materiales
+    \item complejidad de instalaciÃ³n
+\end{itemize}
+\subsubsection{Alternativa 1}
+Se puede usar un interruptor de flotador de baja presiÃ³n normalmente cerrado, mÃ³dulo de sensor de nivel de lÃ­quido de agua de piscina (vÃ©ase figura \ref{fig:intflotador})
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{img/image.png}
+    \caption{mÃ³dulo de Sensor de nivel de lÃ­quido de agua de piscina. Tomado de: AliExpress}
+    \label{fig:intflotador}
+\end{figure}
+
+Cuando aumenta el nivel del agua el flotador sube hasta cerrar los contactos permitiendo el paso de corriente entre sus terminales, posee un costo de COP 3.367.66 y requiere una instalaciÃ³n vertical.\cite{intflotador}
+\subsubsection{Alternativa 2}
+Se puede usar un sensor de nivel de agua personalizado de 33$\Omega$ a 240$\Omega$ (VÃ©ase figura \ref{fig:intbarra})
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/intbarra.png}
+    \caption{Se puede usar un sensor de nivel de agua personalizado de 33$\Omega$ a 240$\Omega$. Tomado de: AliExpress}
+    \label{fig:intbarra}
+\end{figure}
+
+Cuando aumenta el nivel del agua el flotador sube variando a su vez la resistencia que hay entre las 2 terminales, posee un costo de COP 53.456 y requiere una instalaciÃ³n vertical.\cite{intbarra}
+\subsubsection{Alternativa 3}
+Usando la propiedad conductora del agua. Se puede usar cables abriendo pequeÃ±os huecos en el recipiente y sellÃ¡ndolos. de tal forma que conduzca corriente por ellos. Costo COP 900 x metro.
+
+\subsubsection{ConclusiÃ³n }
+
+Debido al costo y fÃ¡cil accesibilidad de los materiales ser usarÃ¡ la alternativa 3. AdemÃ¡s de permitirnos usar un modelo a escala mas pequeÃ±a para las pruebas del experimento
+\begin{table} [H]
+\centering
+
+\begin{tabular}{| c | c | c | c |}
+\hline
+\textbf{Alternativa} & \textbf{Costo (COP)} & \textbf{Accesibilidad } & \textbf{InstalaciÃ³n} \\
+\hline
+1 & 3.367,66\$ & Intermedio & Facil \\
+\hline
+2 & 53.456,00\$ & Intermedio & intermedia \\
+\hline
+3 & 900,00\$ & Facil & Facil \\
+\hline
+\end{tabular}
+\caption{Tabla comparativa de las alternativas. Fuente propia.}
+\end{table}
+
+\section{DiseÃ±o}
+\subsection{Esquema del proyecto}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{img/esqproyecto.png}
+    \caption{Esquema del proyecto. Fuente: Propia}
+    \label{fig:esqpry}
+\end{figure}
+Se pondrÃ¡ un cable al fondo del tanque el cual estarÃ¡ conectado al voltaje de alimentaciÃ³n del circuito y a lo alto del tanque se insertaran los sensores (cables) que detectaran cuando ya halla llegado el agua a determinada distancia, se decidiÃ³ hacer uso de cuatro sensores, donde cada sensor tendra la siguiente funciÃ³n:
+\begin{itemize}
+    \item Sensor 1 ($S_1$): activa la alarma que indica riesgo de desbordamiento.
+    \item Sensor 2 ($S_2$): activa un led verde indicando que se posee una buena reserva de agua.
+    \item Sensor 3 ($S_3$): activa un led amarillo indicando que se esta en la mitad de la reserva de agua.
+    \item Sensor 4 ($S_4$): activa un led rojo indicando que ya es necesario volver a abastecerse de agua.
+\end{itemize}
+Debido a la posiciÃ³n de los sensores el proyecto poseerÃ¡ las siguientes caracterÃ­sticas:
+\begin{itemize}
+    \item En caso de que todos los bombillos estÃ©n apagados puede implica que no hay una fuente que energice el equipo o que ya no hay agua en los tanques.
+    \item Si se va a llenar un tanque vaciÃ³ los LEDs deberÃ­an prenderse de la siguiente forma:
+    \begin{enumerate}
+        \item Rojo (LED 1)
+        \item Amarillo (LED 2)
+        \item Verde (LED 3)
+    \end{enumerate}
+    Ademas, a medida que se vaya vaciando el tanque se apagaran en el orden contrario.
+    \item Para apagar la alarma es necesario vaciar el tanque hasta un nivel por debajo del $S_1$.
+    \item En caso de que todos los LEDs funcionen pero no haga ruido la alarma, es necesario revisar que si se encuentre conectada a un toma corriente.
+\end{itemize}
+De las anteriores condiciones se puede resumir el funcionamiento del proyecto de la siguiente forma:
+
+\begin{table}[H]
+\centering
+
+\begin{tabular}{| l | l | l | l | l | l | l | l |}
+\hline
+\textbf{$S_1$} & \textbf{$S_2$} & \textbf{$S_3$} & \textbf{$S_4$} & \textbf{LED 1} & \textbf{LED 2} & \textbf{LED 3} & \textbf{ALARMA} \\
+\hline
+0 & 0 & 0 & 1 & 1 & 0 & 0 & 0 \\
+\hline
+0 & 0 & 1 & 1 & 1 & 1 & 0 & 0 \\
+\hline
+0 & 1 & 1 & 1 & 1 & 1 & 1 & 0 \\
+\hline
+1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 \\
+\hline
+
+\end{tabular}
+\caption{Tabla del funcionamiento del proyecto. Fuente: propia}
+\label{Tab:func}
+\end{table}
+De dicha tabla se infiriÃ³ el siguiente diagrama de bloques 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{img/diabloques.png}
+    \caption{Diagrama de bloques del proyecto}
+    \label{fig:diabloq}
+\end{figure}
+
+Ya que se necesita la capacidad de conmutaciÃ³n de los transistores ($Q_n$) se harÃ¡n los cÃ¡lculos usando la saturaciÃ³n dura en la cual se supone un $\beta=10$ y que el transistor se encuentra en saturaciÃ³n, ademas se supondrÃ¡ que la caÃ­da de voltaje de la juntura base-emisor sera de $0.7V$.
+\subsection{CÃ¡lculo de $Q_1$}
+Se usara el siguiente circuito para el diseÃ±o del controlador de la alarma AC.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{img/ctoq1.png}
+    \caption{Circuito de $Q_1$. Fuente: propia.}
+    \label{fig:enter-label}
+\end{figure}
+
+Se caracterizo el relÃ© descubriendo que este se activa con un mÃ­nimo de $21mA$ para asegurar que la corriente que atraviese el relÃ© sea la suficiente se harÃ¡n los cÃ¡lculos considerando que la corriente que atraviesa el relÃ© es de $25mA$.
+
+\subsubsection{LVK en la malla base-emisor}
+\begin{align}
+    12V&=R_B\cdot \frac{25mA}{10}+0.7V\\
+    R_B&=\frac{(12V-0.7V)\cdot10}{25mA}=4520\Omega
+\end{align}
+Se aproxima $R_B$ al valor comercial mas cercano en este caso $R_B=4.7K\Omega$ y se verifica que con esta resistencia si se pueda brindar la corriente deseada.
+\begin{equation}
+   R_B= \frac{(12V-0.7V)\cdot10}{4.7K\Omega}\approx 24.04mA
+\end{equation}
+Ahora se determina si el circuito cumple con la tabla de funcionamiento del equipo (VÃ©ase tabla \ref{Tab:func}), mirando como actÃºa la alarma  cuando el sensor varia su seÃ±al.
+
+\begin{table}[H]
+\centering
+
+\begin{tabular}{| l | l | l | l |}
+\hline
+S1 & Q1 & RelÃ© & Alarma \\
+\hline
+0 & 0 & 0 & 0 \\
+\hline
+1 & 1 & 1 & 1 \\
+\hline
+
+\end{tabular}
+\caption{Tabla del funcionamiento del $Q_1$}
+\end{table}
+Como se puede observar el circuito cumple con la condiciÃ³n de funcionamiento del proyecto.
+
+
+\subsection{Calculo de $Q_2$}
+Se usara el siguiente circuito para el diseÃ±o del controlador del LED 3.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{img/ctoq2.png}
+    \caption{Circuito de $Q_2$. Fuente: propia}
+\end{figure}
+
+Se determino experimentalmente que el voltaje necesario para el funcionamiento de un LED verde es de $2.2V$ y que el la corriente es de $20mA$. Para asegurarse que la corriente que atraviesa el LED sea la suficiente sea harÃ¡n los cÃ¡lculos con una corriente de $22mA$.
+\subsubsection{LVK en la malla base-colector}
+\begin{align}
+    12V&=R_c\cdot 22mA+2.2V+0.1V\\
+    R_C&=\frac{12V-2.2V-0.1V}{22mA}\approx440.91\Omega
+\end{align}
+Se aproxima $R_C$ al valor comercial mas cercano en este caso $R_C=470\Omega$ y se verifica que por la malla base colector brinde la corriente deseada (esto se hace suponiendo que el transistor fuese un corto y se barre la malla):
+\begin{equation}
+    \frac{12V-2.2V}{470\Omega}\approx20.85mA
+\end{equation}
+
+\subsubsection{LVK en la malla base-emisor}
+\begin{align}
+    12V&=R_B\cdot \frac{22mA}{10}+0.7V\\
+    R_B&=\frac{(12V-0.7V)\cdot10}{22mA}\approx5136.36\Omega
+\end{align}
+Se aproxima $R_B$ al valor comercial mas cercano en este caso $R_B=5.1K\Omega$ y se verifica que con esta resistencia si se pueda brindar la corriente deseada.
+\begin{equation}
+   R_B= \frac{(12V-0.7V)\cdot10}{5.1K\Omega}\approx 22.15mA
+\end{equation}
+
+Ahora se determina si el circuito cumple con la tabla de funcionamiento del equipo (VÃ©ase tabla \ref{Tab:func}), mirando como actÃºa la alarma  cuando el sensor varia su seÃ±al.
+
+\begin{table}[H]
+\centering
+
+\begin{tabular}{| l | l | l |}
+\hline
+S2 & Q2 & LED\#3 \\
+\hline
+0 & 0 & 0 \\
+\hline
+1 & 1 & 1 \\
+\hline
+
+\end{tabular}
+\caption{Tabla del funcionamiento del $Q_2$}
+\end{table}
+
+Como se puede observar el circuito cumple con la condiciÃ³n de funcionamiento del proyecto, y ya que los prÃ³ximos circuitos requieren exactamente el mismo funcionamiento y usan los mismos componentes razÃ³n por la cual esta tabla es la demostraciÃ³n de funcionamiento de los circuitos posteriores.
+
+\subsection{Calculo de $Q_3$}
+Se usara el siguiente circuito para el diseÃ±o del controlador del LED 2.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{img/ctoq3.png}
+    \caption{Circuito de $Q_3$. Fuente: propia}
+\end{figure}
+
+Se determino experimentalmente que el voltaje necesario para el funcionamiento de un LED verde es de $2V$ y que el la corriente es de $20mA$. Para asegurarse que la corriente que atraviesa el LED sea la suficiente sea harÃ¡n los cÃ¡lculos con una corriente de $22mA$.
+\subsubsection{LVK en la malla base-colector}
+\begin{align}
+    12V&=R_c\cdot 22mA+2V+0.1V\\
+    R_C&=\frac{12V-2V-0.1V}{22mA}=450\Omega
+\end{align}
+Se aproxima $R_C$ al valor comercial mas cercano en este caso $R_C=470\Omega$ y se verifica que por la malla base colector brinde la corriente deseada (esto se hace suponiendo que el transistor fuese un corto y se barre la malla):
+\begin{equation}
+    \frac{12V-2V}{470\Omega}\approx21.28mA
+\end{equation}
+
+\subsubsection{LVK en la malla base-emisor}
+\begin{align}
+    12V&=R_B\cdot \frac{22mA}{10}+0.7V\\
+    R_B&=\frac{(12V-0.7V)\cdot10}{22mA}\approx5136.36\Omega
+\end{align}
+Se aproxima $R_B$ al valor comercial mas cercano en este caso $R_B=5.1K\Omega$ y se verifica que con esta resistencia si se pueda brindar la corriente deseada.
+\begin{equation}
+   R_B= \frac{(12V-0.7V)\cdot10}{5.1K\Omega}\approx 22.15mA
+\end{equation}
+
+\subsection{Calculo de $Q_4$}
+Se usara el siguiente circuito para el diseÃ±o del controlador del LED 1.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{img/ctoq4.png}
+    \caption{Circuito de $Q_4$. Fuente: propia}
+\end{figure}
+
+Se determino experimentalmente que el voltaje necesario para el funcionamiento de un LED verde es de $1.8V$ y que el la corriente es de $20mA$. Para asegurarse que la corriente que atraviesa el LED sea la suficiente sea harÃ¡n los cÃ¡lculos con una corriente de $22mA$.
+\subsubsection{LVK en la malla base-colector}
+\begin{align}
+    12V&=R_c\cdot 22mA+1.8V+0.1V\\
+    R_C&=\frac{12V-1.8V-0.1V}{22mA}=459\Omega
+\end{align}
+Se aproxima $R_C$ al valor comercial mas cercano en este caso $R_C=470\Omega$ y se verifica que por la malla base colector brinde la corriente deseada (esto se hace suponiendo que el transistor fuese un corto y se barre la malla):
+\begin{equation}
+    \frac{12V-1.8V}{470\Omega}\approx21.70mA
+\end{equation}
+
+\subsubsection{LVK en la malla base-emisor}
+\begin{align}
+    12V&=R_B\cdot \frac{22mA}{10}+0.7V\\
+    R_B&=\frac{(12V-0.7V)\cdot10}{22mA}\approx5136.36\Omega
+\end{align}
+Se aproxima $R_B$ al valor comercial mas cercano en este caso $R_B=5.1K\Omega$ y se verifica que con esta resistencia si se pueda brindar la corriente deseada.
+\begin{equation}
+   R_B= \frac{(12V-0.7V)\cdot10}{5.1K\Omega}\approx 22.15mA
+\end{equation}
+
+\section{AnÃ¡lisis de Resultados}
+
+\subsubsection*{EvaluaciÃ³n del Funcionamiento General}
+
+Durante las pruebas funcionales, el sistema respondiÃ³ correctamente a las variaciones de nivel del agua conforme a la lÃ³gica de diseÃ±o establecida:
+
+\begin{itemize}
+    \item \textbf{Sensor S4 (nivel bajo):} ActivaciÃ³n del LED rojo, correspondiente a una condiciÃ³n de reserva mÃ­nima.
+    \item \textbf{Sensor S3 (nivel medio):} Encendido del LED amarillo, que indica una reserva intermedia.
+    \item \textbf{Sensor S2 (nivel alto):} ActivaciÃ³n del LED verde, seÃ±alando una buena disponibilidad de agua.
+    \item \textbf{Sensor S1 (nivel de sobrellenado):} ActivaciÃ³n del relÃ© que dispara la alarma sonora.
+\end{itemize}
+
+El sistema mostrÃ³ una secuencia de activaciÃ³n y desactivaciÃ³n clara en funciÃ³n del llenado o vaciado del tanque. AdemÃ¡s, se observaron patrones Ãºtiles para el diagnÃ³stico de fallos, como la ausencia total de seÃ±ales ante desconexiÃ³n de la fuente de alimentaciÃ³n.
+
+\subsubsection*{AnÃ¡lisis de la ConfiguraciÃ³n ElectrÃ³nica}
+
+\begin{itemize}
+    \item \textbf{Transistor Q1 (relÃ©):} Se utilizÃ³ una resistencia de base de 4.7~k$\Omega$, obteniendo una corriente de base cercana a 2.46~mA, suficiente para saturar el transistor y activar el relÃ© de 21~mA.
+    \item \textbf{Transistores Q2, Q3 y Q4 (LEDs):} Con resistencias de colector de 470~$\Omega$ y LEDs de 2.2~V a 22~mA, se lograron corrientes de operaciÃ³n estables dentro de los rangos recomendados para los componentes.
+\end{itemize}
+
+Este diseÃ±o permitiÃ³ mantener coherencia en todas las etapas de control, simplificando el mantenimiento y asegurando un comportamiento predecible del sistema.
+
+\subsubsection*{JustificaciÃ³n de la Alternativa de DetecciÃ³n}
+
+Se optÃ³ por la alternativa basada en conductividad elÃ©ctrica del agua mediante cables sellados, considerando los siguientes factores:
+
+\begin{itemize}
+    \item \textbf{Bajo costo} (COP~900/m), facilitando su uso en contextos de bajos recursos.
+    \item \textbf{Facilidad de instalaciÃ³n y pruebas}, adecuada para prototipos y entornos educativos.
+    \item \textbf{Ausencia de partes mÃ³viles}, lo que reduce el desgaste y fallas por corrosiÃ³n.
+\end{itemize}
+
+Esta tÃ©cnica demostrÃ³ ser eficaz para el tipo de agua empleada durante las pruebas (potable), y puede escalarse con facilidad en sistemas mÃ¡s complejos.
+
+\subsubsection*{Observaciones CrÃ­ticas}
+
+Se identificaron oportunidades de mejora tÃ©cnica:
+
+\begin{itemize}
+    \item La \textbf{dependencia de la conductividad del agua} puede afectar la sensibilidad del sistema en lÃ­quidos de muy baja salinidad.
+    \item El \textbf{consumo energÃ©tico constante} por los LEDs puede optimizarse en versiones futuras.
+    \item La \textbf{falta de protecciones} frente a picos de tensiÃ³n o inversiÃ³n de polaridad representa un punto a reforzar en futuras iteraciones del diseÃ±o.
+\end{itemize}
+
+\subsubsection*{Dificultades en el Ensamblaje y ValidaciÃ³n}
+
+Durante el montaje en protoboard, el sistema respondiÃ³ de forma esperada, lo cual validÃ³ los cÃ¡lculos teÃ³ricos y la funcionalidad bÃ¡sica. Sin embargo, al ser transferido a una placa PCB, se presentaron dificultades que revelaron nuevas consideraciones a tener en cuenta.
+
+\subsubsection*{Fallas en la PCB durante las pruebas}
+
+Durante la etapa de pruebas con la placa PCB, se presentÃ³ un inconveniente relacionado con las conexiones del relÃ©. Aunque el diseÃ±o habÃ­a sido previamente validado en simulaciones con Proteus, se evidenciÃ³ una demora en el funcionamiento del sistema al llevarlo a la prÃ¡ctica.
+
+El problema se debiÃ³ a que la simulaciÃ³n no representÃ³ con fidelidad la disposiciÃ³n real de los pines del relÃ©, lo cual llevÃ³ a un conexionado incorrecto durante el montaje inicial. Esto ocasionÃ³ una demora en la respuesta del sistema, lo que obligÃ³ a revisar y reubicar algunas conexiones especÃ­ficas del relÃ© sobre la PCB.
+
+Una vez realizado el ajuste, el sistema operÃ³ correctamente, confirmando que el diseÃ±o funcional era adecuado. Esta experiencia resalta la importancia de complementar las simulaciones con una revisiÃ³n fÃ­sica detallada de los componentes y su datasheet, ya que las herramientas digitales no siempre reflejan con exactitud el comportamiento real de todos los dispositivos.
+
+\subsection{AnÃ¡lisis en Montajes Experimentales y Pruebas del Montaje Final}
+El desarrollo del sistema de monitoreo de niveles de agua se llevÃ³ a cabo en varias etapas, iniciando con la construcciÃ³n de un prototipo experimental, seguido del diseÃ±o y simulaciÃ³n del circuito en PCB utilizando Proteus, y culminando con el montaje fÃ­sico final para su validaciÃ³n en condiciones reales.
+
+\textbf {Prototipo Experimental}
+El primer paso consistiÃ³ en armar un prototipo funcional sobre una placa de pruebas (breadboard), empleando los componentes electrÃ³nicos principales: transistores, resistencias, sensores conductores, LEDs y el buzzer. Esta fase permitiÃ³ validar el funcionamiento bÃ¡sico del circuito, asegurando que los transistores conmutaran correctamente en respuesta a las seÃ±ales recibidas de los sensores segÃºn los diferentes niveles de agua detectados.
+
+Durante el montaje experimental se observaron comportamientos fundamentales como la activaciÃ³n de la alarma sonora al alcanzar el nivel mÃ¡ximo y la iluminaciÃ³n de los LEDs indicativos para niveles medio y bajo. Se verificÃ³ tambiÃ©n la correcta polarizaciÃ³n de los transistores y la respuesta inmediata a los cambios en el nivel de agua, sin retrasos perceptibles.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Imagen de WhatsApp 2025-05-27 a las 22.48.36_ecd9eddd.jpg}
+    \caption{Prototipo experimental. Fuente: propia}
+    \label{fig:enter-label}
+\end{figure}
+\textbf{DiseÃ±o y SimulaciÃ³n en PCB con Proteus}
+Una vez comprobada la funcionalidad del prototipo, se procediÃ³ a diseÃ±ar la placa de circuito impreso (PCB) en el software Proteus, buscando optimizar el espacio y mejorar la confiabilidad del sistema. En esta etapa se definiÃ³ la distribuciÃ³n de los componentes, trazado de pistas y la ubicaciÃ³n de conectores para sensores y alimentaciÃ³n.
+
+La simulaciÃ³n en Proteus facilitÃ³ la revisiÃ³n de la integridad elÃ©ctrica del circuito, identificando posibles puntos de interferencia o conexiones errÃ³neas antes del montaje fÃ­sico. Se evaluaron las corrientes en cada rama del circuito y se confirmaron las seÃ±ales de salida, garantizando que la lÃ³gica de conmutaciÃ³n de los transistores funcionara adecuadamente en el entorno de PCB.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Captura de pantalla 2025-05-27 231712.png}
+    \caption{PCB finalizada. Fuente: propia.}
+    \label{fig:enter-label}
+\end{figure}
+
+
+\textbf{Montaje Final en Vida Real}
+El montaje final se realizÃ³ soldando los componentes sobre la PCB diseÃ±ada y validada previamente. Se prestÃ³ especial atenciÃ³n a la correcta disposiciÃ³n de los sensores conductores en el tanque, asegurando una buena fijaciÃ³n y aislamiento para evitar falsas lecturas por humedad o interferencia externa.
+
+Se llevÃ³ a cabo una prueba integral del sistema montado, verificando que las seÃ±ales visuales y acÃºsticas respondieran fielmente a los cambios en los niveles de agua. La alarma sonora se activÃ³ puntualmente al alcanzar el nivel mÃ¡ximo, evitando posibles desbordes, mientras que los LEDs indicaron claramente niveles medio y bajo, permitiendo al usuario un monitoreo sencillo y eficaz.
+
+En esta etapa se observÃ³ la importancia de un correcto sellado de cables y conexiones para prevenir falsos disparos y la posible influencia del ruido elÃ©ctrico ambiente, lo cual fue mitigado mediante el diseÃ±o cuidadoso del circuito y la disposiciÃ³n fÃ­sica de los componentes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Imagen de WhatsApp 2025-05-27 a las 20.50.29_e68df3b0.jpg}
+    \caption{Montaje final. Fuente: propia}
+    \label{fig:enter-label}
+\end{figure}
+
+\section{Conclusiones}
+\subsection*{VI-A. Cumplimiento de Objetivos}
+Se logrÃ³ cumplir satisfactoriamente con el objetivo general de diseÃ±ar e implementar un sistema conmutador con transistores que monitorea y reporta los niveles de agua en un tanque residencial, detectando los niveles alto, medio y bajo mediante seÃ±ales visuales y sonoras para informar al usuario y evitar desbordes o insuficiencia de agua.
+
+Los objetivos especÃ­ficos se validaron mediante:
+
+\begin{itemize}
+    \item DiseÃ±o y construcciÃ³n de un circuito electrÃ³nico basado en transistores para detectar el nivel mÃ¡ximo de agua y activar una alarma sonora automÃ¡ticamente.
+    \item ImplementaciÃ³n de un sistema de monitoreo visual con LEDs para indicar niveles mÃ­nimos y medios del tanque.
+    \item Desarrollo de una etapa intermedia con transistores para detectar y seÃ±alizar el nivel medio del tanque, facilitando un control preciso del consumo domÃ©stico del agua.
+\end{itemize}
+
+\subsection*{VI-B. Resultados Obtenidos}
+\begin{itemize}
+    \item El sistema detectÃ³ con precisiÃ³n los niveles de agua, activando correctamente la alarma y las seÃ±ales LED segÃºn el estado del tanque.
+    \item La alarma sonora se activÃ³ eficazmente al alcanzar el nivel mÃ¡ximo para prevenir desbordes.
+    \item La seÃ±alizaciÃ³n visual mostrÃ³ claramente los niveles medio y bajo, facilitando la interpretaciÃ³n por parte del usuario.
+    \item Se verificÃ³ el correcto funcionamiento del circuito conmutador de transistores y relevadores bajo condiciones reales de prueba.
+\end{itemize}
+
+\subsection*{VI-C. Limitaciones Identificadas}
+\begin{itemize}
+    \item Sensibilidad del sistema dependiente de la correcta instalaciÃ³n y sellado de los cables sensores para evitar falsas seÃ±ales por conductividad externa.
+    \item LimitaciÃ³n en la precisiÃ³n del nivel exacto de agua detectado debido al uso de sensores de cables conductores y su posiciÃ³n fija.
+    \item Posible interferencia o ruido elÃ©ctrico en la activaciÃ³n de transistores en ambientes con alta interferencia electromagnÃ©tica.
+    \item El circuito no contempla aÃºn una visualizaciÃ³n digital o remota, limitando su uso a notificaciones locales.
+\end{itemize}
+
+\subsection*{VI-D. Recomendaciones}
+\textbf{Mejoras en el diseÃ±o:}
+\begin{itemize}
+    \item Durante el desarrollo del sistema, se considerÃ³ la inclusiÃ³n de una resistencia conectada a tierra entre la base del transistor y la entrada del sensor como una prÃ¡ctica recomendada para garantizar un comportamiento mÃ¡s estable del circuito. Esta resistencia cumple la funciÃ³n de derivar a tierra posibles corrientes residuales o cargas estÃ¡ticas, evitando activaciones involuntarias del transistor por ruido elÃ©ctrico o interferencias externas.
+    Aunque no se implementÃ³ finalmente en el prototipo, su consideraciÃ³n demuestra conciencia tÃ©cnica respecto a la protecciÃ³n del sistema y la seguridad del usuario. Se sugiere su incorporaciÃ³n en futuras versiones para aumentar la confiabilidad del sistema, especialmente en ambientes con alta sensibilidad a interferencias electromagnÃ©ticas.
+    \item Incorporar sensores ultrasÃ³nicos o capacitivos para mayor precisiÃ³n y sin contacto directo con el agua.
+    \item AÃ±adir filtrado o acondicionamiento de seÃ±al para reducir ruido elÃ©ctrico y mejorar la estabilidad del sistema.
+    \item Implementar una interfaz digital con microcontrolador para monitoreo remoto o registro histÃ³rico de niveles.
+\end{itemize}
+
+\subsection*{VI-E. Impacto y Aplicaciones}
+Este diseÃ±o ofrece una soluciÃ³n econÃ³mica, accesible y funcional para el monitoreo domÃ©stico de niveles de agua, ayudando a prevenir daÃ±os por desbordes y a optimizar el uso del recurso hÃ­drico. Su sencillez y bajo costo permiten su replicaciÃ³n en zonas rurales o urbanas con recursos limitados.
+
+\begin{itemize}
+    \item \textbf{Versatilidad:} Aplicable para tanques de agua residenciales y sistemas bÃ¡sicos de almacenamiento.
+    \item \textbf{Escalabilidad:} Puede adaptarse para sistemas con mÃ¡s niveles de monitoreo o integraciÃ³n con domÃ³tica.
+    \item \textbf{Valor educativo:} Ejemplo prÃ¡ctico para el aprendizaje y aplicaciÃ³n de transistores como elementos conmutadores en circuitos electrÃ³nicos.
+\end{itemize}
+
+\subsection*{VI-F. Consideraciones Ã‰ticas, de Mantenimiento y ReutilizaciÃ³n}
+El diseÃ±o e implementaciÃ³n del sistema conmutador no solo respondieron a una necesidad tÃ©cnica, sino tambiÃ©n a un compromiso Ã©tico con el entorno y la sociedad. Desde su concepciÃ³n, se buscÃ³ ofrecer una soluciÃ³n accesible para el monitoreo de niveles de agua, empleando materiales reutilizables, econÃ³micos y de bajo impacto ambiental, con el fin de evitar el desperdicio de recursos y promover la sostenibilidad tecnolÃ³gica.
+
+Este enfoque Ã©tico se refleja en la selecciÃ³n consciente de componentes que facilitan el mantenimiento y prolongan la vida Ãºtil del sistema. Los elementos reutilizables sin soldadura, como sensores, LEDs, alarmas y conectores, permiten una recuperaciÃ³n eficiente, mientras que aquellos que requieren soldadura, como transistores, resistencias y la PCB, pueden ser reutilizados bajo criterios de revisiÃ³n tÃ©cnica y desechados responsablemente si presentan desgaste, siguiendo la normativa RAEE para proteger el medio ambiente.
+
+MÃ¡s allÃ¡ de la funcionalidad tÃ©cnica, este proyecto demuestra que es posible desarrollar soluciones electrÃ³nicas efectivas sin incurrir en altos costos ni contribuir al ciclo acelerado de consumo y desecho. Se apuesta por una tecnologÃ­a Ã©tica, sostenible y replicable, que pueda adaptarse a diferentes contextos â€”especialmente en comunidades con recursos limitadosâ€”, ofreciendo asÃ­ un impacto positivo tanto en lo social como en lo ambiental.
+
+
+
+\begin{thebibliography}{9}
+% NO BORRES ESTO
+%NjhkslfjnaÃ±k{rjsgÃ±thdljgrnfekmwÃ±rdlnjnrlfebkhtgrnlrfngbfsknldjgkgkÃ±sndjhngkjbkhngksjkbnfksgjbkdngdjhbknkgdnlgÃ±sdbhnsÃ±bng}
+\bibitem{intflotador}
+Â«Interruptor de flotador de baja presiÃ³n normalmente cerrado ZP2508 para mini tanque PP/piscina, mÃ³dulo de sensor de nivel de agua, interruptor vertical (36mm)Â»,\\
+\textit{AliExpress}, 2023. [En lÃ­nea].\\
+Disponible en: \url{https://es.aliexpress.com/item/1005002594195702.html}
+\bibitem{intbarra}
+Â«Medidor de nivel de agua personalizado (0-190Î©, 240-33Î©) para aplicaciones marinas y vehicularesÂ»,\\
+
+\textit{AliExpress}, 2023. [En lÃ­nea].\\
+Disponible en: \url{https://es.aliexpress.com/item/4001242124568.html}
+%VJKLJAÃ‘JSGHJNGKFMKFXGNLCJFÃ‘FLKLGJBNFMÃ‘BHJNFMOKJIBFJNOWBIHVJCMENBIFJE OWKRUBIHFJENOCMIJREUBHRIFEJCOKMCOJIRNVEJOKMC
+\bibitem{2n2222_datasheet}
+ON Semiconductor, \emph{2N2222A/D - NPN Bipolar Junction Transistor}, 2021. [Datasheet]. Disponible en: \url{https://www.onsemi.com/pdf/datasheet/2n2222-d.pdf}
+\bibitem{redverde}
+Red Verde, \textit{Sistema de gestiÃ³n posconsumo de residuos electrÃ³nicos}, 2025. [En lÃ­nea].\\
+Disponible en: \url{https://www.redverde.co/}
+
+\bibitem{float_switch}
+AliExpress, \emph{Interruptor de flotador de baja presiÃ³n normalmente cerrado ZP2508 para mini tanque PP/piscina, mÃ³dulo de sensor de nivel de agua, interruptor vertical (36mm)}, 2023. [En lÃ­nea]. Disponible en: \url{https://es.aliexpress.com/item/1005002594195702.html}
+
+\bibitem{custom_sensor}
+AliExpress, \emph{Medidor de nivel de agua personalizado (0-190, 240-33) para aplicaciones marinas y vehiculares}, 2023. [En lÃ­nea]. Disponible en: \url{https://es.aliexpress.com/item/4001242124568.html}
+
+\bibitem{recycling}
+Red Verde, \emph{Sistema de gestiÃ³n posconsumo de residuos electrÃ³nicos}, 2025. [En lÃ­nea]. Disponible en: \url{https://www.redverde.co/}
+
+\bibitem{sedra}
+A. S. Sedra and K. C. Smith, \emph{Microelectronic Circuits}, 7th ed. Oxford University Press, 2015.
+
+\bibitem{water_conductivity}
+EPA, \emph{Electrical Conductivity and Water}, 2023. [En lÃ­nea]. Disponible en: \url{https://www.usgs.gov/special-topics/water-science-school/science/electrical-conductivity-and-water}
+\bibitem{bjt_fundamentals} 
+A. S. Sedra, K. C. Smith, \emph{Microelectronic Circuits}, 7th ed. 
+Oxford University Press, 2015. 
+(ISBN: 978-0-19-933913-6). 
+CapÃ­tulos relevantes: 5 ("Transistores BJT"), 6 ("Circuitos con BJT") y 7 ("Amplificadores con BJT").
+\bibitem{bjt_switching}
+P. Horowitz and W. Hill, \emph{The Art of Electronics}, 3rd ed. Cambridge University Press, 2015.
+
+\bibitem{pcb_design}
+D. Jones and H. W. Johnson, \emph{PCB Design Guide for Electronic Engineers}, 2nd ed. Springer, 2020.
+
+\end{thebibliography}
+\appendix
+\section{ApÃ©ndice videos del funcionamiento}
+En el siguiente 
+\color{blue}\href{https://drive.google.com/drive/folders/1rOaGARn3QY9E5OAcNy0GQVcalkhoRgwp?usp=sharing}{link}
+\end{document}

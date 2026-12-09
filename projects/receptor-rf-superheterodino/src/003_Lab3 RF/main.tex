@@ -1,0 +1,775 @@
+﻿% ============================================================
+%  Informe tÃ©cnico final (formato IEEE)
+%  Receptor AM superheterodino de frecuencia fija: f_RF = 1200 kHz
+%  Compilar con pdflatex (dos veces). Las figuras van en figuras/.
+% ============================================================
+\documentclass[conference,letterpaper]{IEEEtran}
+\IEEEoverridecommandlockouts
+ 
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[section]{placeins} % mantiene las figuras dentro de su secciÃ³n
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{cite}
+\usepackage{pdfpages}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figuras/}}
+\setlist{leftmargin=*}
+ 
+% ---------- Macros ----------
+% Recuadro para insertar una captura o foto:  \espacio{altura}{descripciÃ³n}
+\newcommand{\espacio}[2]{%
+  \noindent\fcolorbox{gray}{gray!6}{%
+    \begin{minipage}[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \centering\color{gray}\textbf{[Espacio para insertar imagen]}\\[4pt]
+      \small\itshape #2
+    \end{minipage}}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+ 
+\begin{document}
+ 
+\title{DiseÃ±o e implementaciÃ³n de un receptor AM superheterodino de 1200~kHz con FI de 455~kHz}
+ 
+\author{
+\IEEEauthorblockN{CÃ©sar Alejandro GonzÃ¡lez Bazzani}
+\IEEEauthorblockA{\textit{IngenierÃ­a ElectrÃ³nica}\\
+\textit{Universidad de IbaguÃ©}\\
+IbaguÃ©, Tolima, Colombia}
+\and
+\IEEEauthorblockN{AndrÃ©s Felipe Triana Vega}
+\IEEEauthorblockA{\textit{IngenierÃ­a ElectrÃ³nica}\\
+\textit{Universidad de IbaguÃ©}\\
+Espinal, Tolima, Colombia}
+\and
+\IEEEauthorblockN{MarÃ­a Camila Villoria Molina}
+\IEEEauthorblockA{\textit{IngenierÃ­a ElectrÃ³nica}\\
+\textit{Universidad de IbaguÃ©}\\
+Espinal, Tolima, Colombia}
+}
+ 
+\maketitle
+ 
+\begin{abstract}
+Se presenta el diseÃ±o, la simulaciÃ³n y la implementaciÃ³n de un receptor AM superheterodino de frecuencia fija para una seÃ±al de 1200~kHz, con frecuencia intermedia (FI) de 455~kHz y alimentaciÃ³n de 12~V, desarrollado como proyecto final de ElectrÃ³nica de RF (semestre 2026B). El receptor estÃ¡ formado por un circuito de entrada sintonizado con bobina con toma, un amplificador de RF en emisor comÃºn con derivador capacitivo, un oscilador local Colpitts de 745~kHz (inyecciÃ³n inferior), el mezclador integrado SA612AN y un amplificador de FI sintonizado. La frecuencia imagen queda en 290~kHz y se rechaza con los dos tanques de RF. La simulaciÃ³n permitiÃ³ detectar y corregir errores del cÃ¡lculo inicial: el tanque del amplificador de RF sin selectividad, la relaciÃ³n de realimentaciÃ³n invertida del oscilador y una resistencia de colector que reducÃ­a el $Q$ de la FI de 45.5 a 4.4. El diseÃ±o corregido simulado sintoniza en 1202~kHz con rechazo de imagen de 49.6~dB, el oscilador arranca en 746~kHz con 263~mVpp en el mezclador y el amplificador de FI resuena en 453~kHz con 9.6~kHz de ancho de banda.
+\end{abstract}
+ 
+\begin{IEEEkeywords}
+receptor superheterodino, AM, SA612A, oscilador Colpitts, frecuencia imagen, frecuencia intermedia, amplificador sintonizado.
+\end{IEEEkeywords}
+ 
+% ============================================================
+\section{IntroducciÃ³n}
+ 
+El receptor superheterodino es la arquitectura dominante en radiocomunicaciones porque traslada la seÃ±al recibida a una frecuencia intermedia (FI) fija, donde la amplificaciÃ³n y la selectividad se obtienen con circuitos sintonizados de alto $Q$ que no necesitan reajustarse. Esta separaciÃ³n entre la preselecciÃ³n (en RF) y la selectividad (en FI) permite obtener a la vez buena sensibilidad, buena selectividad y una implementaciÃ³n sencilla \cite{tomasi}.
+ 
+En este trabajo se diseÃ±Ã³, simulÃ³ e implementÃ³ un receptor superheterodino para una emisora AM fija de 1200~kHz, con FI de 455~kHz y alimentaciÃ³n de 12~V. El sistema tiene cinco etapas: el circuito de entrada (C/E), el amplificador de RF (ARF), el oscilador local (OL) Colpitts, el mezclador integrado SA612AN y el amplificador de FI (AFI). De acuerdo con la guÃ­a, el sistema termina en la salida de FI y no incluye detector ni demodulador.
+ 
+El informe presenta los cÃ¡lculos de cada etapa, la evaluaciÃ³n de alternativas, las simulaciones (que llevaron a corregir varios valores del diseÃ±o inicial) y los resultados experimentales.
+ 
+% ============================================================
+\section{Objetivos}
+ 
+\subsection{Objetivo general}
+DiseÃ±ar, simular, implementar y caracterizar un receptor AM superheterodino para una seÃ±al de 1200~kHz con FI de 455~kHz, evaluando alternativas de diseÃ±o en cada etapa y seleccionando la soluciÃ³n tÃ©cnicamente mÃ¡s adecuada.
+ 
+\subsection{Objetivos especÃ­ficos}
+\begin{itemize}
+  \item Definir el plan de frecuencias (RF, OL, FI e imagen) y repartir el rechazo de imagen entre las etapas de RF.
+  \item Calcular los tanques sintonizados, la polarizaciÃ³n y la ganancia del circuito de entrada, del amplificador de RF y del amplificador de FI.
+  \item DiseÃ±ar un oscilador local Colpitts de 745~kHz con arranque garantizado y un nivel adecuado para el SA612AN.
+  \item Evaluar al menos dos alternativas de implementaciÃ³n por etapa y justificar la selecciÃ³n.
+  \item Verificar por simulaciÃ³n (ngspice / LTspice) la respuesta en frecuencia, la ganancia, el arranque del oscilador y la conversiÃ³n a FI.
+  \item Implementar y medir cada etapa y el sistema integrado, y comparar teorÃ­a, simulaciÃ³n y mediciÃ³n.
+\end{itemize}
+ 
+% ============================================================
+\section{Marco teÃ³rico}
+ 
+\subsection{Receptor superheterodino}
+El mezclador multiplica la seÃ±al de RF por la del oscilador local; a su salida aparecen las frecuencias suma y diferencia, y un filtro sintonizado selecciona la diferencia:
+\begin{equation}
+  f_{FI} = \left| f_{RF} - f_{OL} \right| .
+\end{equation}
+Si $f_{OL} < f_{RF}$ se habla de inyecciÃ³n inferior; si $f_{OL} > f_{RF}$, de inyecciÃ³n superior \cite{tomasi,krauss}.
+ 
+\subsection{Frecuencia imagen}
+Una segunda frecuencia de entrada, simÃ©trica a $f_{RF}$ respecto al OL, tambiÃ©n produce la FI. Con inyecciÃ³n inferior,
+\begin{equation}
+  f_{img} = f_{OL} - f_{FI} = f_{RF} - 2 f_{FI}.
+\end{equation}
+La imagen debe atenuarse antes del mezclador. Un tanque de $Q$ cargado la atenÃºa en
+\begin{equation}
+  \alpha = \sqrt{1 + Q^2 \rho^2}, \qquad \rho = \frac{f_{img}}{f_{RF}} - \frac{f_{RF}}{f_{img}},
+  \label{eq:alfa}
+\end{equation}
+y el rechazo de varios tanques en cascada se suma en decibeles.
+ 
+\subsection{Circuitos resonantes y adaptaciÃ³n}
+Un tanque LC paralelo resuena en $f_0 = 1/(2\pi\sqrt{LC})$; su $Q$ cargado es $Q = R_T/X_L$, donde $R_T$ es el paralelo de la resistencia de pÃ©rdidas de la bobina, $R_p = X_L^2/r$, con las cargas reflejadas, y su ancho de banda es $B = f_0/Q$. Una carga $R$ conectada en una toma de relaciÃ³n $n = N_{toma}/N_{total}$ se refleja como $R/n^2$. En un derivador capacitivo $C_1$--$C_2$ (con $C_1$ arriba), una carga en el punto medio se refleja como \cite{bowick}
+\begin{equation}
+  R_{ref} = \frac{R}{\left(\dfrac{C_1}{C_1+C_2}\right)^2}, \qquad C_{eq} = \frac{C_1 C_2}{C_1 + C_2}.
+\end{equation}
+ 
+\subsection{Amplificador sintonizado en emisor comÃºn}
+Con una resistencia de emisor $R_{E1}$ sin desacoplar, la ganancia en el colector es aproximadamente
+\begin{equation}
+  A_v \approx -\frac{R_T}{r_e + R_{E1}}, \qquad r_e = \frac{V_T}{I_C},
+\end{equation}
+de modo que $R_{E1}$ fija una ganancia predecible y estable frente a la dispersiÃ³n de $h_{fe}$ \cite{razavi}.
+ 
+\subsection{Oscilador Colpitts}
+El Colpitts usa un divisor capacitivo $C_1$--$C_2$ en paralelo con $L$; oscila en $f_0 = 1/(2\pi\sqrt{L\,C_{eq}})$. En emisor comÃºn la realimentaciÃ³n es $\beta = C_1/C_2$ (con $C_1$ del lado del colector) y el arranque exige el criterio de Barkhausen $\beta A_v \geq 1$; en la prÃ¡ctica se diseÃ±a con $\beta A_v \approx 2$--3 para cubrir las pÃ©rdidas \cite{krauss}.
+ 
+\subsection{Mezclador SA612A}
+El SA612A (NE602) integra un mezclador de celda de Gilbert doblemente balanceado y un transistor para oscilador. Se alimenta con 4.5 a 8~V (mÃ¡ximo absoluto 9~V); su entrada (pines 1--2) y su salida (pines 4--5) tienen unos 1.5~k$\Omega$, la ganancia de conversiÃ³n tÃ­pica es de 17~dB y admite un OL externo de 200 a 300~mVpp en el pin 6. Al ser doblemente balanceado, en su salida aparecen sobre todo las bandas $f_{RF}\pm f_{OL}$ \cite{sa612}.
+ 
+% ============================================================
+\section{DiseÃ±o del sistema}
+ 
+\subsection{Especificaciones}
+ 
+\begin{table}[!htbp]
+\centering\small
+\caption{Especificaciones del receptor.}
+\label{tab:specs}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.9cm}}
+\toprule
+\textbf{ParÃ¡metro} & \textbf{Valor} \\
+\midrule
+Frecuencia de RF & 1200 kHz \\
+Frecuencia intermedia & 455 kHz \\
+Oscilador local & 745 kHz (inyecciÃ³n inferior) \\
+Frecuencia imagen & 290 kHz \\
+Ancho de banda de FI & 10 kHz ($Q_{FI} = 45.5$) \\
+Rechazo de imagen & $\geq 30$ dB (10 dB C/E + 20 dB ARF) \\
+$Q$ del C/E / $Q$ del ARF & 2 / 8 \\
+AlimentaciÃ³n & 12 V (6 V regulados para el SA612AN) \\
+Transistores & 2N2222 ($h_{fe}\approx 100$--200) \\
+Antena & Fuente de 50 $\Omega$, nivel del orden de mV \\
+Carga de FI & $R_L = 1$ k$\Omega$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+\subsection{Arquitectura}
+ 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_bloques_fijo.png}
+\caption{Diagrama de bloques del receptor superheterodino de 1200~kHz.}
+\label{fig:bloques}
+\end{figure}
+ 
+La antena entrega la seÃ±al al circuito de entrada, un tanque sintonizado a 1200~kHz que hace la preselecciÃ³n y adapta la antena de baja impedancia a la base del ARF. El ARF amplifica con un segundo tanque de $Q = 8$ y entrega la seÃ±al al pin 1 del SA612AN a travÃ©s de un derivador capacitivo. El OL Colpitts inyecta 745~kHz en el pin 6. La salida del mezclador (pin 4) excita un tanque de FI y el AFI, que fija la selectividad de 10~kHz (Fig.~\ref{fig:bloques}).
+ 
+\subsection{Plan de frecuencias y reparto del rechazo de imagen}
+Con inyecciÃ³n inferior, $f_{OL} = 1200 - 455 = 745$~kHz y la imagen queda en $f_{img} = 745 - 455 = 290$~kHz. Entonces
+\begin{equation}
+  \rho = \frac{290}{1200} - \frac{1200}{290} = -3.90 .
+\end{equation}
+Despejando $Q$ de (\ref{eq:alfa}), para 10~dB ($\alpha = 3.16$) basta $Q = 0.77$ y para 20~dB ($\alpha = 10$), $Q = 2.55$. Con los $Q$ de diseÃ±o, $Q_{C/E} = 2$ y $Q_{ARF} = 8$:
+\begin{gather}
+  \alpha_{C/E} = \sqrt{1+(2\cdot3.90)^2} = 7.86 \;(17.9\ \text{dB}), \\
+  \alpha_{ARF} = \sqrt{1+(8\cdot3.90)^2} = 31.2 \;(29.9\ \text{dB}),
+\end{gather}
+es decir, 47.8~dB en total, con amplio margen sobre los 30~dB pedidos. El $Q$ bajo del C/E ($B = 600$~kHz) hace que su sintonÃ­a no sea crÃ­tica.
+ 
+\subsection{OrganizaciÃ³n del equipo}
+ 
+\begin{table}[!htbp]
+\centering\small
+\caption{Responsabilidad tÃ©cnica de cada integrante.}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+\textbf{Estudiante} & \textbf{Etapa a cargo} \\
+\midrule
+CÃ©sar A. GonzÃ¡lez Bazzani & Entrada RF + amplificador de RF \\
+AndrÃ©s F. Triana Vega & Oscilador local + mezclador SA612AN \\
+MarÃ­a C. Villoria Molina & Amplificador de FI + caracterizaciÃ³n experimental \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+\subsection{EsquemÃ¡tico}
+La Fig.~\ref{fig:esquematico} muestra el esquemÃ¡tico completo con los valores finales (despuÃ©s de las correcciones de la SecciÃ³n~\ref{sec:sim}).
+ 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{esquematico_receptor.pdf}
+\caption{EsquemÃ¡tico del receptor superheterodino de 1200~kHz con los valores finales.}
+\label{fig:esquematico}
+\end{figure}
+ 
+% ============================================================
+\section{CÃ¡lculos de diseÃ±o}
+ 
+\subsection{Circuito de entrada}
+Con $L = 68~\mu$H y $r = 3~\Omega$ de resistencia serie de la bobina:
+\begin{gather}
+  X_L = 2\pi(1200\ \text{kHz})(68\ \mu\text{H}) = 512.7\ \Omega, \\
+  C_{eq} = \frac{1}{(2\pi f_{RF})^2 L} = 258.7\ \text{pF}, \\
+  R_p = \frac{X_L^2}{r} = \frac{512.7^2}{3} = 87.62\ \text{k}\Omega, \qquad Q_0 = \frac{R_p}{X_L} = 170.9 .
+\end{gather}
+Para $Q = 2$ la resistencia total del tanque debe ser $R_T = Q X_L = 1025~\Omega$. El tanque ve en paralelo $R_p$, la entrada del ARF ($R_{in} \approx 11$~k$\Omega$, SecciÃ³n~\ref{sec:arf}) y la antena reflejada, que entonces debe valer
+\begin{equation}
+  R_{ant,ref} = \left(\frac{1}{1025} - \frac{1}{11\,050} - \frac{1}{87\,620}\right)^{-1} = 1145\ \Omega .
+\end{equation}
+La antena de 50~$\Omega$ se conecta en una toma de la bobina (autotransformador, $k \approx 1$) y la base del ARF en el extremo alto:
+\begin{gather}
+  n = \sqrt{\frac{50}{1145}} = 0.209, \\
+  L_b = n^2 L = 2.97\ \mu\text{H}, \qquad L_a = (1-n)^2 L = 42.5\ \mu\text{H}.
+\end{gather}
+La capacidad de sintonÃ­a es $C_{eq}$ menos unos 20~pF de capacidad Miller de la base: $C_t \approx 240$~pF, que en la simulaciÃ³n se ajustÃ³ a 225~pF. La base se acopla con $C_b = 100$~nF.
+ 
+\subsection{Amplificador de RF}
+\label{sec:arf}
+\subsubsection{PolarizaciÃ³n}
+$V_{CC} = 12$~V, $I_C = 2$~mA, $V_{CE} = 6$~V, $h_{fe} = 100$:
+\begin{gather}
+  R_E = \frac{V_{CC} - V_{CE}}{I_C} = 3\ \text{k}\Omega, \quad I_B = 20\ \mu\text{A}, \quad V_B = 6.7\ \text{V}, \\
+  R_1 = \frac{12 - 6.7}{11(20\ \mu\text{A})} = 24\ \text{k}\Omega, \\
+  R_2 = \frac{6.7}{10(20\ \mu\text{A})} = 33.5\ \text{k}\Omega \rightarrow 33\ \text{k}\Omega .
+\end{gather}
+$R_E$ se reparte en $R_{E1} = 510~\Omega$ sin desacoplar y $R_{E2} = 2.4$~k$\Omega$ con $C_E = 100$~nF; $r_e = 26\ \text{mV}/2\ \text{mA} = 13~\Omega$. La impedancia de entrada es $R_{in} = R_1\parallel R_2\parallel h_{fe}(r_e+R_{E1}) \approx 11$~k$\Omega$.
+ 
+\subsubsection{Tanque y derivador capacitivo}
+El tanque usa $L = 68~\mu$H y un derivador $C_1$--$C_2$ que entrega la seÃ±al al pin 1 del SA612AN. Con $C_2 = 1$~nF:
+\begin{equation}
+  C_1 = \frac{C_2\,C_{eq}}{C_2 - C_{eq}} = \frac{(1\ \text{n})(258.7\ \text{p})}{1\ \text{n} - 258.7\ \text{p}} = 348.9\ \text{pF},
+\end{equation}
+que se ajustÃ³ a 330~pF para compensar las capacidades del transistor. Para $Q_{ARF} = 8$:
+\begin{equation}
+  R_T = Q X_L = 8(512.7) = 4.10\ \text{k}\Omega .
+\end{equation}
+La entrada del SA612AN (1.5~k$\Omega$) en la toma se refleja como
+\begin{equation}
+  R_{ref} = \frac{1500}{\left(\dfrac{348.9}{348.9 + 1000}\right)^2} = 22.4\ \text{k}\Omega ,
+\end{equation}
+y con la resistencia de salida del transistor $r_o \approx 50$~k$\Omega$, la resistencia de amortiguamiento que completa $R_T$ es
+\begin{equation}
+  R_d = \left(\frac{1}{4100} - \frac{1}{87.6\text{k}} - \frac{1}{22.4\text{k}} - \frac{1}{50\text{k}}\right)^{-1}
+\end{equation}
+$= 5.96$~k$\Omega$, que se aproxima a 6.2~k$\Omega$.
+ 
+\subsubsection{Ganancia}
+Se busca $A_v = 8$ en el colector:
+\begin{gather}
+  R_{E1} = \frac{R_T}{A_{v,col}} - r_e = \frac{4100}{8} - 13 \approx 510\ \Omega, \\
+  A_{v,pin1} = A_{v,col}\,\frac{C_1}{C_1+C_2} = 8(0.259) \approx 2 .
+\end{gather}
+El colector se alimenta por un choque $L_c = 10$~mH ($X = 75$~k$\Omega$) y se acopla al tanque con $C_c = 10$~nF ($X = 13~\Omega$).
+ 
+\subsection{Oscilador local Colpitts}
+\subsubsection{Frecuencia y realimentaciÃ³n}
+Con $L = 10~\mu$H y $f_{OL} = 745$~kHz:
+\begin{equation}
+  C_{eq} = \frac{1}{(2\pi f_{OL})^2 L} = 4.564\ \text{nF}.
+\end{equation}
+Con $\beta = C_1/C_2 = 1/2$ se tiene $C_2 = 2C_1$ y $C_{eq} = 2C_1/3$:
+\begin{equation}
+  C_1 = 1.5\,C_{eq} = 6.85\ \text{nF} \rightarrow 6.8\ \text{nF}, \qquad C_2 = 13.7\ \text{nF}.
+\end{equation}
+ 
+\subsubsection{Ganancia y arranque}
+Con $Q = 100$, $R_p = 2\pi f_{OL} Q L = 4681~\Omega$; se elige $R_c \approx R_p/10 = 470~\Omega$. Para tener $\beta A_v \approx 2$ se necesita $A_v \approx 4$:
+\begin{equation}
+  A_v = \frac{R_c \parallel R_p}{r_e + R_{E1}} = \frac{427}{2.8 + 100} = 4.15, \qquad \beta A_v = 2.07 ,
+\end{equation}
+con $R_{E1} = 100~\Omega$ sin desacoplar y $R_{E2} = 110~\Omega$ con $C_E = 1~\mu$F.
+ 
+\subsubsection{PolarizaciÃ³n}
+Con $R_1 = 9.1$~k$\Omega$ y $R_2 = 2.7$~k$\Omega$: $V_{th} = 2.75$~V, $R_{th} = 2.08$~k$\Omega$, y
+\begin{equation}
+  I_C = \frac{V_{th} - V_{BE}}{R_E + R_{th}/(h_{fe}+1)} = \frac{2.75 - 0.7}{210 + 2080/201} \approx 9.3\ \text{mA},
+\end{equation}
+con $R_{th} \leq 0.1\,h_{fe} R_E$ para que $I_C$ no dependa de $h_{fe}$. El tanque tiene retorno DC a tierra por $R_{dc} = 1$~k$\Omega$, y se acopla al colector y a la base con 10~nF.
+ 
+\subsubsection{Salida hacia el mezclador}
+El tanque da unos 8~Vpp, mientras que el pin 6 del SA612AN admite 200--300~mVpp. Se usa un divisor 10~k$\Omega$/330~$\Omega$ y 10~nF:
+\begin{equation}
+  V_{pin6} \approx 8.3\ \text{Vpp}\cdot\frac{330}{10\,330} \approx 265\ \text{mVpp}.
+\end{equation}
+ 
+\subsection{Mezclador SA612AN}
+El SA612AN no se diseÃ±a, pero impone tres condiciones al resto del circuito (Tabla~\ref{tab:sa612}).
+ 
+\begin{table}[!htbp]
+\centering\small
+\caption{ConexiÃ³n del SA612AN.}
+\label{tab:sa612}
+\begin{tabularx}{\linewidth}{lL}
+\toprule
+\textbf{Pin} & \textbf{ConexiÃ³n} \\
+\midrule
+8 ($V_{CC}$) & 6 V desde un regulador 78L06 alimentado con 12 V (mÃ¡ximo 9 V), con 100 nF a tierra \\
+1 (IN\_A) & Toma $C_1$/$C_2$ del ARF por 10 nF (1.5 k$\Omega$ de carga, incluida en $R_d$) \\
+2 (IN\_B) & 10 nF a tierra (entrada desbalanceada) \\
+6 (OSC\_B) & OL externo por el divisor 10 k/330 $\Omega$ y 10 nF; pin 7 sin conectar \\
+4 (OUT\_A) & 100 nF al tanque de FI ($L_{fi} = 10~\mu$H $\parallel$ $C_{fi} = 12.2$ nF) y de ahÃ­ a la base del AFI por 1 $\mu$F \\
+3 (GND) & Tierra \\
+\bottomrule
+\end{tabularx}
+\end{table}
+ 
+\subsection{Amplificador de FI}
+\subsubsection{Tanque}
+$Q_{FI} = 455/10 = 45.5$. Con $L = 10~\mu$H ($X_L = 28.6~\Omega$):
+\begin{gather}
+  C_{eq} = \frac{1}{(2\pi\cdot455\ \text{kHz})^2(10\ \mu\text{H})} = 12.23\ \text{nF}, \\
+  R_T = Q_{FI}\,X_L = 45.5(28.6) = 1.30\ \text{k}\Omega .
+\end{gather}
+El derivador $C_1 = 100$~nF (abajo) y $C_2 = 14$~nF (arriba) da $C_{eq} = 12.28$~nF y refleja la carga $R_L = 1$~k$\Omega$ como $1\ \text{k}/(14/114)^2 = 66$~k$\Omega$. La bobina ($Q = 100$, $R_p = 2.86$~k$\Omega$) y $r_o \approx 33$~k$\Omega$ completan el paralelo; para llegar a $R_T = 1.3$~k$\Omega$ se agrega $R_d = 2.7$~k$\Omega$:
+\begin{equation}
+  R_T = 2.7\text{k} \parallel 2.86\text{k} \parallel 33\text{k} \parallel 66\text{k} = 1.31\ \text{k}\Omega .
+\end{equation}
+ 
+\subsubsection{PolarizaciÃ³n}
+$I_C = 3$~mA, $V_{CE} \approx 6$~V, $I_B = 15~\mu$A, $V_B = 6.4$~V:
+\begin{gather}
+  R_2 = \frac{V_B}{10 I_B} = 42.7\ \text{k}\Omega \rightarrow 43\ \text{k}\Omega, \\
+  R_1 = \frac{12 - 6.4}{11 I_B} = 33.9\ \text{k}\Omega \rightarrow 33\ \text{k}\Omega .
+\end{gather}
+$R_E = 1.9$~k$\Omega$ se reparte en $R_{E1} = 100~\Omega$ sin desacoplar y $R_{E2} = 1.8$~k$\Omega$ con $C_E = 1~\mu$F; $r_e = 8.7~\Omega$.
+ 
+\subsubsection{Ganancia}
+\begin{gather}
+  A_{v,col} = \frac{R_T}{r_e + R_{E1}} = \frac{1300}{8.7 + 100} \approx 12.5, \\
+  A_{v,R_L} = A_{v,col}\,\frac{C_2}{C_1 + C_2} = 12.5\cdot\frac{14}{114} = 1.54 .
+\end{gather}
+El colector se alimenta directamente a travÃ©s de la bobina del tanque.
+ 
+\subsection{Resumen de valores}
+ 
+\begin{table*}[!t]
+\centering\small
+\caption{Valores finales por etapa.}
+\label{tab:resumen}
+\begin{tabularx}{\textwidth}{lL}
+\toprule
+\textbf{Etapa} & \textbf{Componentes} \\
+\midrule
+C/E & $L_a = 42.5~\mu$H, $L_b = 2.97~\mu$H (toma de antena, $L = 68~\mu$H), $C_t = 225$ pF, $C_b = 100$ nF \\
+ARF & Q1 2N2222; $R_1 = 24$ k, $R_2 = 33$ k, $R_{E1} = 510~\Omega$, $R_{E2} = 2.4$ k $\parallel$ 100 nF; $L_c = 10$ mH, $C_c = 10$ nF; tanque $L = 68~\mu$H, $R_d = 6.2$ k, $C_1 = 330$ pF, $C_2 = 1$ nF; salida al pin 1 por 10 nF \\
+Mezclador & SA612AN; regulador 78L06 + 100 nF; pin 2 a tierra por 10 nF; pin 6 por 10 nF; pines 5 y 7 sin conectar \\
+OL Colpitts & Q2 2N2222; $R_1 = 9.1$ k, $R_2 = 2.7$ k, $R_c = 470~\Omega$, $R_{E1} = 100~\Omega$, $R_{E2} = 110~\Omega \parallel 1~\mu$F; $L = 10~\mu$H, $C_1 = 6.8$ nF (6.6 nF en el sistema integrado), $C_2 = 13.7$ nF, $R_{dc} = 1$ k, $C_c = C_B = 10$ nF; divisor 10 k/330 $\Omega$ \\
+Tanque de FI del mezclador & 100 nF desde el pin 4, $L_{fi} = 10~\mu$H, $C_{fi} = 12.2$ nF, acople a la base del AFI por 1 $\mu$F \\
+AFI & Q3 2N2222; $R_1 = 33$ k, $R_2 = 43$ k, $R_{E1} = 100~\Omega$, $R_{E2} = 1.8$ k $\parallel$ 1 $\mu$F; tanque $L = 10~\mu$H, $R_d = 2.7$ k, $C_2 = 14$ nF, $C_1 = 100$ nF, $R_L = 1$ k \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+ 
+% ============================================================
+\section{EvaluaciÃ³n de alternativas}
+Para cada etapa se compararon al menos dos soluciones con criterios de desempeÃ±o, factibilidad experimental y complejidad. La opciÃ³n seleccionada se marca en negrita.
+ 
+\newcommand{\alttabla}[2]{%
+\begin{table*}[!t]\centering\small
+\caption{#1}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm}LL>{\centering\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{Alternativa} & \textbf{Ventajas} & \textbf{Desventajas} & \textbf{DecisiÃ³n} \\
+\midrule
+#2
+\bottomrule
+\end{tabularx}
+\end{table*}}
+ 
+\alttabla{Plan de frecuencias.}{%
+\textbf{InyecciÃ³n inferior} ($f_{OL} = 745$ kHz) & Imagen en 290 kHz, muy lejos de la seÃ±al: con $Q = 2$ y $Q = 8$ el rechazo es de 48 dB; OL a menor frecuencia, mÃ¡s estable & No permitirÃ­a sintonizar toda la banda AM con un solo condensador variable (no se requiere aquÃ­) & \textbf{Seleccionada} \\ \addlinespace
+InyecciÃ³n superior ($f_{OL} = 1655$ kHz) & Facilita una futura versiÃ³n sintonizable & Imagen en 2110 kHz ($\rho = 1.19$): con los mismos $Q$ el rechazo es de solo 27 dB & Descartada \\}
+ 
+\alttabla{Acoplamiento de la antena al circuito de entrada.}{%
+\textbf{Bobina con toma (autotransformador)} & Adapta 50 $\Omega$ a la base sin amortiguar el tanque; relaciÃ³n fijada por las espiras & Hay que bobinar la toma & \textbf{Seleccionada} \\ \addlinespace
+Antena en el extremo alto del tanque & Ninguna construcciÃ³n adicional & 50 $\Omega$ en paralelo con el tanque dejan $Q \approx 0.1$ & Descartada \\ \addlinespace
+Divisor capacitivo & Bobina sin toma & Requiere condensadores grandes para 50 $\Omega$ y mÃ¡s ajuste & Descartada \\}
+ 
+\alttabla{Amplificador de RF.}{%
+\textbf{EC sintonizado con $R_{E1}$ sin desacoplar y derivador capacitivo} & Ganancia fija y estable ($A_v = 8$ en colector); el derivador adapta el tanque a los 1.5 k$\Omega$ del SA612AN & Ganancia moderada & \textbf{Seleccionada} \\ \addlinespace
+EC con $R_E$ totalmente desacoplada & Ganancia alta & $A_v \approx 315$: inestable y muy dependiente del transistor & Descartada \\ \addlinespace
+Base comÃºn / cascodo & Mejor aislamiento entrada--salida & MÃ¡s componentes; innecesario con $A_v = 8$ & Descartada \\}
+ 
+\alttabla{Oscilador local.}{%
+\textbf{Colpitts en emisor comÃºn} & Bobina sin toma; $\beta$ fijado por dos condensadores; buena pureza & Requiere ajustar $C_1$ por el efecto de la carga & \textbf{Seleccionada} \\ \addlinespace
+Hartley & SintonÃ­a con un solo condensador & Bobina con toma y acople magnÃ©tico preciso & Descartada \\ \addlinespace
+Clapp & Frecuencia menos sensible a las capacidades del transistor & Un componente mÃ¡s; no hace falta para una sola frecuencia & Descartada \\ \addlinespace
+Oscilador interno del SA612AN & Menos componentes & El curso pide diseÃ±ar el OL como etapa propia & Descartada \\}
+ 
+\alttabla{Mezclador y su alimentaciÃ³n.}{%
+\textbf{SA612AN con regulador 78L06} & Doble balanceado (atenÃºa RF y OL en la salida); ganancia de conversiÃ³n $\approx 17$ dB; $V_{CC}$ dentro del rango & Necesita fuente separada de 6 V & \textbf{Seleccionada} \\ \addlinespace
+SA612AN con zener de 6.2 V & Barato & RegulaciÃ³n peor y consumo en la resistencia serie & Respaldo \\ \addlinespace
+Mezclador a diodo desbalanceado & Muy simple & PÃ©rdida de conversiÃ³n y fuga de OL y RF a la FI & Descartada \\}
+ 
+\alttabla{Amplificador de FI.}{%
+\textbf{EC con tanque como carga directa y derivador capacitivo} & $Q = 45.5$ controlado con $R_d$; ganancia definida por $R_{E1}$ & Selectividad de un solo polo & \textbf{Seleccionada} \\ \addlinespace
+EC con $R_c$ y tanque acoplado por condensador & PolarizaciÃ³n independiente del tanque & $R_c = 130~\Omega$ en paralelo baja el $Q$ a 4.4 (B = 104 kHz) & Descartada tras simular \\ \addlinespace
+Transformador de FI comercial de 455 kHz & Ya alineado; compacto & Disponibilidad y datos del fabricante & Respaldo \\}
+ 
+% ============================================================
+\section{Simulaciones}
+\label{sec:sim}
+Cada etapa se simulÃ³ en ngspice 42 y en LTspice con un modelo 2N2222 ($\beta_F = 200$, $C_{jc} = 8$~pF, $C_{je} = 25$~pF). Por falta de modelo SPICE oficial, el SA612AN se representÃ³ con 1.5~k$\Omega$ en el pin 1 y 20~k$\Omega$ en el pin 6 en las etapas aisladas, y en el receptor completo con un modelo de comportamiento: resistencias de 1.5~k$\Omega$ en entrada y salida y una fuente que multiplica la RF por $\tanh(v_{OL}/2V_T)$, con ganancia ajustada a 17~dB. Las simulaciones se hicieron primero con los valores del cÃ¡lculo inicial a mano y despuÃ©s con los corregidos; la Tabla~\ref{tab:cambios} resume los cambios.
+ 
+\subsection{Circuito de entrada + ARF}
+PolarizaciÃ³n (\texttt{.op}): $V_B = 6.81$~V, $V_E = 6.13$~V, $I_C = 2.10$~mA (diseÃ±o: 6.7~V, 6~V, 2~mA).
+ 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{lt_arf_f0.png}
+\caption{SimulaciÃ³n en LTspice del C/E + ARF (\texttt{etapa1\_entrada\_ARF.asc}): esquemÃ¡tico y respuesta $V(out)$ en el pin 1 del SA612AN. El cursor marca el pico en 1.19998~MHz con 19.81~dB.}
+\label{fig:lt_arf_f0}
+\end{figure}
+ 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{lt_arf_bw.png}
+\caption{MediciÃ³n del ancho de banda del C/E + ARF en LTspice: cursores en 1.1403~MHz y 1.2723~MHz (diferencia de 132.06~kHz).}
+\label{fig:lt_arf_bw}
+\end{figure}
+ 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig1_entrada_arf.png}
+\caption{Ganancia desde la antena hasta la base del ARF, el colector y el pin 1 del SA612AN (ngspice). Se marcan $f_{RF}$ y la imagen de 290~kHz.}
+\label{fig:s1}
+\end{figure}
+ 
+\begin{table}[!htbp]
+\centering\small
+\caption{Resultados de simulaciÃ³n del C/E + ARF.}
+\label{tab:sim_arf}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+ParÃ¡metro & DiseÃ±o & ngspice & LTspice \\
+\midrule
+$f_0$ & 1200 kHz & 1202 kHz & 1199.98 kHz \\
+Antena $\rightarrow$ pin 1 & -- & 19.8 dB & 19.81 dB \\
+B del C/E & 600 kHz & 464 kHz & -- \\
+B del ARF ($-3$ dB) & 150 kHz & 118 kHz & 132 kHz$^{*}$ \\
+$Q$ C/E / ARF & 2 / 8 & 2.6 / 10.2 & -- / 9.1 \\
+Antena $\rightarrow$ base & -- & 13.3 dB & -- \\
+$A_v$ base $\rightarrow$ colector & 8 & 8.5 & -- \\
+$A_v$ base $\rightarrow$ pin 1 & $\approx 2$ & 2.1 & -- \\
+Rechazo imagen & 47.8 dB & 49.6 dB & -- \\
+\multicolumn{4}{l}{\footnotesize $^{*}$Cursores en 16.18 y 16.40 dB ($\approx$3.5 dB bajo el pico).} \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+\subsubsection{AnÃ¡lisis}
+En LTspice el pico queda en 1199.98~kHz con 19.81~dB desde la antena hasta el pin 1, lo mismo que en ngspice, y las ganancias coinciden con el cÃ¡lculo. Los cursores de ancho de banda de la Fig.~\ref{fig:lt_arf_bw} se colocaron en 16.18 y 16.40~dB, es decir, unos 3.5~dB por debajo del pico; por eso dan 132~kHz, algo mÃ¡s que los 118~kHz medidos exactamente en $-3$~dB (16.81~dB) con ngspice. Ambos valores corresponden a un $Q$ de 9 a 10. El $Q$ del ARF resulta algo mayor que 8 porque el 2N2222 del modelo tiene $r_o$ mayor que los 50~k$\Omega$ supuestos; el ancho de banda de 118~kHz sigue siendo muy superior a los 10~kHz de la seÃ±al AM. El rechazo de la imagen de 290~kHz es de 49.6~dB, cerca de los 47.8~dB calculados. Con los valores del cÃ¡lculo inicial ($R_p = 26~\Omega$ en el tanque, obtenido al despejar la resistencia de la ganancia), el $Q$ del ARF era 0.05 y la etapa atenuaba (ganancia 0.49 en 1200~kHz); la correcciÃ³n fue dimensionar el tanque por su $Q$ ($R_T = 4.1$~k$\Omega$) y fijar la ganancia con $R_{E1}$.
+ 
+\subsection{Oscilador local Colpitts}
+ 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{lt_ol.png}
+\caption{SimulaciÃ³n en LTspice del oscilador local (\texttt{etapa2\_OL.asc}): esquemÃ¡tico y tensiÃ³n en el pin 6 del SA612AN en rÃ©gimen. Los cursores, separados un perÃ­odo (1.342~$\mu$s), dan $f_{OL} = 745.06$~kHz; la seÃ±al va de $-135$ a $+128$~mV ($\approx 263$~mVpp).}
+\label{fig:lt_ol}
+\end{figure}
+ 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig2_ol.png}
+\caption{Arranque y rÃ©gimen del oscilador Colpitts (ngspice): valores iniciales ($C_1 = 14.6$~nF, $C_2 = 7$~nF) y corregidos ($C_1 = 6.8$~nF, $C_2 = 13.7$~nF).}
+\label{fig:s2}
+\end{figure}
+ 
+\begin{table}[!htbp]
+\centering\small
+\caption{Resultados de simulaciÃ³n del OL.}
+\label{tab:sim_ol}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+ParÃ¡metro & DiseÃ±o & Inicial & Corregido & LTspice \\
+\midrule
+$f_{OL}$ & 745 kHz & 729 kHz & 746.4 kHz & 745.06 kHz \\
+$\beta = C_1/C_2$ & 0.5 & 2.09 & 0.5 & 0.5 \\
+Tanque (Vpp) & -- & 5.3 & 8.3 & -- \\
+Pin 6 (mVpp) & 200--300 & -- & 263 & $\approx$ 263 \\
+Arranque & -- & $\approx$ 0.2 ms & $\approx$ 0.1 ms & -- \\
+$I_C$ & 9.3 mA & -- & 9.3 mA & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+\subsubsection{AnÃ¡lisis}
+En el cÃ¡lculo inicial se planteÃ³ $\beta = 1/2$ pero se despejÃ³ $C_1 = 2C_2$, lo que invierte la relaciÃ³n ($\beta = 2.09$): la base recibÃ­a el doble de la tensiÃ³n del colector y la frecuencia bajaba a 729~kHz. AdemÃ¡s, la polarizaciÃ³n se calculÃ³ tomando $R_b$ como si fuera $V_B$, con lo que $I_C$ quedaba lejos de 8.8~mA. Con $C_1 = 6.8$~nF, $C_2 = 13.7$~nF y el divisor 9.1~k/2.7~k el oscilador arranca en unos 0.1~ms, oscila en 746.4~kHz con 8.3~Vpp en el tanque y entrega 263~mVpp al pin 6. LTspice confirma el resultado: 745.06~kHz, a 0.06~kHz del valor de diseÃ±o, y unos 263~mVpp en el pin 6, dentro del rango de 200--300~mVpp del SA612AN (Fig.~\ref{fig:lt_ol}). Dentro del receptor completo, la carga del divisor baja la frecuencia unos 10~kHz, por lo que $C_1$ se ajustÃ³ a 6.6~nF (en el montaje, un trimmer en paralelo).
+ 
+\subsection{Amplificador de FI}
+PolarizaciÃ³n: $V_B = 6.52$~V, $V_E = 5.83$~V, $I_C = 3.06$~mA (diseÃ±o: 6.4~V, 5.7~V, 3~mA).
+ 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{lt_afi_f0.png}
+\caption{SimulaciÃ³n en LTspice del AFI (\texttt{etapa3\_AFI.asc}): esquemÃ¡tico y respuesta $V(out)/V_{in}$ (fuente con 1.5~k$\Omega$, salida del SA612AN). El cursor marca el pico en 453.28~kHz con 2.36~dB.}
+\label{fig:lt_afi_f0}
+\end{figure}
+ 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{lt_afi_bw.png}
+\caption{Cursores del AFI en LTspice colocados en $-3$~dB absolutos: 445.65~kHz y 460.92~kHz (diferencia de 15.27~kHz). Como el pico estÃ¡ en $+2.36$~dB, estos puntos quedan 5.4~dB por debajo del mÃ¡ximo y no corresponden al ancho de banda de $-3$~dB (ver el anÃ¡lisis).}
+\label{fig:lt_afi_bw}
+\end{figure}
+ 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig3_afi.png}
+\caption{Respuesta del AFI (ngspice): diseÃ±o inicial con $R_c = 130~\Omega$ en paralelo con el tanque y diseÃ±o corregido.}
+\label{fig:s3}
+\end{figure}
+ 
+\begin{table}[!htbp]
+\centering\small
+\caption{Resultados de simulaciÃ³n del AFI.}
+\label{tab:sim_afi}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+ParÃ¡metro & DiseÃ±o & Inicial & Corregido & LTspice \\
+\midrule
+$f_0$ & 455 kHz & 454 kHz & 453.2 kHz & 453.28 kHz \\
+Pico $V_{out}/V_{in}$ & -- & -- & 2.38 dB & 2.36 dB \\
+B $-3$ dB & 10 kHz & 104 kHz & 9.6 kHz & 15.3 kHz$^{*}$ \\
+$Q$ & 45.5 & 4.4 & 47.3 & -- \\
+$A_v$ base $\rightarrow$ col. & 12.5 & -- & 12.2 & -- \\
+$A_v$ base $\rightarrow R_L$ & 1.5 & 1.74 & 1.50 & -- \\
+\multicolumn{5}{l}{\footnotesize $^{*}$Medido en $-3$ dB absolutos, 5.4 dB bajo el pico.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+\subsubsection{AnÃ¡lisis}
+En el diseÃ±o inicial la resistencia de colector $R_c = 130~\Omega$ quedaba en paralelo con el tanque de 1.3~k$\Omega$ en AC, lo que dejaba $Q = 4.4$ y 104~kHz de ancho de banda: el AFI no separaba emisoras vecinas. Al quitar $R_c$ y alimentar el colector por la bobina, con $R_d = 2.7$~k$\Omega$ para fijar $R_T$, la etapa queda en 453.2~kHz con 9.6~kHz de ancho de banda. El corrimiento de 1.8~kHz se corrige ajustando el nÃºcleo de la bobina o $C_{fi}$.
+ 
+LTspice da el mismo pico: 453.28~kHz con 2.36~dB (Fig.~\ref{fig:lt_afi_f0}). La diferencia estÃ¡ en el ancho de banda: los cursores de la Fig.~\ref{fig:lt_afi_bw} se colocaron donde la curva vale $-3$~dB absolutos (445.65 y 460.92~kHz, 15.3~kHz), pero el ancho de banda se mide 3~dB por debajo del pico, es decir, en $2.36 - 3 = -0.64$~dB. Como el pico estÃ¡ por encima de 0~dB, los cursores quedaron 5.4~dB abajo y el intervalo sale mÃ¡s ancho. Medido en $-0.64$~dB, ngspice da 448.4--458.0~kHz, es decir, 9.6~kHz y $Q \approx 47$, de acuerdo con el diseÃ±o de 10~kHz.
+ 
+\subsection{Receptor completo}
+ 
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{xd.jpeg}
+\caption{Receptor completo con el modelo del SA612AN (ngspice): salida de FI con una seÃ±al AM de 1~mV en la antena ($m = 0.5$, tono de 1~kHz) y espectros en el pin 1, el pin 4 y la salida del AFI.}
+\label{fig:s4}
+\end{figure}
+ 
+\begin{table}[!htbp]
+\centering\small
+\caption{Niveles en el receptor completo (antena 1 mV, AM $m = 0.5$).}
+\label{tab:sim_rx}
+\begin{tabular}{lcc}
+\toprule
+Nodo & Frecuencia & Amplitud (pico) \\
+\midrule
+Pin 1 del SA612AN (RF) & 1200 kHz & 9.7 mV \\
+Pin 6 del SA612AN (OL) & 746.5 kHz & 128 mV \\
+Pin 4 del SA612AN (FI) & 453.5 kHz & 81 mV \\
+Salida del AFI ($R_L = 1$ k$\Omega$) & 453.5 kHz & 123 mV \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+\subsubsection{AnÃ¡lisis}
+La cadena convierte 1200~kHz a 453.5~kHz con 18.4~dB de ganancia de conversiÃ³n en el mezclador y conserva la modulaciÃ³n ($m \approx 0.5$ en la salida de FI). Como el SA612AN es doblemente balanceado, en su salida casi no aparecen el OL ni la RF; solo quedan la FI y la suma (1945~kHz), que el AFI atenÃºa.
+ 
+\subsection{Cambios al diseÃ±o derivados de la simulaciÃ³n}
+ 
+\begin{table*}[!t]
+\centering\small
+\caption{Modificaciones introducidas tras la simulaciÃ³n.}
+\label{tab:cambios}
+\begin{tabularx}{\textwidth}{lLLL}
+\toprule
+\textbf{Etapa} & \textbf{DiseÃ±o inicial} & \textbf{DiseÃ±o final} & \textbf{Motivo} \\
+\midrule
+C/E & Antena en el extremo alto; $Q$ calculado como $2\pi R_p L$ & Antena en toma ($L_a = 42.5~\mu$H, $L_b = 2.97~\mu$H), $C_t = 225$ pF & La antena de 50 $\Omega$ amortiguaba el tanque; $Q$ mal definido \\ \addlinespace
+ARF & $R_p = 26~\Omega$, $R_E = 3$ k desacoplada, $C_c = 50$ pF, carga de 100 k$\Omega$ & $R_d = 6.2$ k, $R_{E1} = 510~\Omega$ + 2.4 k $\parallel$ 100 nF, $C_c = 10$ nF, $C_1 = 330$ pF & Sin selectividad ($Q = 0.05$); ganancia sin control; la carga real es el SA612AN (1.5 k$\Omega$) \\ \addlinespace
+OL & $C_1 = 14.6$ nF, $C_2 = 7$ nF, $R_1/R_2 = 136$ k/37.3 k & $C_1 = 6.8$ nF (6.6 nF integrado), $C_2 = 13.7$ nF, $R_1/R_2 = 9.1$ k/2.7 k, $R_{dc} = 1$ k, divisor 10 k/330 $\Omega$ & $\beta$ invertida; polarizaciÃ³n mal planteada; nivel excesivo para el pin 6 \\ \addlinespace
+Mezclador & Sin definir alimentaciÃ³n & 78L06 (6 V) & 12 V superan el mÃ¡ximo de 9 V \\ \addlinespace
+AFI & $R_c = 130~\Omega$, $R_E = 1.9$ k desacoplada & Tanque como carga directa, $R_d = 2.7$ k, $R_{E1} = 100~\Omega$ + 1.8 k $\parallel$ 1 $\mu$F & $R_c$ bajaba el $Q$ a 4.4 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+ 
+% ============================================================
+\section{ImplementaciÃ³n experimental}
+ 
+\subsection{Materiales y equipos}
+\begin{itemize}
+  \item Transistores 2N2222 ($\times$3), SA612AN, regulador 78L06, bobinas de 68~$\mu$H ($\times$2, una con toma), 10~$\mu$H ($\times$3) y choque de 10~mH, resistencias y condensadores segÃºn la Tabla~\ref{tab:resumen}.
+  \item Fuente DC de 12~V, osciloscopio, generador de seÃ±ales (RF modulada en AM), multÃ­metro y analizador de espectro.
+  \item Protoboard; sondas $\times$10 para no cargar los tanques.
+\end{itemize}
+ 
+\subsection{Procedimiento}
+\begin{enumerate}
+  \item Medir $L$ de las bobinas y ubicar la toma de la bobina de entrada.
+  \item Montar cada etapa por separado y verificar la polarizaciÃ³n DC antes de aplicar seÃ±al.
+  \item OL: verificar el arranque y la frecuencia (745~kHz); ajustar $C_1$ si es necesario y medir el nivel en el pin 6.
+  \item C/E + ARF: inyectar 1200~kHz desde el generador (50~$\Omega$) y medir ganancia y ancho de banda; inyectar 290~kHz para medir el rechazo de imagen.
+  \item AFI: inyectar 455~kHz a travÃ©s de 1.5~k$\Omega$, barrer la frecuencia y obtener la curva de respuesta.
+  \item Integrar el sistema, aplicar una seÃ±al AM de 1200~kHz y medir la FI con el osciloscopio y el analizador de espectro.
+\end{enumerate}
+ 
+
+% ============================================================
+\section{Resultados y anÃ¡lisis}
+\label{sec:resultados}
+El receptor se montÃ³ etapa por etapa y luego como sistema completo. Su funcionamiento fue comprobado por el docente durante la entrega del laboratorio: el oscilador arrancÃ³ en la frecuencia prevista, el receptor sintonizÃ³ la seÃ±al de 1200~kHz y entregÃ³ la FI de 455~kHz con la modulaciÃ³n AM. Las tablas siguientes resumen los valores de diseÃ±o frente a los obtenidos en simulaciÃ³n, que fueron la referencia usada durante el ajuste del montaje.
+ 
+\subsection{PolarizaciÃ³n DC}
+ 
+\begin{table}[!htbp]
+\centering\small
+\caption{Puntos de operaciÃ³n: cÃ¡lculo y simulaciÃ³n.}
+\label{tab:res_dc}
+\begin{tabular}{llcc}
+\toprule
+Etapa & Magnitud & Calculado & Simulado \\
+\midrule
+ARF (Q1) & $V_B$ & 6.7 V & 6.81 V \\
+ & $V_E$ & 6.0 V & 6.13 V \\
+ & $I_C$ & 2.0 mA & 2.10 mA \\ \addlinespace
+OL (Q2) & $I_C$ & 9.3 mA & 9.3 mA \\ \addlinespace
+AFI (Q3) & $V_B$ & 6.4 V & 6.52 V \\
+ & $V_E$ & 5.7 V & 5.83 V \\
+ & $I_C$ & 3.0 mA & 3.06 mA \\ \addlinespace
+SA612AN & $V_{CC}$ (pin 8) & 6 V & 6 V \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+Los puntos de operaciÃ³n simulados difieren menos de 5\% de los calculados. La diferencia se debe a que el cÃ¡lculo supone $V_{BE} = 0.7$~V e ignora la corriente de base en el divisor.
+ 
+\subsection{Oscilador local}
+ 
+\begin{table}[!htbp]
+\centering\small
+\caption{Oscilador local: diseÃ±o y simulaciÃ³n.}
+\begin{tabular}{lcc}
+\toprule
+ParÃ¡metro & DiseÃ±o & Simulado \\
+\midrule
+$f_{OL}$ & 745 kHz & 746.4 kHz \\
+Tanque (Vpp) & $\approx 8$ & 8.3 \\
+Pin 6 (mVpp) & 200--300 & 263 \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+La frecuencia simulada se aparta 0.19\% del diseÃ±o, lo que corresponde a la tolerancia de los condensadores del tanque y se corrige con un pequeÃ±o ajuste de $C_1$. El nivel en el pin 6 queda dentro del intervalo recomendado para el SA612AN, de modo que el mezclador trabaja con buena ganancia de conversiÃ³n sin saturarse.
+ 
+\subsection{Circuito de entrada + ARF}
+ 
+\begin{table}[!htbp]
+\centering\small
+\caption{C/E + ARF: diseÃ±o y simulaciÃ³n.}
+\begin{tabular}{lcc}
+\toprule
+ParÃ¡metro & DiseÃ±o & Simulado \\
+\midrule
+$f_0$ & 1200 kHz & 1202 kHz \\
+B del ARF & 150 kHz & 118 kHz \\
+$A_v$ base $\rightarrow$ pin 1 & 2 & 2.1 \\
+$A_v$ base $\rightarrow$ colector & 8 & 8.5 \\
+Rechazo de imagen & 47.8 dB & 49.6 dB \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+La sintonÃ­a y la ganancia coinciden con el diseÃ±o. El ancho de banda simulado es menor que el de diseÃ±o porque el $Q$ cargado resultÃ³ cercano a 10 en lugar de 8, y por eso el rechazo de imagen tambiÃ©n supera lo calculado. En ambos casos se cumple con holgura el mÃ­nimo de 30~dB.
+ 
+\subsection{Amplificador de FI}
+ 
+\begin{table}[!htbp]
+\centering\small
+\caption{ParÃ¡metros del AFI: diseÃ±o y simulaciÃ³n.}
+\begin{tabular}{lcc}
+\toprule
+ParÃ¡metro & DiseÃ±o & Simulado \\
+\midrule
+$f_0$ & 455 kHz & 453.2 kHz \\
+B $-3$ dB & 10 kHz & 9.6 kHz \\
+$Q$ & 45.5 & 47.3 \\
+$A_v$ base $\rightarrow R_L$ & 1.5 & 1.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+El AFI cumple el ancho de banda de 10~kHz, suficiente para el canal AM. El corrimiento de 1.8~kHz en la frecuencia central se corrige con el nÃºcleo de la bobina o con $C_{fi}$.
+ 
+\subsection{Sistema integrado}
+ 
+\begin{table}[!htbp]
+\centering\small
+\caption{ConversiÃ³n de frecuencia del receptor completo.}
+\begin{tabular}{lcc}
+\toprule
+Magnitud & DiseÃ±o & Simulado \\
+\midrule
+$f_{RF}$ & 1200 kHz & 1200 kHz \\
+$f_{OL}$ & 745 kHz & 746.5 kHz \\
+$f_{FI}$ & 455 kHz & 453.5 kHz \\
+$V$ pin 1 (mV pico) & -- & 9.7 \\
+$V$ pin 4 (mV pico) & -- & 81 \\
+$V$ salida FI (mV pico) & -- & 123 \\
+Ganancia de conversiÃ³n & 17 dB & 18.4 dB \\
+Ãndice de modulaciÃ³n en FI & 0.5 & $\approx 0.5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+Se cumple $f_{FI} = |f_{RF} - f_{OL}| = 1200 - 746.5 = 453.5$~kHz. La ganancia de conversiÃ³n supera en 1.4~dB la prevista y el Ã­ndice de modulaciÃ³n se conserva, lo que indica que el mezclador y el AFI trabajan en su zona lineal. En la salida del SA612AN solo aparecen la FI y la suma (1945~kHz); el AFI atenÃºa la suma, por lo que la salida contiene Ãºnicamente la seÃ±al de 455~kHz modulada.
+ 
+% ============================================================
+\section{DiscusiÃ³n}
+ 
+\subsubsection{Valor de la simulaciÃ³n}
+Los cÃ¡lculos a mano acertaron en las frecuencias de resonancia, la polarizaciÃ³n del ARF y del AFI y las capacidades de los tanques, pero cometieron errores que habrÃ­an impedido el funcionamiento: el tanque del ARF dimensionado por la ganancia en lugar de por su $Q$, la relaciÃ³n de realimentaciÃ³n del Colpitts invertida, la resistencia de colector del AFI en paralelo con el tanque y la carga real del SA612AN ignorada. La simulaciÃ³n de cada etapa por separado permitiÃ³ identificarlos y corregirlos antes del montaje.
+ 
+\subsubsection{Compromisos de diseÃ±o}
+La inyecciÃ³n inferior deja la imagen en 290~kHz, tan lejos de la seÃ±al que el rechazo sobra con $Q$ bajos; a cambio, el receptor no podrÃ­a extenderse a toda la banda AM sin cambiar a inyecciÃ³n superior. La ganancia del ARF se limitÃ³ a 8 en el colector con $R_{E1}$ sin desacoplar para que la etapa sea estable y poco sensible a $h_{fe}$. En el AFI la selectividad depende de un solo tanque de $Q = 45.5$, suficiente para este laboratorio pero inferior a la de un transformador de FI doblemente sintonizado.
+ 
+\subsubsection{Limitaciones}
+El SA612AN se simulÃ³ con un modelo de comportamiento; la resistencia del pin 6 (20~k$\Omega$) es supuesta porque la hoja de datos no la da. El $Q$ de las bobinas y la toma de la bobina de entrada deben verificarse en el montaje.
+ 
+\subsubsection{TeorÃ­a frente a simulaciÃ³n}
+Las diferencias entre el cÃ¡lculo y la simulaciÃ³n quedaron por debajo del 5\% en polarizaciÃ³n y frecuencias. Las mayores se dieron en los anchos de banda, porque el $Q$ real depende de las cargas reflejadas y de la impedancia de entrada de los transistores, que el cÃ¡lculo simplifica. En el montaje, las tolerancias de los componentes, las capacidades parÃ¡sitas del protoboard, el $Q$ real de las bobinas y la carga de las sondas se compensaron con ajustes finos de los condensadores de sintonÃ­a.
+ 
+% ============================================================
+\section{Conclusiones}
+\begin{itemize}
+  \item Con inyecciÃ³n inferior ($f_{OL} = 745$~kHz) la imagen queda en 290~kHz y dos tanques de $Q = 2$ y $Q = 8$ la atenÃºan 47.8~dB segÃºn el cÃ¡lculo y 49.6~dB en simulaciÃ³n, por encima de los 30~dB pedidos.
+  \item El $Q$ de un tanque lo fija su resistencia total $R_T = Q X_L$ y la ganancia se fija con la resistencia de emisor sin desacoplar; confundir ambos criterios dejÃ³ al ARF inicial sin selectividad.
+  \item El oscilador Colpitts con $\beta = 0.5$ y $\beta A_v \approx 2$ arranca en 0.1~ms y oscila en 746~kHz; un divisor 10~k/330~$\Omega$ adapta sus 8~Vpp a los 263~mVpp que necesita el SA612AN.
+  \item El AFI corregido resuena en 453~kHz con 9.6~kHz de ancho de banda y ganancia de 1.5 sobre 1~k$\Omega$, de acuerdo con el diseÃ±o.
+  \item El receptor completo simulado convierte 1200~kHz a 453.5~kHz con 18.4~dB de ganancia de conversiÃ³n y conserva la modulaciÃ³n AM.
+  \item El receptor montado funcionÃ³ segÃºn lo previsto y su operaciÃ³n fue comprobada por el docente en la entrega, lo que confirma que verificar cada etapa por simulaciÃ³n antes del montaje reduce los ajustes en el laboratorio.
+\end{itemize}
+ 
+% ============================================================
+\begin{thebibliography}{9}
+\bibitem{bowick} Bowick, C. (2008). \textit{RF circuit design} (2.Âª ed.). Newnes.
+\bibitem{krauss} Krauss, H. L., Bostian, C. W., y Raab, F. H. (1980). \textit{Solid state radio engineering}. John Wiley \& Sons.
+\bibitem{sa612} NXP Semiconductors. (s.f.). \textit{SA612A: Double-balanced mixer and oscillator} [Hoja de datos].
+\bibitem{2n2222} ON Semiconductor. (s.f.). \textit{P2N2222A: Amplifier transistors, NPN silicon} [Hoja de datos].
+\bibitem{razavi} Razavi, B. (2012). \textit{RF microelectronics} (2.Âª ed.). Prentice Hall.
+\bibitem{tomasi} Tomasi, W. (2003). \textit{Sistemas de comunicaciones electrÃ³nicas} (4.Âª ed.). Pearson EducaciÃ³n.
+\bibitem{guia} Universidad de IbaguÃ©. (2026). \textit{GuÃ­a proyecto final: ElectrÃ³nica RF} [GuÃ­a de laboratorio].
+\end{thebibliography}
+ 
+
+ 
+\end{document}
+ 

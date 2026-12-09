@@ -1,0 +1,632 @@
+﻿\documentclass{beamer}
+\usetheme{UASLP1}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{ragged2e}
+
+%% Use any fonts you like.
+\usepackage{helvet}
+
+\title{Estudio comparativo de tÃ©cnicas basadas en Grad-CAM para la explicabilidad de redes
+neuronales}
+\subtitle{Semillero LUN}
+\author{Juan Felipe Camargo Espinosa \newline Franz Lopez Arredondo}
+\date{\today}
+\begin{document}
+
+\begin{frame}[plain]
+    \centering
+    \hspace*{-2cm} % Ajusta este valor para mover la imagen a la izquierda
+    \includegraphics[width=1.2\textwidth,height=1.4\textheight,keepaspectratio]{Titulo.png}
+\end{frame}
+
+\section{Tabla de contenido}
+\begin{frame}
+\frametitle{Tabla de contenido}
+\begin{itemize}
+\item IntroducciÃ³n
+	
+\item T-SNE
+	\begin{itemize}
+	\item Â¿Que es?
+	\item Origen
+    \item Funcionamiento
+    \item Ventajas y desventajas
+    \item ReducciÃ³n dimencional
+    \item Ejemplo
+	\end{itemize}
+\item UMAP
+	\begin{itemize}
+	\item Â¿Que es?
+	\item Origen
+    \item Funcionamiento
+    \item Ventajas y desventajas
+    \item ReducciÃ³n dimencional
+	\end{itemize}
+\item ConclusiÃ³n
+\end{itemize}
+\end{frame}
+
+\section{IntroducciÃ³n}
+
+\begin{frame}{IntroducciÃ³n}
+\begin{itemize}
+\justifying
+\item  
+\item Este proceso consta del anÃ¡lisis y extracciÃ³n de caracterÃ­sticas a un sistema mÃ¡s sencillo y comprensible de los datos sin descartar informaciÃ³n relevante en el proceso. 
+\item T-SNE y UMAP son tÃ©cnicas populares para reducir la dimensionalidad y visualizar datos en 2D o 3D. 
+\end{itemize}
+\end{frame}
+
+\section{T-SNE}
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{Â¿Que es?}
+\begin{itemize}
+        \justifying
+        \item t-SNE significa \textit{t-distributed Stochastic Neighbor Embedding}.
+        \item Desarrollado por Laurens van der Maaten y Geoffrey Hinton en 2008.
+        \item TÃ©cnica no lineal de reducciÃ³n de dimensionalidad.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{Origen}
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.5
+        \textheight]{Imgs/RN/Hinton.jpg}
+        \includegraphics[height=0.5\textheight]{Imgs/SeleccionDescriptores/Maaten.jpg}
+    \end{figure}
+\justifying
+En 2008 Laurens van der Maaten y el psicÃ³logo e informÃ¡tico inglÃ©s Geoffrey Everest Hinton (1947-) introdujeron una tÃ©cnica de visualizaciÃ³n llamada "ImbricaciÃ³n estocÃ¡stica de vecinos con distribuciÃ³n en t", mejor conocida por su nombre en inglÃ©s t-distributed stochastic neighbor embedding (t-SNE). 
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{Origen}
+\justifying
+Esta se basa en la imbrincaciÃ³n estocÃ¡stica de vecinos (Stochastic Neighbor Embedding) desarrollada por Sam Roweis y Hinton, donde van der Maaten propuso la variante t-distribuida. La que permite que puntos que estÃ¡n alejados mantengan cierta similitud y evita que los puntos lejanos se aglomeren excesivamente en el espacio de baja dimensionalidad. 
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{Funcionamiento}
+ \begin{itemize}
+        \justifying
+        \item t-SNE minimiza la divergencia de Kullback-Leibler entre distribuciones de alta y baja dimensiÃ³n.
+        \item Utiliza distribuciones de probabilidad para preservar las relaciones locales entre los puntos.
+    \end{itemize}
+    \begin{equation}
+        \text{KL}(P||Q) = \sum_{i \neq j} p_{ij} \log \frac{p_{ij}}{q_{ij}}
+    \end{equation}
+La divergencia de Kullback-Leibler mide cuÃ¡nta informaciÃ³n se pierde cuando se usa la distribuciÃ³n Q para aproximar la distribuciÃ³n P.
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{Ventajas y desventajas}
+\begin{itemize}
+        \item \textbf{Ventajas:}
+        \begin{itemize}
+            \item Buena visualizaciÃ³n de estructuras locales.
+            \item Popular en muchas aplicaciones, especialmente en biologÃ­a.
+        \end{itemize}
+        \item \textbf{Desventajas:}
+        \begin{itemize}
+            \item Computacionalmente intensivo.
+            \item No preserva bien las estructuras globales.
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+t-SNE es un mÃ©todo de reducciÃ³n de dimensionalidad no lineal, que permite separar datos que no pueden ser separados por una lÃ­nea recta.
+	\begin{figure}[ht!]
+		\includegraphics[height=3cm]{Imgs/SeleccionDescriptores/TSNE1.drawio.png}
+	\end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+    \justifying
+	t-SNE tuvo un notable impacto en la genÃ³mica unicelular (secuenciaciÃ³n de RNA) y la ciencia de datos en general.\newline
+	\\
+	t-SNE toma un conjunto de datos en una alta dimensiÃ³n y lo reduce a un grafo de baja dimensiÃ³n, usualmente 2D o 3D, que retiene mucha de la informaciÃ³n original.
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+    \justifying
+	t-SNE modela la distribuciÃ³n de probabilidad de los vecinos alrededor de cada punto.
+	\begin{itemize}
+		\justifying
+		\item En el espacio original de alta dimensiÃ³n, se modela como una distribuciÃ³n gaussiana.
+		\item En el espacio de salida bidimensional, se modela como una distribuciÃ³n t de Student.
+	\end{itemize}
+    \justifying
+	El objetivo del procedimiento es encontrar una asignaciÃ³n al espacio bidimensional que minimice las diferencias entre estas dos distribuciones para todos los puntos.
+	\begin{itemize}
+		\justifying
+		\item Las colas mÃ¡s anchas de la distribuciÃ³n t ayudan a distribuir los puntos de manera mÃ¡s uniforme en el espacio bidimensional.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+La perplejidad es el parÃ¡metro principal empledado para controlar el ajuste.
+	\begin{itemize}
+		\justifying
+		\item Es aproximadamente equivalente al nÃºmero de vecinos mÃ¡s cercanos considerados al ajustar las distribuciones de probabilidad.
+	\end{itemize}
+    \justifying
+	Generalmente, valores de perplejidad en el rango [5,50] funcionan bien en diversos conjuntos de datos.
+	\begin{figure}[ht!]
+		\includegraphics[height=2.3cm]{Imgs/SeleccionDescriptores/TSNE2.drawio.png}
+	\end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+Si la imagen anterior se reduce a una dimension para el eje "y":
+    \begin{figure}
+    \includegraphics[height=2.3cm]{Imgs/SeleccionDescriptores/TSNE3.drawio.png}
+    \end{figure}
+y para el eje "x":
+    \begin{figure}
+    \includegraphics[height=2.3cm]{Imgs/SeleccionDescriptores/TSNE4.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+    \begin{itemize}
+        \justifying
+        \item No se visualiza de manera ordenada.
+        \item Lo que busca el mÃ©todo t-sne es la reducciÃ³n de caracterÃ­sticas sin perder la claridad y la informaciÃ³n.
+    \end{itemize}
+    \begin{figure}
+    \includegraphics[height=3cm]{Imgs/SeleccionDescriptores/TSNE5.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+En primer lugar, este mÃ©todo ordena los puntos de manera aleatoria sobre una linea.
+    \begin{figure}
+    \includegraphics[height=3cm]{Imgs/SeleccionDescriptores/TSNE6.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+En este ejemplo, para agrupar los cuadrados, entre ellos se atraen y se repelen con las otras figuras, rombos y circulos, estas figuras se mueven en la linea hasta que los grupos originales del plano de dos dimensiones sean formados.
+    \begin{figure}
+    \includegraphics[height=3cm]{Imgs/SeleccionDescriptores/TSNE7.drawio.png}
+    \includegraphics[height=3cm]{Imgs/SeleccionDescriptores/TSNE8.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+Para lograr lo anterior se debe determinar la similitud (d) de todos los datos en el diagrama.
+    \begin{figure}
+    \includegraphics[height=3cm]{Imgs/SeleccionDescriptores/TSNE9.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Donde se obtiene la distancia entre dos puntos (d) y se traza en una curva normal que estÃ¡ centrada en el punto seleccionado, finalmente se traza un linea del punto a la curva.
+    \begin{figure}
+    \includegraphics[height=3cm]{Imgs/SeleccionDescriptores/TSNE9a.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+Se realiza lo mismo para cada punto.
+    \begin{figure}
+    \includegraphics[height=3cm]{Imgs/SeleccionDescriptores/TSNE10.drawio.png}
+    \includegraphics[height=3cm]{Imgs/SeleccionDescriptores/TSNE10a.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Se deben obtener los puntajes de similitud teniendo en cuenta que:
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.3\textheight]{Imgs/RN/tsne1.drawio (1).png}
+    \end{figure}
+    \begin{equation}
+        \centering
+    \frac{\text{Puntaje}}{\text{Suma de puntajes}} = \text{PuntuaciÃ³n escalada}
+    \end{equation}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Lo que implica que los puntajes de similitud escalado, en este ejemplo, es igual para los triÃ¡ngulos que para los circulos.
+\begin{figure}
+        \centering
+        \includegraphics[height=0.5\textheight]{Imgs/RN/tsne2.drawio (1).png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Se calculan los puntos de similitud para cada punto.
+\begin{figure}
+        \centering
+        \includegraphics[height=0.5\textheight]{Imgs/RN/tsne3.drawio (1).png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+T-sne cuenta con un parÃ¡metro de "perplejidad" igual a la densidad esperada al rededor de cada punto.\newline
+\\
+Debido a lo anterior se debe promediar los puntos de similitud utilizando una curva normal y una escalada.
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Por ultimo se realiza una matriz de puntuaciones de similitud.
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.5\textheight]{Imgs/RN/tsne4.drawio (2).png}
+    \end{figure}
+Donde se muestra la alta y baja similitud.
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Ahora que se calcularon las puntuaciones de similitud para el diagrama de dispersiÃ³n.
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Se procede proyectando aleatoriamente los datos en una linea recta y se calculan las puntuaciones de similitud para el diagrama de dispersiÃ³n.
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.5\textheight]{Imgs/SeleccionDescriptores/TSNE8.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+El proceso es igual que el anterior, adicionandole una "distribuciÃ³n-t"
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.3\textheight]{Imgs/RN/tsne6.drawio (1).png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Al usar una "distribuciÃ³n-t" se calculan las puntuaciones de similitud sin escalar para todos los puntos, se escalan y se termina con una matriz como la anterior.
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Se agrupan los puntos en la linea y se ordena dicha matriz.
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.1\textheight]{Imgs/RN/tsne7.drawio (1).png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{Ejemplo}
+\justifying
+El T-sne se puede utilizar para la transcriptÃ³mica de cÃ©lulas individuales. Donde cada cÃ©lula tiene miles de genes que se pueden considerar caracterÃ­sticas, por ejemplo en un estudio de la revista Nature Commnications, se tiene 15 grupos agrupados en 3 clases que constan de puntos muestreados de quince distribuciones gaussianas esfÃ©ricas de 50 dimensiones, agrupados en tres clases distintas y no superpuestas.
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{Ejemplo}
+\justifying
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.4\textheight]{ejemplo1.drawio.png}
+        \includegraphics[height=0.5\textheight]{ejemplo2.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{Ejemplo}
+\justifying
+Este mÃ©todo ayuda a organizar los datos en dos dimensiones, haciendo que sea sencillo de comprender y facil de visualizar; teniendo en cuenta la informaciÃ³n mas relevante de los datos, resumuendola de manera ordenada.
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{Ejemplo}
+\justifying
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.95\textheight]{ejemplo_img.jpeg}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{Ejemplo}
+\justifying
+Devido que este conjunto de datos tiene muchas dimensiones se pueden producir errores a la hora de realizar la reducciÃ³n con el mÃ©todo T-sne, puesto que este mÃ©todo no preserva la geometÃ­a global de los datos, lo que lleva a que sea casi arbitraria y depende de la inicializaciÃ³n aleatoria mÃ¡s que de cualquier otra cosa.
+\end{frame}
+
+\begin{frame}
+\frametitle{T-SNE}
+\framesubtitle{Ejemplo}
+\justifying
+La propuesta que planeta la revista para realizar la reducciÃ³n dimensional de la mejor manera posble es:
+\begin{itemize}
+    \justifying
+    \item InicializaciÃ³n con PCA: Mejora la preservaciÃ³n de la estructura global.
+    \item Tasa de aprendizaje alta: Acelera la convergencia.
+    \item Similitudes multiescala: Balance entre estructura local y global.
+\end{itemize}
+\end{frame}
+
+\section{UMAP}
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{Â¿Que es?}
+\begin{itemize}
+        \item UMAP significa \textit{Uniform Manifold Approximation and Projection}.
+        \item Desarrollado por Leland McInnes, John Healy y James Melville en 2018.
+        \item TÃ©cnica de reducciÃ³n de dimensionalidad basada en teorÃ­a de grafos y geometrÃ­a diferencial.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{Origen}
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.5\textheight]{Imgs/RN/UMAP_eje.jpg}
+    \end{figure}
+\justifying
+En 2018, Leland McInnes, John Healy y James Melville introdujeron una tÃ©cnica de reducciÃ³n de dimensionalidad llamada "ProyecciÃ³n y AproximaciÃ³n Uniforme de Manifold", mÃ¡s conocida por su nombre en inglÃ©s Uniform Manifold Approximation and Projection (UMAP). 
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{Origen}
+\justifying
+Esta se basa en teorÃ­as matemÃ¡ticas avanzadas de topologÃ­a y teorÃ­a de grafos. McInnes, Healy y Melville desarrollaron UMAP para mejorar la precisiÃ³n y la velocidad de las tÃ©cnicas de reducciÃ³n de dimensionalidad existentes.\newline
+\\
+UMAP preserva mejor las estructuras locales y globales de los datos en comparaciÃ³n con otros mÃ©todos, y permite una representaciÃ³n mÃ¡s fiel de las relaciones complejas en los datos de alta dimensiÃ³n en un espacio de menor dimensiÃ³n. 
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{Funcionamiento}
+    \begin{itemize}
+        \item UMAP construye un grÃ¡fico de vecinos locales y optimiza una funciÃ³n de coste que preserva la proximidad.
+        \item Modelo matemÃ¡tico basado en simplicial sets.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{Ventajas y desventajas}
+\begin{itemize}
+        \item \textbf{Ventajas:}
+        \begin{itemize}
+            \item MÃ¡s rÃ¡pido que t-SNE.
+            \item Preserva mejor tanto las estructuras locales como globales.
+        \end{itemize}
+        \item \textbf{Desventajas:}
+        \begin{itemize}
+           \item ParÃ¡metros mÃ¡s complejos de ajustar.
+            \item Menos conocido en comparaciÃ³n con t-SNE.
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{ReducciÃ³n dimencional}
+\begin{itemize}
+\justifying
+    \item Uniform Manifold Approximation and Projection.
+    \item UMAP se encarga de datos de alta dimensiÃ³n, que contiene tres o mas caracterÃ­sticas.
+    \item Es un mÃ©todo rÃ¡pido con conjunto de datos, que tienden a agruparse, haciendolo util para identificar similitudes y valores atÃ­picos.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Se tiene un diagrama de varias dimensiÃ³nes y por medio del mÃ©todo se busca llevarlo a un diagrama de baja dimensiÃ³n.
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.5\textheight]{Imgs/UMAP/umap1.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Lo primero del mÃ©todo es calcular las distancias entre cada par de puntos de alta dimensiÃ³n.
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.8\textheight]{Imgs/UMAP/umap2.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Se inicia colocando el punto "A" en un grÃ¡fico y la distancia que tenian los puntos A y B, serÃ¡ la misma en la recta.
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.4\textheight]{Imgs/UMAP/umap3.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{ReducciÃ³n dimencional}
+Y lo mismo para cada punto.
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.27\textheight]{Imgs/UMAP/umap4.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Se procede dibujando una curva sobre los datos para calcular las puntuaciones.
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.27\textheight]{Imgs/UMAP/umap5.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+La forma de la curva depende de la cantidad de "vecinos de alta dimensiÃ³n" que se desea que tenga cada punto.\newline
+\\
+Un valor comÃºn predeterminado es 15, pero para este ejemplo serÃ¡n 3, incluyendo el punto seleccionado.
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Ya que se establece la cantidad de vecinos, se obtiene:
+    \begin{equation}
+    \centering
+    \log_{2}(3)=1.6
+    \end{equation}
+1.6 es el nÃºmero que define la forma de la curva.\newline
+\\
+Para ello las coordenadas en el eje Y para el punto B es 1.0, para el punto C es 0.6 y para D, E y F es 0.
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Siendo estos valores las puntuaciones de similitud.
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.27\textheight]{Imgs/UMAP/umap6.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Se realiza el mismo procedimiento para los puntos B y C.
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.27\textheight]{Imgs/UMAP/umap7.drawio.png}
+    \end{figure}
+UMAP hace que la suma de las puntuaciones de similitud sea igual a:
+    \begin{equation}
+    \centering
+    \log_{2}(vecinos)
+    \end{equation}
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+Se realizan los cÃ¡lculos para los puntos D, E y F.
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.25\textheight]{Imgs/UMAP/umap8.drawio.png}
+    \end{figure}
+\end{frame}
+
+\begin{frame}
+\frametitle{UMAP}
+\framesubtitle{ReducciÃ³n dimencional}
+\justifying
+El mÃ©todo utiliza un grÃ¡fico de baja dimensiÃ³n, comparando los resultados obtenidos y modificando la posiciÃ³n de los puntos acorde a ello, hasta acomodarlo correctamente.
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.32\textheight]{Imgs/UMAP/umap9.drawio.png}
+    \end{figure}
+\end{frame}
+
+\section{ComparaciÃ³n}
+\begin{frame}
+\frametitle{ComparaciÃ³n}
+\framesubtitle{t-SNE vs UMAP}
+    \begin{figure}
+        \centering
+        \includegraphics[height=0.4\textheight]{Imgs/RN/comparacion.png}
+    \end{figure}
+    \begin{itemize}
+        \item \textbf{Velocidad:} UMAP es generalmente mÃ¡s rÃ¡pido que t-SNE.
+        \item \textbf{Estructura:} UMAP preserva mejor las estructuras globales.
+        \item \textbf{Aplicaciones:} Ambos mÃ©todos son utilizados en diversas Ã¡reas, pero t-SNE es mÃ¡s comÃºn en biologÃ­a.
+    \end{itemize}
+\end{frame}
+
+\section{ConclusiÃ³n}
+\begin{frame}
+\frametitle{ConclusiÃ³n}
+    \begin{itemize}
+        \item t-SNE y UMAP son herramientas poderosas para la visualizaciÃ³n de datos de alta dimensiÃ³n.
+        \item La elecciÃ³n entre ellos depende de los requisitos especÃ­ficos del anÃ¡lisis.
+    \end{itemize}
+\end{frame}
+
+\ThankYouFrame
+
+\end{document}

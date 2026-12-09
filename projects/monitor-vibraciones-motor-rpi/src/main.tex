@@ -1,0 +1,300 @@
+﻿\documentclass[conference]{IEEEtran}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,amsmath,booktabs,float,url}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\tikzset{caja/.style={draw,rounded corners,align=center,font=\scriptsize,minimum height=6mm,text width=2.6cm},
+ dec/.style={draw,diamond,aspect=2.2,align=center,font=\scriptsize,inner sep=1pt},
+ ini/.style={draw,ellipse,font=\scriptsize,align=center},
+ fl/.style={-{Stealth},thick}}
+ 
+% Si una imagen no estÃ¡ en la carpeta, se muestra un recuadro en vez de dar error.
+\newcommand{\figura}[2]{%
+  \IfFileExists{#1}{\includegraphics[width=#2]{#1}}%
+  {\fbox{\parbox{0.9\linewidth}{\centering\small Falta la imagen: \texttt{\detokenize{#1}}}}}}
+ 
+\begin{document}
+ 
+\title{Monitor de vibraciones de un motor DC con Raspberry Pi y apagado automÃ¡tico por desbalanceo}
+\author{\IEEEauthorblockN{CÃ©sar Alejandro GonzÃ¡lez Bazzani}
+\IEEEauthorblockA{Digitales III -- Universidad de IbaguÃ© (UnibaguÃ©)}}
+\maketitle
+ 
+\begin{abstract}
+Muchas fallas de las mÃ¡quinas que giran, como un rotor desbalanceado, se notan primero porque la mÃ¡quina vibra mÃ¡s. En este proyecto se construyÃ³ un sistema que mide la vibraciÃ³n de un motor DC y lo apaga solo cuando la vibraciÃ³n es peligrosa. Se usÃ³ una Raspberry Pi 3 con un acelerÃ³metro ADXL345 conectado por I2C, un programa en Python que calcula el valor RMS de la vibraciÃ³n cada segundo, y una etapa de potencia con un 74LS240 y un MOSFET IRLZ44N para controlar el motor. El estado (NORMAL, ADVERTENCIA o ALARMA) se muestra con LEDs tipo semÃ¡foro, una pantalla LCD de 20$\times$4 y una pÃ¡gina web que se puede abrir desde un celular. El mayor reto fue el ruido elÃ©ctrico del motor, que daÃ±aba la comunicaciÃ³n con el sensor. Primero se resolviÃ³ midiendo en la inercia del motor, y luego cambiando el MPU6050 por un ADXL345 y filtrando las lecturas imposibles. En la muestra final, el motor sin masa vibrÃ³ unos 0.22~g y con una masa desbalanceada unos 0.6~g. Con umbrales calibrados de 0.39~g (advertencia) y 0.49~g (alarma), el sistema detectÃ³ el desbalanceo y detuvo el motor automÃ¡ticamente.
+\end{abstract}
+ 
+\begin{IEEEkeywords}
+Vibraciones, acelerÃ³metro, ADXL345, I2C, RMS, Raspberry Pi, mantenimiento predictivo.
+\end{IEEEkeywords}
+ 
+\section{Objetivos}
+\subsection{Objetivo general}
+DiseÃ±ar e implementar un sistema basado en Raspberry Pi que mida la vibraciÃ³n de un motor DC y lo apague automÃ¡ticamente cuando detecte una vibraciÃ³n peligrosa.
+ 
+\subsection{Objetivos especÃ­ficos}
+\begin{enumerate}
+\item Leer un acelerÃ³metro de 3 ejes por I2C desde Python a por lo menos 200 muestras por segundo.
+\item Calcular el valor RMS de la vibraciÃ³n y clasificar el estado en NORMAL, ADVERTENCIA o ALARMA.
+\item Controlar el encendido y apagado del motor desde la Raspberry Pi con una etapa de potencia.
+\item Mostrar el estado con LEDs, una pantalla LCD y una pÃ¡gina web.
+\item Detener el motor ante una alarma o si el sensor deja de responder.
+\item Guardar las mediciones en un archivo CSV y analizar los resultados.
+\end{enumerate}
+ 
+\section{DescripciÃ³n del problema y contexto}
+\subsection{Problema de ingenierÃ­a}
+Para que el sistema funcione hay que resolver estos retos tÃ©cnicos:
+\begin{itemize}
+\item \textbf{Variable a medir:} la vibraciÃ³n del motor, que es una aceleraciÃ³n que sube y baja muy rÃ¡pido. Hay que medirla en 3 ejes y resumirla en un solo nÃºmero (el RMS) quitando la gravedad, que siempre vale cerca de 1~g.
+\item \textbf{Velocidad de muestreo:} para ver bien la vibraciÃ³n se necesitan cientos de lecturas por segundo, y el bus I2C tiene un lÃ­mite.
+\item \textbf{Ruido elÃ©ctrico:} las escobillas del motor generan chispas que producen ruido electromagnÃ©tico. Este ruido puede daÃ±ar la comunicaciÃ³n I2C, que usa seÃ±ales dÃ©biles.
+\item \textbf{Control de potencia:} la Raspberry Pi da solo 3.3~V y muy poca corriente, asÃ­ que no puede mover el motor directamente; necesita un circuito intermedio y una fuente aparte.
+\item \textbf{Seguridad:} el motor debe apagarse si hay alarma, pero no por un pico aislado. TambiÃ©n debe apagarse si el sensor deja de enviar datos, porque sin datos no se sabe si es seguro seguir.
+\item \textbf{Umbrales:} decidir desde quÃ© valor la vibraciÃ³n es ``peligrosa''. Depende del motor y de cÃ³mo estÃ¡ montado, asÃ­ que hay que calibrarlo.
+\item \textbf{Interfaz:} mostrar el estado de forma clara, en el sitio (LEDs, LCD) y a distancia (pÃ¡gina web sin internet).
+\end{itemize}
+ 
+\subsection{Contexto}
+Medir vibraciones es la base del \emph{mantenimiento predictivo}: en lugar de esperar a que una mÃ¡quina se daÃ±e, se vigila su vibraciÃ³n y se actÃºa cuando empieza a cambiar. Se usa en bombas, ventiladores, motores y turbinas de fÃ¡bricas, plantas de agua y centrales elÃ©ctricas. Hoy es comÃºn hacerlo con sensores baratos conectados a una red (Internet de las Cosas, IoT), lo que permite ver el estado de las mÃ¡quinas desde un celular. Detectar la falla a tiempo evita paradas costosas, reduce el desperdicio de repuestos y energÃ­a, y mejora la seguridad de los trabajadores.
+ 
+\section{Alternativas de diseÃ±o}
+\subsection{Alternativa 1: Arduino con MPU6050 y LCD}
+\begin{itemize}
+\item \textbf{Arquitectura:} un Arduino Uno lee el MPU6050 por I2C, calcula el RMS y maneja el motor, los LEDs y una LCD 16$\times$2.
+\item \textbf{Hardware:} Arduino Uno, MPU6050, LCD 16$\times$2, transistor, LEDs.
+\item \textbf{Software:} programa en C/C++ (Arduino IDE).
+\item \textbf{Ventajas:} barato, arranca al instante, sin sistema operativo.
+\item \textbf{Desventajas:} poca memoria para guardar datos, sin WiFi para una pÃ¡gina web, grÃ¡ficas difÃ­ciles.
+\end{itemize}
+ 
+\subsection{Alternativa 2: Raspberry Pi con ADXL345, LCD y pÃ¡gina web}
+\begin{itemize}
+\item \textbf{Arquitectura:} la Raspberry Pi lee el acelerÃ³metro por I2C, procesa en Python, controla el motor con un 74LS240 y un MOSFET, y publica una pÃ¡gina web por WiFi.
+\item \textbf{Hardware:} Raspberry Pi 3, ADXL345, LCD 20$\times$4 con PCF8574, 74LS240, IRLZ44N, LEDs.
+\item \textbf{Software:} Python con \texttt{smbus2}, \texttt{gpiozero}, \texttt{RPLCD}, \texttt{matplotlib} y \texttt{http.server}.
+\item \textbf{Ventajas:} guarda miles de mediciones en CSV, hace grÃ¡ficas, tiene WiFi y pÃ¡gina web, es fÃ¡cil de cambiar.
+\item \textbf{Desventajas:} mÃ¡s cara, tarda en arrancar, el archivo de arranque se puede daÃ±ar si se desconecta sin apagar.
+\end{itemize}
+ 
+\subsection{ComparaciÃ³n y elecciÃ³n}
+\begin{table}[H]
+\centering
+\caption{ComparaciÃ³n de alternativas}
+\begin{tabular}{lcc}
+\toprule
+Criterio & Alt. 1 (Arduino) & Alt. 2 (Raspberry) \\ \midrule
+Costo aproximado & Bajo & Medio \\
+Complejidad & Baja & Media \\
+Facilidad de implementaciÃ³n & Alta & Media \\
+Registro de datos y grÃ¡ficas & Limitado & Muy bueno \\
+Monitoreo remoto (web) & No & SÃ­ \\
+Confiabilidad frente al ruido & Media & Media (con filtros) \\ \bottomrule
+\end{tabular}
+\end{table}
+Se eligiÃ³ la \textbf{Alternativa 2} porque la asignatura trabaja con Raspberry Pi y Python, y porque permite guardar todos los datos, generar grÃ¡ficas y mostrar el sistema desde un celular. AdemÃ¡s, durante el proyecto se comprobÃ³ que el ADXL345 soporta mejor el ruido del motor que el MPU6050 (secciÃ³n~\ref{sec:problemas}).
+ 
+\section{DiseÃ±o propuesto}
+\subsection{Diagrama del sistema}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+\node[caja,text width=2.2cm,fill=blue!8] (rpi) {Raspberry Pi 3\\(Python)};
+\node[caja,text width=2cm,above left=of rpi] (adxl) {ADXL345\\I2C 0x53};
+\node[caja,text width=2cm,above right=of rpi] (lcd) {LCD 20$\times$4\\I2C 0x27};
+\node[caja,text width=2cm,below left=of rpi] (pot) {74LS240 +\\IRLZ44N};
+\node[caja,text width=1.4cm,below=of pot] (mot) {Motor DC};
+\node[caja,text width=2cm,below right=of rpi] (led) {LEDs y\\botones};
+\node[caja,text width=2cm,right=of rpi] (web) {PÃ¡gina web\\(WiFi)};
+\draw[fl,<->] (adxl)--(rpi); \draw[fl] (rpi)--(lcd);
+\draw[fl] (rpi)--node[font=\tiny,right]{GPIO17}(pot); \draw[fl] (pot)--(mot);
+\draw[fl,<->] (rpi)--(led); \draw[fl,<->] (rpi)--(web);
+\draw[fl,dashed] (mot.west) to[bend left=50] node[font=\tiny,left]{vibraciÃ³n} (adxl.west);
+\end{tikzpicture}
+\caption{Diagrama de bloques del sistema.}
+\end{figure}
+ 
+\subsection{Diagrama esquemÃ¡tico y conexiones}
+\begin{figure}[H]
+\centering
+\figura{esquematico.png}{\linewidth}
+\caption{EsquemÃ¡tico del circuito.}
+\end{figure}
+ 
+\begin{figure}[H]
+\centering
+\figura{esquema_i2c_nivel.png}{\linewidth}
+\caption{ConexiÃ³n I2C de la pantalla.}
+\end{figure}
+ 
+\begin{table}[H]
+\centering
+\caption{Conexiones a la Raspberry Pi}
+\begin{tabular}{p{2.2cm}p{5.4cm}}
+\toprule
+Pieza & ConexiÃ³n \\ \midrule
+ADXL345 & SDA pin 3, SCL pin 5, VCC y CS a 3.3~V, SDO a GND \\
+LCD & SDA/SCL compartidos, VCC 5~V (pin 4) \\
+Motor & GPIO17 (pin 11) $\rightarrow$ 74LS240 $\rightarrow$ IRLZ44N; \textbf{bajo = encendido}; fuente aparte y diodo \\
+LED verde / amarillo / rojo & GPIO18 / GPIO15 / GPIO14 \\
+Botones & GPIO5 y GPIO6, a GND \\ \bottomrule
+\end{tabular}
+\end{table}
+ 
+\subsection{CÃ¡lculo de la vibraciÃ³n}
+Se leen X, Y, Z a 400 muestras/s en ventanas de 1~s. Para cada muestra se calcula la magnitud y luego el RMS de cuÃ¡nto se aleja del promedio, lo que quita la gravedad y deja solo la vibraciÃ³n:
+\begin{equation}
+|a_i|=\sqrt{x_i^2+y_i^2+z_i^2}
+\end{equation}
+\begin{equation}
+\mathrm{RMS}=\sqrt{\frac{1}{N}\sum_{i=1}^{N}\left(|a_i|-\overline{|a|}\right)^2}
+\end{equation}
+ 
+\subsection{Diagrama de flujo del algoritmo}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+\node[ini] (a) {Inicio};
+\node[caja,below=of a] (b) {Configurar sensor, LCD, LEDs, motor apagado};
+\node[caja,below=of b] (c) {Leer X,Y,Z durante 1~s (400/s)};
+\node[caja,below=of c] (d) {Descartar lecturas $>$2.05~g};
+\node[dec,below=of d] (e) {Â¿Hay datos\\vÃ¡lidos?};
+\node[caja,below=of e] (f) {Calcular RMS};
+\node[dec,below=of f] (g) {Â¿RMS $\geq$ alarma\\2 veces seguidas?};
+\node[caja,below=of g,fill=red!10] (h) {Apagar motor, rojo parpadeando};
+\node[caja,right=4mm of g,text width=1.7cm] (i) {Clasificar NORMAL o ADVERTENCIA};
+\node[caja,below=6mm of i,text width=1.7cm] (j) {Actualizar LEDs, LCD, web y CSV};
+\node[caja,left=6mm of f,text width=1.7cm] (k) {Si falla varias veces: apagar motor};
+\draw[fl](a)--(b);\draw[fl](b)--(c);\draw[fl](c)--(d);\draw[fl](d)--(e);
+\draw[fl](e)--node[font=\tiny,right]{sÃ­}(f);\draw[fl](f)--(g);
+\draw[fl](g)--node[font=\tiny,right]{sÃ­}(h);
+\draw[fl](e.west)-|node[font=\tiny,above,pos=.2]{no}(k);
+\draw[fl](g)--node[font=\tiny,above]{no}(i);
+\draw[fl](i)--(j);
+\draw[fl](j.east)--++(3mm,0)|-(c.east);
+\draw[fl](k.north)|-(c.west);
+\draw[fl](h.east)-|(j.south);
+\end{tikzpicture}
+\caption{Diagrama de flujo de la mediciÃ³n y la lÃ³gica de alarma.}
+\end{figure}
+ 
+\subsection{Funcionamiento del sistema}
+\begin{itemize}
+\item \textbf{NORMAL:} RMS menor que el umbral de advertencia.
+\item \textbf{ADVERTENCIA:} RMS $\geq$ advertencia; el motor sigue.
+\item \textbf{ALARMA:} RMS $\geq$ alarma en 2 mediciones seguidas; el motor se apaga. Se piden dos para no apagar por un pico aislado.
+\item Las 2 primeras mediciones tras encender no cuentan, porque el motor estÃ¡ arrancando.
+\item Si el sensor deja de dar datos varias veces seguidas, el motor se apaga por seguridad. Si se queda ``congelado'' (todas las lecturas iguales), se reinicia.
+\end{itemize}
+\textbf{LEDs:} verde = motor encendido normal; amarillo = encendido con advertencia; rojo fijo = apagado a propÃ³sito; rojo parpadeando = apagado por peligro. La LCD muestra la vibraciÃ³n, el estado, el motor y los umbrales. La pÃ¡gina web muestra lo mismo con grÃ¡ficas en vivo; encender, apagar y calibrar piden clave.
+ 
+\textbf{CalibraciÃ³n:} con el motor encendido sin masa, el botÃ³n Calibrar toma las Ãºltimas 10 mediciones (promedio $\bar{x}$ y mÃ¡ximo $x_{\max}$) y calcula:
+\begin{align}
+\text{advertencia} &= \max(1.5\,\bar{x},\ 1.2\,x_{\max})\\
+\text{alarma} &= \max(2.0\,\bar{x},\ 1.5\,x_{\max})
+\end{align}
+ 
+\section{Resultados}
+\subsection{Montaje y algoritmo implementado}
+El sistema se montÃ³ en una caja de MDF cortada con lÃ¡ser. Al frente estÃ¡n la pantalla y los LEDs; a un lado, una base con el motor y el sensor. Adentro van la Raspberry Pi y la protoboard con la etapa de potencia. El software estÃ¡ en Python; los programas principales son:
+\begin{table}[H]
+\centering
+\caption{Programas entregados}
+\begin{tabular}{p{2.4cm}p{5.2cm}}
+\toprule
+Archivo & QuÃ© hace \\ \midrule
+ProyectoMotor.py & Programa por terminal (modo inercia); define pines, umbrales y las clases del sensor y la LCD \\
+demo\_profe.py & Ventana con grÃ¡ficas; clase \texttt{Monitor} que mide siempre \\
+web\_motor.py & PÃ¡gina web usada en la muestra final \\
+grafica.py & GrÃ¡ficas desde \texttt{vibraciones.csv} \\ \bottomrule
+\end{tabular}
+\end{table}
+ 
+\begin{figure}[H]
+\centering
+\figura{foto_frente.jpg}{\linewidth}
+\caption{Prototipo terminado: pantalla, LEDs y motor.}
+\end{figure}
+ 
+\begin{figure}[H]
+\centering
+\figura{foto_arriba.jpg}{\linewidth}
+\caption{Interior: Raspberry Pi, protoboard con el 74LS240 y el MOSFET, y sensor junto al motor.}
+\end{figure}
+ 
+\subsection{Evidencia de funcionamiento}
+\begin{figure}[H]
+\centering
+\figura{interfaz.png}{\linewidth}
+\caption{Interfaz grÃ¡fica del monitor.}
+\end{figure}
+ 
+\begin{figure}[H]
+\centering
+\figura{prueba_rms.png}{\linewidth}
+\caption{RMS medido durante las pruebas.}
+\end{figure}
+ 
+\begin{table}[H]
+\centering
+\caption{Resumen de mediciones (RMS en g)}
+\begin{tabular}{llrrr}
+\toprule
+DÃ­a & Estado & N & Mediana & MÃ¡x \\ \midrule
+30 oct (inercia) & Sin masa & 30 & 0.004 & 0.054 \\
+30 oct (inercia) & Con masa & 6 & 0.47--0.66 & 0.741 \\
+12 nov & Normal & 483 & 0.223 & 0.388 \\
+12 nov & Advertencia & 110 & 0.601 & 0.778 \\
+12 nov & Alarma & 26 & 0.631 & 0.755 \\
+12 nov & Motor apagado & 8732 & 0.011 & 0.353 \\ \bottomrule
+\end{tabular}
+\end{table}
+ 
+En palabras simples: con el motor apagado se mide unos 0.01~g (ruido propio del sensor); encendido sin masa, unos 0.22--0.24~g; con la masa, unos 0.6--0.75~g, es decir, 2.5 a 3 veces mÃ¡s. La calibraciÃ³n final (promedio 0.244~g, mÃ¡ximo 0.327~g) dio umbrales de \textbf{0.392~g} y \textbf{0.490~g}, que separan bien los dos casos.
+ 
+En la muestra final (12 de noviembre) la Raspberry se conectÃ³ a la WiFi de la universidad y la pÃ¡gina se abriÃ³ desde celulares. Se registraron 483 mediciones normales, 110 en advertencia y 26 en alarma, y el motor se detuvo solo al poner la masa. En total, el registro de la pÃ¡gina tiene 39 apagados automÃ¡ticos por alarma, contando las pruebas.
+ 
+\subsection{Problemas encontrados y soluciones}\label{sec:problemas}
+\textbf{1. Ruido del motor con el MPU6050.} Con el motor encendido, la comunicaciÃ³n con el MPU6050 fallaba casi el 100\,\% de las veces. Se descartaron causas una por una: el condensador 103 y bajar el bus a 10~kHz no bastaron; con el cable del motor desconectado todo funcionaba (el circuito de control estaba bien); con el motor en su propia fuente, sin conexiÃ³n con la Pi, seguÃ­a fallando (no era la tierra compartida); y con los cables firmes seguÃ­a fallando. ConclusiÃ³n: \textbf{ruido electromagnÃ©tico radiado por el motor}.
+ 
+\textbf{SoluciÃ³n: medir en la inercia.} Al cortar la corriente, el motor sigue girando un segundo sin hacer ruido elÃ©ctrico. El programa lo hace girar 5~s, lo corta y mide 1~s. Sin masa dio 0.015--0.063~g y con masa 0.45--0.48~g. El 30 de octubre, con la masa, el motor se detuvo en 2 ciclos.
+ 
+\begin{figure}[H]
+\centering
+\figura{prueba_20261030_220445.png}{\linewidth}
+\caption{Prueba en modo inercia: sin masa, con masa y alarma (30 oct).}
+\end{figure}
+ 
+\textbf{2. Cambio al ADXL345.} Con el motor encendido, el ADXL345 tuvo cerca de 35\,\% de lecturas fallidas (frente a casi 100\,\%) y algunas imposibles, de hasta 24~g. El ruido incluso cambiÃ³ un registro interno del sensor, que marcaba 1.25~g estando quieto. SoluciÃ³n: descartar lecturas mayores a 2.05~g y poner en cero esos registros cada vez que se reconfigura el sensor. Esto permitiÃ³ medir con el motor encendido.
+ 
+\textbf{3. Umbrales que no servÃ­an.} Los umbrales de la inercia (0.15/0.25~g) no servÃ­an con el motor encendido, que ya vibra 0.2--0.4~g. SoluciÃ³n: el botÃ³n Calibrar.
+ 
+\textbf{4. Fallas de conexiÃ³n.} Los cables dupont se soltaban con la vibraciÃ³n y a veces la lÃ­nea SDA quedaba pegada; se resolviÃ³ revisando y asegurando el cableado, aunque la causa exacta del bloqueo de SDA no se identificÃ³. Los LEDs encendÃ­an en otro orden; se probaron uno por uno y se corrigieron los pines.
+ 
+\textbf{5. Archivo de arranque vacÃ­o.} El archivo \texttt{config.txt} de la Raspberry apareciÃ³ vacÃ­o, probablemente por un corte de corriente, y se apagÃ³ el I2C. Se restaurÃ³.
+ 
+\textbf{6. Motor que no giraba.} Un dÃ­a el RMS era igual con el motor encendido y apagado. Se comprobÃ³ que la Pi sÃ­ daba la orden, asÃ­ que la falla estaba en la etapa de potencia, la fuente o el motor; se reparÃ³, aunque la causa exacta no quedÃ³ registrada.
+ 
+\section{Conclusiones}
+\begin{itemize}
+\item Se cumpliÃ³ el objetivo general: el sistema distingue el motor normal del desbalanceado (unas 2.5 a 3 veces mÃ¡s vibraciÃ³n) y lo apaga automÃ¡ticamente.
+\item Se cumplieron los objetivos especÃ­ficos: lectura a 400 muestras/s, cÃ¡lculo del RMS, control del motor, LEDs, LCD, pÃ¡gina web, apagado por seguridad y registro en CSV.
+\item Se aprendiÃ³ que el ruido elÃ©ctrico de un motor DC puede daÃ±ar mucho la comunicaciÃ³n I2C, y que descartar causas una por una es la forma mÃ¡s segura de encontrar el origen de una falla.
+\item Los umbrales deben calibrarse en las mismas condiciones en que se va a medir.
+\item \textbf{Mejoras futuras:} condensadores 104 en el motor y el sensor, cables cortos y trenzados, resistencias pull-up de 2.2~k$\Omega$ o usar SPI para reducir el ruido; conectores soldados en vez de dupont; revisar que la LCD no ponga 5~V en las lÃ­neas I2C de la Pi; y un anÃ¡lisis de frecuencia (FFT) para saber quÃ© tipo de falla tiene el motor.
+\end{itemize}
+ 
+\appendices
+\section{Uso del sistema}
+\begin{verbatim}
+cd ~/Desktop/Codigos
+~/vib-env/bin/python web_motor.py
+hostname -I
+\end{verbatim}
+Luego se abre \texttt{http://<IP>:8000} en un celular conectado a la misma red.
+ 
+\end{document}
+ 

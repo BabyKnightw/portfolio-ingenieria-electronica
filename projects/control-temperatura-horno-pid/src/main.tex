@@ -1,0 +1,205 @@
+﻿% =====================================================================
+%  Informe: Control de temperatura de un horno elÃ©ctrico
+%  Compilar con pdfLaTeX en Overleaf. Subir junto a este archivo las
+%  figuras que genera horno_control.m:
+%    fig1_lazo_abierto.png, fig2_sensibilidad.png,
+%    fig3_lazo_cerrado.png, fig4_perturbacion.png
+%  El P&ID y el diagrama de bloques estÃ¡n hechos en TikZ (no requieren imagen).
+% =====================================================================
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[scaled=0.92]{helvet}          % Helvetica = equivalente mÃ©trico de Arial
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[top=2.54cm,bottom=2.54cm,left=2.54cm,right=2.54cm]{geometry}
+\usepackage{setspace}\onehalfspacing      % interlineado 1,5
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,float,booktabs,array}
+\usepackage[font=small,labelfont=bf,skip=2pt]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathmorphing,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\usepackage{titlesec}
+\titleformat{\section}{\normalsize\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{4pt}{1pt}
+\titlespacing*{\subsection}{0pt}{2pt}{0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+\setlength{\textfloatsep}{5pt}\setlength{\floatsep}{4pt}\setlength{\intextsep}{4pt}
+
+\begin{document}
+
+% ------------------------- Portada compacta -------------------------
+\begin{center}
+{\bfseries DiseÃ±o de un sistema de control PID para la temperatura de un horno elÃ©ctrico}\\[1pt]SebastiÃ¡n Cadena Osorio (2120241060)\\
+Programa de IngenierÃ­a ElectrÃ³nica, Universidad de IbaguÃ©\\
+Asignatura: InstrumentaciÃ³n y Control \,Â·\, Docente: HÃ©ctor Mauricio HernÃ¡ndez Sarabia \,Â·\, 24 de noviembre de 2026
+\end{center}
+\vspace{-6pt}
+
+% ------------------------------ Resumen -----------------------------
+\section*{Resumen}
+\vspace{-2pt}
+Se diseÃ±Ã³ el lazo de control de temperatura de un horno elÃ©ctrico de 2\,kW para curado a 180\,Â°C. A partir de balances de energÃ­a se obtuvo un modelo de segundo orden sin ceros, $G(s)=0{,}2/[(105{,}7s+1)(851{,}8s+1)]$\,K/W, que en lazo abierto presenta $t_r=1896$\,s y $t_s=3445$\,s sin sobreimpulso. Se diseÃ±Ã³ un PID con derivada sobre la mediciÃ³n ($K_p=12$\,W/K, $K_i=0{,}0141$\,W/(KÂ·s), $K_d=600$\,WÂ·s/K, $N=0{,}2$\,s$^{-1}$) que en simulaciÃ³n con MATLAB/Simulink logra $t_r=639$\,s, $t_s=995$\,s, $M_p=1{,}8$\,\% y error estacionario nulo, sin saturar el actuador, y rechaza una perturbaciÃ³n de $-300$\,W con una caÃ­da mÃ¡xima de 14,7\,Â°C.
+
+\textbf{Abstract.} A PID temperature loop was designed for a 2\,kW electric curing oven (set point 180\,Â°C). Energy balances yield an overdamped second-order plant. The proposed PID (derivative on measurement) reduces rise and settling times by a factor of three (639\,s and 995\,s), with 1.8\,\% overshoot, zero steady-state error, no actuator saturation, and effective rejection of a $-300$\,W heat-loss disturbance.
+
+% ---------------------------- IntroducciÃ³n --------------------------
+\section{IntroducciÃ³n}
+Los hornos elÃ©ctricos se usan en la industria para curar pinturas en polvo, secar y hacer tratamientos tÃ©rmicos; la calidad del producto depende de mantener la temperatura dentro de una banda estrecha. Al ser un proceso tÃ©rmico lento y con pÃ©rdidas variables (apertura de puerta, carga frÃ­a), un control manual o todo/nada produce oscilaciones y sobrecalentamiento. Este trabajo modela el horno, analiza su dinÃ¡mica y diseÃ±a un controlador PID que cumple especificaciones de desempeÃ±o justificadas por el proceso.
+
+\section{Objetivos}
+\textbf{General:} diseÃ±ar y simular un sistema de control PID para la temperatura de un horno elÃ©ctrico.
+\textbf{EspecÃ­ficos:} (1) seleccionar variables, sensor e instrumentaciÃ³n (P\&ID); (2) obtener el modelo dinÃ¡mico y su funciÃ³n de transferencia; (3) analizar la respuesta en lazo abierto y la sensibilidad a los parÃ¡metros; (4) diseÃ±ar y validar el PID ante cambio de referencia y perturbaciÃ³n.
+
+% ---------------------------- Marco teÃ³rico -------------------------
+\section{Marco teÃ³rico}
+Un sistema tÃ©rmico se modela con capacitancias $C=mc_p$ [J/K] y resistencias tÃ©rmicas $R=1/(hA)$ o $L/(kA)$ [K/W], anÃ¡logas a capacitores y resistores elÃ©ctricos (Incropera et~al., 2007; Ogata, 2010). El balance de energÃ­a de cada masa es $C\,\dot T=\sum q_{\text{entra}}-\sum q_{\text{sale}}$. El controlador PID calcula $u=K_pe+K_i\!\int e\,dt+K_d\dot e$; en la industria se aplica la acciÃ³n derivativa sobre la mediciÃ³n y con filtro $1/(T_fs+1)$ para evitar el ``golpe derivativo'' ante cambios de referencia y amplificar menos el ruido (Ã…strÃ¶m y HÃ¤gglund, 2006). El desempeÃ±o ante un paso se mide con tiempo de subida $t_r$ (10â€“90\,\%), tiempo de establecimiento $t_s$ (banda de 2\,\%), sobreimpulso $M_p$ y error en estado estacionario $e_{ss}$ (Ogata, 2010). La instrumentaciÃ³n se representa con la norma ANSI/ISA-5.1 (International Society of Automation [ISA], 2009).
+
+% ---------------------------- MetodologÃ­a ---------------------------
+\section{MetodologÃ­a}
+\subsection{Variables y sensor}
+\textbf{Variable controlada:} temperatura de la cÃ¡mara $T_o$ [Â°C]. \textbf{Variable manipulada:} potencia elÃ©ctrica de la resistencia $q$ [W], ajustada por un relÃ© de estado sÃ³lido (SSR) con control proporcional en el tiempo (0â€“100\,\% $\Rightarrow$ 0â€“2000\,W). \textbf{PerturbaciÃ³n:} pÃ©rdidas por apertura de puerta o carga frÃ­a $q_d$ [W].
+Se seleccionÃ³ una RTD Pt100 clase A, 3 hilos, en termopozo de acero 316, con transmisor (Tabla~\ref{tab:sensor}); su constante de tiempo ($\approx$8\,s) es mucho menor que la del horno ($\approx$106\,s y 852\,s), por lo que se modela como ganancia unitaria.
+
+\begin{table}[!htb]\centering\small\setstretch{1.0}
+\caption{CaracterÃ­sticas del sensor RTD Pt100 + transmisor (International Electrotechnical Commission [IEC], 2022)}\label{tab:sensor}
+\begin{tabular}{@{}p{3.2cm}p{12cm}@{}}\toprule
+Rango & 0â€“400\,Â°C (Pt100 clase A vÃ¡lida de $-100$ a 450\,Â°C) \\
+Salida & 4â€“20\,mA a dos hilos (0,04\,mA/Â°C); $R(T)=100(1+3{,}9083\!\times\!10^{-3}T)\,\Omega$ \\
+ResoluciÃ³n & 0,01\,Â°C (ADC de 16 bits sobre 400\,Â°C: 0,006\,Â°C) \\
+Exactitud & Pt100 clase A: $\pm(0{,}15+0{,}002|T|)=\pm0{,}51$\,Â°C a 180\,Â°C; transmisor $\pm0{,}1$\,\% del span \\
+PrecisiÃ³n & Repetibilidad $\pm0{,}05$\,Â°C \\
+OperaciÃ³n & Transmisor en ambiente de $-40$ a 85\,Â°C; sensor en termopozo, constante de tiempo $\approx$8\,s \\
+Mantenimiento & CalibraciÃ³n anual con calibrador de bloque seco, verificaciÃ³n de resistencia de aislamiento y limpieza del termopozo \\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Diagrama P\&ID}
+La Figura~\ref{fig:placeholder} muestra el lazo TIC-101: el elemento TE-101 mide la temperatura, TT-101 la transmite (4â€“20\,mA) al controlador TIC-101 en el tablero, que actÃºa sobre el SSR TY-101 que alimenta la resistencia E-101 del horno H-101.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{71a8c8a1-c978-41f1-9b48-5b489b1b9d98.jpg}
+    \caption{CaracterÃ­sticas del sensor RTD Pt100 + transmisor (International Electrotechnical Commission [IEC], 2022)}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsection{Modelo matemÃ¡tico y anÃ¡lisis dimensional}
+Con dos nodos tÃ©rmicos (resistencia $T_h$ y cÃ¡mara $T_o$) y variables de desviaciÃ³n $\theta=T-T_a$:
+\begin{equation}
+C_h\dot\theta_h=q-\frac{\theta_h-\theta_o}{R_{ho}},\qquad
+C_o\dot\theta_o=\frac{\theta_h-\theta_o}{R_{ho}}-\frac{\theta_o}{R_{oa}}+q_d .
+\end{equation}
+Cada tÃ©rmino tiene unidades de potencia: $[C\dot\theta]=\tfrac{\mathrm{J}}{\mathrm{K}}\tfrac{\mathrm{K}}{\mathrm{s}}=\mathrm{W}$ y $[\theta/R]=\mathrm{K}/(\mathrm{K/W})=\mathrm{W}$; los productos $RC$ tienen unidades de $\tfrac{\mathrm{K}}{\mathrm{W}}\tfrac{\mathrm{J}}{\mathrm{K}}=\mathrm{s}$ (constantes de tiempo). Los parÃ¡metros se estimaron para un horno de laboratorio (Tabla~\ref{tab:par}).
+
+\begin{table}[!htb]\centering\small\setstretch{1.0}
+\caption{ParÃ¡metros del modelo}\label{tab:par}
+\begin{tabular}{@{}llll@{}}\toprule
+ParÃ¡metro & Valor & Unidad & Origen\\\midrule
+$C_h$ capacitancia de la resistencia & 225 & J/K & 0,5\,kg NiCr $\times$ 450\,J/(kgÂ·K)\\
+$R_{ho}$ resistencia resistenciaâ€“cÃ¡mara & 0,5 & K/W & $hA=40\cdot0{,}05=2$\,W/K\\
+$C_o$ capacitancia cÃ¡mara + carga & 4000 & J/K & 8\,kg de acero $\times$ 500\,J/(kgÂ·K)\\
+$R_{oa}$ resistencia del aislante & 0,2 & K/W & 2\,kW elevan $\approx$400\,K en rÃ©gimen\\
+$P_{\max}$, $T_a$, SP & 2000; 25; 180 & W; Â°C; Â°C & Datos del proceso\\\bottomrule
+\end{tabular}
+\end{table}
+
+Aplicando Laplace con $q_d=0$ se obtiene la funciÃ³n de transferencia
+\begin{align}
+G(s)=\frac{\Theta_o(s)}{Q(s)}&=\frac{1/(C_hC_oR_{ho})}{s^2+\left(\frac{1}{C_hR_{ho}}+\frac{1}{C_oR_{ho}}+\frac{1}{C_oR_{oa}}\right)s+\frac{1}{C_hR_{ho}C_oR_{oa}}}\nonumber\\
+&=\frac{2{,}222\times10^{-6}}{s^2+0{,}01064\,s+1{,}111\times10^{-5}}=\frac{0{,}2}{(105{,}7s+1)(851{,}8s+1)}\ \ \mathrm{K/W}
+\end{align}
+y para la perturbaciÃ³n $G_d(s)=\Theta_o/Q_d=(2{,}5\times10^{-4}s+2{,}222\times10^{-6})/(s^2+0{,}01064\,s+1{,}111\times10^{-5})$.
+
+\subsection{Especificaciones de desempeÃ±o}
+\begin{itemize}
+\item \textbf{SP = 180\,Â°C:} temperatura tÃ­pica de curado (160â€“200\,Â°C); exige 775\,W en rÃ©gimen (39\,\% de $P_{\max}$), dejando 61\,\% de reserva para perturbaciones.
+\item \textbf{$t_r\le700$\,s y $t_s\le1200$\,s (20\,min):} un tercio de los valores en lazo abierto. No se pide mÃ¡s porque con 2\,kW la tasa mÃ¡xima de calentamiento es $P_{\max}/(C_h+C_o)\approx0{,}47$\,K/s, de modo que subir 124\,K (10â€“90\,\%) toma al menos $\approx$265\,s.
+\item \textbf{$M_p\le5$\,\% ($\le$7,8\,Â°C):} evita sobrecurar el producto y sobrecalentar la resistencia. \textbf{$e_{ss}=0$:} la calidad del curado depende de la temperatura final, por lo que se requiere acciÃ³n integral.
+\item \textbf{$q\le2000$\,W:} el actuador no debe saturarse en el arranque.
+\end{itemize}
+
+\subsection{DiseÃ±o del PID}
+Se usÃ³ un PID de dos grados de libertad (bloque \texttt{PID Controller (2DOF)} de Simulink, $b=1$, $c=0$):
+$U=K_p(R-Y)+\frac{K_i}{s}(R-Y)-\frac{K_dNs}{s+N}Y$. Las ganancias se ajustaron por simulaciÃ³n (barrido de $K_p$, $T_i=K_p/K_i$ y $T_d=K_d/K_p$) (Smith y Corripio, 2006) eligiendo la combinaciÃ³n de menor $t_s$ que cumple $M_p\le5$\,\% y $q\le2000$\,W. Como $u(0^+)=K_p\cdot155$\,K, la restricciÃ³n del actuador impone $K_p\le12{,}9$\,W/K. Resultado: $K_p=12$\,W/K, $K_i=0{,}0141$\,W/(KÂ·s) ($T_i\approx850$\,s), $K_d=600$\,WÂ·s/K ($T_d=50$\,s) y $N=0{,}2$\,s$^{-1}$ ($T_f=5$\,s), con saturaciÃ³n 0â€“2000\,W y anti-windup por \textit{clamping}.
+
+% ----------------------------- Resultados ---------------------------
+\section{Resultados}
+\textbf{Lazo abierto.} El sistema es de segundo orden, sobreamortiguado, con polos reales $p_1=-0{,}009465$\,s$^{-1}$ y $p_2=-0{,}001174$\,s$^{-1}$ y sin ceros. Ante un paso de 775\,W (Figura~\ref{fig:la}) alcanza 180\,Â°C con $t_r=1896$\,s (31,6\,min), $t_s=3445$\,s (57,4\,min) y $M_p=0$\,\%.
+\textbf{Sensibilidad.} La Tabla~\ref{tab:sens} resume el efecto de variar $\pm20$\,\% cada parÃ¡metro: $R_{oa}$ cambia la ganancia y la constante lenta; $C_o$ cambia la constante lenta; $C_h$ y $R_{ho}$ casi no influyen.
+
+\begin{figure}[!htb]\centering
+\begin{subfigure}{0.40\textwidth}\includegraphics[width=\linewidth,height=4.3cm,keepaspectratio]{fig1_lazo_abierto.png}\caption{Lazo abierto}\label{fig:la}\end{subfigure}\hfill
+\begin{subfigure}{0.56\textwidth}\includegraphics[width=\linewidth,height=4.3cm,keepaspectratio]{fig2_sensibilidad.png}\caption{Sensibilidad ($\pm20$\,\%)}\label{fig:sens}\end{subfigure}
+\caption{Respuesta en lazo abierto ante un paso de 775\,W.}
+\end{figure}
+
+\begin{table}[!htb]\centering\small\setstretch{1.0}
+\caption{Sensibilidad de parÃ¡metros (LA: lazo abierto; LC: lazo cerrado con el PID diseÃ±ado)}\label{tab:sens}
+\begin{tabular}{@{}lcccccc@{}}\toprule
+Caso & $K$ [K/W] & $\tau_1,\tau_2$ [s] & $t_r$ LA [s] & $t_s$ LA [s] & $t_s$ LC [s] & $M_p$ LC [\%]\\\midrule
+Nominal & 0,20 & 105,7; 851,8 & 1896 & 3445 & 995 & 1,82\\
+$C_h\ \pm20\,\%$ & 0,20 & 85,7â€“125,0; 840â€“864 & 1862â€“1933 & 3378â€“3515 & 1050â€“1866 & 1,36â€“2,44\\
+$R_{ho}\ \pm20\,\%$ & 0,20 & 84,7â€“126,5; 850â€“854 & 1884â€“1911 & 3416â€“3476 & 1052â€“1790 & 1,48â€“2,33\\
+$C_o\ \pm20\,\%$ & 0,20 & 103,8â€“106,9; 694â€“1011 & 1554â€“2241 & 2826â€“4067 & 1070â€“2576 & 0,00â€“4,04\\
+$R_{oa}\ \pm20\,\%$ & 0,16â€“0,24 & 105,4â€“105,8; 683â€“1021 & 1532â€“2262 & 2787â€“4105 & 1558â€“2380 & 0,00â€“4,71\\\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Lazo cerrado.} La funciÃ³n de transferencia resultante es de cuarto orden, con polos en $-0{,}1986$, $-0{,}00759$, $-0{,}00314$ y $-0{,}00132$\,s$^{-1}$ (todos reales negativos: sistema estable) y ceros en $-0{,}2$ y $-0{,}00118$\,s$^{-1}$; el margen de fase es 81,1Â° y el de ganancia infinito. Ante el paso de 25 a 180\,Â°C (Figura~\ref{fig:lc}) se obtuvo $t_r=639$\,s (10,6\,min), $t_s=995$\,s (16,6\,min), $M_p=1{,}82$\,\% (pico de 182,8\,Â°C) y $e_{ss}=0$. La potencia mÃ¡xima pedida es 1866\,W, por lo que la saturaciÃ³n no se activa y la simulaciÃ³n en Simulink coincide con el modelo lineal.
+\textbf{PerturbaciÃ³n.} Con el horno estabilizado se aplicÃ³ en $t=4000$\,s una pÃ©rdida de 300\,W (Figura~\ref{fig:pert}). Sin control la temperatura caerÃ­a 60\,Â°C; con el PID la caÃ­da mÃ¡xima fue 14,7\,Â°C a los 506\,s y el controlador elevÃ³ la potencia de 775 a 1075\,W, devolviendo la temperatura a la banda de 2\,\% en 2081\,s sin error estacionario.
+
+\begin{figure}[!htb]\centering
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth,height=4.3cm,keepaspectratio]{fig3_lazo_cerrado.png}\caption{Paso de referencia 25$\to$180\,Â°C}\label{fig:lc}\end{subfigure}\hfill
+\begin{subfigure}{0.48\textwidth}\includegraphics[width=\linewidth,height=4.3cm,keepaspectratio]{fig4_perturbacion.png}\caption{PerturbaciÃ³n de $-300$\,W en $t=4000$\,s}\label{fig:pert}\end{subfigure}
+\caption{Temperatura (arriba) y potencia (abajo) en lazo cerrado.}
+\end{figure}
+
+% ------------------------ AnÃ¡lisis de resultados ---------------------
+\section{AnÃ¡lisis de resultados}
+\begin{table}[!htb]\centering\small\setstretch{1.0}
+\caption{ComparaciÃ³n de desempeÃ±o}\label{tab:comp}
+\begin{tabular}{@{}lcccc@{}}\toprule
+ & $t_r$ [s] & $t_s$ [s] & $M_p$ [\%] & $e_{ss}$ [Â°C]\\\midrule
+Lazo abierto & 1896 & 3445 & 0 & depende de $R_{oa}$\\
+EspecificaciÃ³n & $\le700$ & $\le1200$ & $\le5$ & 0\\
+Lazo cerrado PID & 639 & 995 & 1,82 & 0\\\bottomrule
+\end{tabular}
+\end{table}
+El PID cumple todas las especificaciones (Tabla~\ref{tab:comp}): reduce $t_r$ en 66\,\% y $t_s$ en 71\,\%. El pequeÃ±o sobreimpulso aparece por el par poloâ€“cero casi cancelado en $-0{,}0013/-0{,}0012$\,s$^{-1}$, que deja una cola lenta de baja amplitud. En lazo abierto el valor final depende de $R_{oa}$ (un aislante 20\,\% peor da 149\,Â°C en vez de 180\,Â°C), mientras que la acciÃ³n integral elimina ese error. Con $\pm20$\,\% en los parÃ¡metros el sobreimpulso siempre queda por debajo de 5\,\%; sin embargo, con $C_o$ o $R_{oa}$ 20\,\% mayores el $t_s$ supera los 20\,min, por lo que se recomienda reajustar $K_i$ si cambia mucho la carga del horno. La acciÃ³n derivativa sobre la mediciÃ³n evita el golpe derivativo y permite usar casi toda la potencia disponible en el arranque sin saturar.
+
+% ------------------------------ Conclusiones -------------------------
+\section{Conclusiones}
+\begin{itemize}
+\item Un modelo de dos capacitancias representa el horno como un sistema de segundo orden sobreamortiguado, dominado por la constante de tiempo de la cÃ¡mara (852\,s); los parÃ¡metros mÃ¡s influyentes son $C_o$ y $R_{oa}$.
+\item El PID diseÃ±ado ($K_p=12$, $K_i=0{,}0141$, $K_d=600$, $N=0{,}2$) cumple $t_r\le700$\,s, $t_s\le1200$\,s, $M_p\le5$\,\% y $e_{ss}=0$ sin saturar la resistencia de 2\,kW.
+\item El lazo rechaza perturbaciones: ante una pÃ©rdida de 300\,W la caÃ­da se reduce de 60\,Â°C (sin control) a 14,7\,Â°C y la temperatura vuelve al set point.
+\end{itemize}
+
+% ------------------------------ Referencias -------------------------
+\section*{Referencias}
+{\small\setstretch{1.0}
+\setlength{\parindent}{-1.27cm}\setlength{\leftskip}{1.27cm}\setlength{\parskip}{1pt}
+
+Ã…strÃ¶m, K. J., \& HÃ¤gglund, T. (2006). \textit{Advanced PID control}. ISAâ€“The Instrumentation, Systems, and Automation Society.
+
+Incropera, F. P., DeWitt, D. P., Bergman, T. L., \& Lavine, A. S. (2007). \textit{Fundamentals of heat and mass transfer} (6.Âª ed.). John Wiley \& Sons.
+
+International Electrotechnical Commission. (2022). \textit{Industrial platinum resistance thermometers and platinum temperature sensors} (IEC 60751:2022).
+
+International Society of Automation. (2009). \textit{Instrumentation symbols and identification} (ANSI/ISA-5.1-2009).
+
+Ogata, K. (2010). \textit{IngenierÃ­a de control moderna} (5.Âª ed.). Pearson EducaciÃ³n.
+
+Smith, C. A., \& Corripio, A. B. (2006). \textit{Principles and practice of automatic process control} (3.Âª ed.). John Wiley \& Sons.
+\par}
+
+\end{document}
+

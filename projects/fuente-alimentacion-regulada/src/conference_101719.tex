@@ -1,0 +1,508 @@
+﻿\documentclass[conference]{IEEEtran}
+\bibliographystyle{ieeetr}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{tabularx} % Obligatorio
+\usepackage{array}
+\usepackage{appendix}
+\usepackage{textcomp}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepackage{float}
+\pgfplotsset{width=0.9\textwidth, compat=1.18}
+\usepackage[spanish]{babel}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+% LISTA DE PENDIENTES
+%3.Lista de los componenetes usados con su precios
+%revisar el resumen
+\begin{document}
+
+\title{Fuente de Voltaje\\
+{\footnotesize \textsuperscript{*}Proyecto de semiconductores}
+\thanks{Identify applicable funding agency here. If none, delete this.}
+}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Samuel MarroquÃ­n Isaza}
+\IEEEauthorblockA{\textit{Facultad de ingenierÃ­a} \\
+\textit{Universidad de IbaguÃ©}\\
+Rovira, Tolima \\
+[correo eliminado]}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Cesar Alejandro GonzÃ¡lez Bazzani}
+\IEEEauthorblockA{\textit{Facultad de ingenierÃ­a} \\
+\textit{Universidad de IbaguÃ©}\\
+IbaguÃ©, Tolima\\
+[correo eliminado]}
+}
+
+\maketitle
+Resumen
+Este proyecto presenta el diseÃ±o de una fuente de alimentaciÃ³n regulada con salidas fijas y variables, capaz de entregar voltajes estables para prototipado electrÃ³nico y pruebas experimentales. El diseÃ±o propuesto incluye tres salidas principales: una fuente fija de +5V/800mA, una fuente ajustable de 0-15V/800mA y una fuente negativa fija de -15V/800mA. Cada salida cuenta con protecciÃ³n contra sobrecorriente para garantizar operaciÃ³n segura.
+
+El diseÃ±o se centra en regulaciÃ³n de voltaje, eficiencia y estabilidad bajo diferentes condiciones de carga. Las consideraciones clave incluyen selecciÃ³n del transformador, rectificaciÃ³n, filtrado e implementaciÃ³n de reguladores lineales para un control preciso del voltaje. Simulaciones y pruebas prÃ¡cticas validan el rendimiento de la fuente de alimentaciÃ³n, confirmando el cumplimiento de los requisitos especificados. Este proyecto constituye una herramienta confiable y versÃ¡til para laboratorios de ingenierÃ­a y aplicaciones de desarrollo electrÃ³nico.
+
+Palabras clave: Fuente de alimentaciÃ³n regulada, regulaciÃ³n de voltaje, protecciÃ³n contra sobrecorriente, reguladores lineales, voltaje ajustable.
+
+
+
+\section{IntroducciÃ³n}
+En el Ã¡mbito de la ingenierÃ­a electrÃ³nica, las fuentes de alimentaciÃ³n reguladas son herramientas fundamentales para el desarrollo y prueba de circuitos, proporcionando voltajes estables y protegidos que garantizan el correcto funcionamiento de los dispositivos. Este proyecto tiene como objetivo diseÃ±ar una fuente de voltaje regulada que integre salidas fijas y variables, capaces de entregar corrientes suficientes para alimentar diversos circuitos experimentales.
+
+La fuente propuesta incluirÃ¡ tres salidas principales: una fija de +5V / 800mA, una variable de 0-15V / 800mA y una fija de -15V / 800mA, todas con protecciones contra sobrecorriente para salvaguardar tanto al usuario como a los equipos conectados. AdemÃ¡s, se priorizarÃ¡ la calidad del diseÃ±o, considerando factores como regulaciÃ³n de voltaje, eficiencia y estabilidad bajo diferentes cargas.
+
+Este informe detallarÃ¡ los criterios de diseÃ±o, los cÃ¡lculos teÃ³ricos, la selecciÃ³n de componentes, las simulaciones realizadas y las pruebas experimentales, con el fin de validar el cumplimiento de las especificaciones tÃ©cnicas requeridas..
+
+\section{Objetivos}
+\subsection{Objetivo General}
+DiseÃ±ar y construir una fuente de alimentaciÃ³n regulada con salidas fijas y variables, capaz de proporcionar tensiones estables de +5V, 0-15V y -15V, con una corriente mÃ¡xima de 800mA por salida, incorporando protecciones contra sobrecorriente y cortocircuitos.
+\subsection{Objetivos EspecÃ­ficos}
+\begin{itemize}
+    \item Analizar los requerimientos tÃ©cnicos para determinar los componentes adecuados (transformador, diodos, capacitores, reguladores, etc.).
+
+    \item DiseÃ±ar las etapas del circuito:
+    \begin{itemize}
+         \item TransformaciÃ³n y rectificaciÃ³n para convertir AC a DC.
+
+        \item Filtrado para reducir el rizado.
+
+        \item RegulaciÃ³n lineal para obtener salidas estables.
+    \end{itemize}
+
+    \item Implementar protecciones contra sobrecorriente en las salidas mediante fusibles o circuitos electrÃ³nicos de limitaciÃ³n.
+
+    \item Simular el circuito en software especializado Proteus, para verificar su funcionamiento antes de la implementaciÃ³n fÃ­sica.
+
+    \item Construir y probar el prototipo, midiendo parÃ¡metros como regulaciÃ³n de voltaje, rizado y eficiencia bajo diferentes cargas.
+
+    \item Validar el diseÃ±o comparando los resultados obtenidos con las especificaciones iniciales.
+\end{itemize}
+Este proyecto busca proporcionar una herramienta confiable para laboratorios de electrÃ³nica, garantizando precisiÃ³n, seguridad y versatilidad en sus aplicaciones.
+
+\section{AnÃ¡lisis de Alternativas}
+\subsection{Pregunta de investigaciÃ³n}
+Â¿CuÃ¡l es la mejor configuraciÃ³n de diseÃ±o para implementar una fuente de alimentaciÃ³n regulada con salidas fijas (+5V, -15V) y variable (0-15 V), que cumpla con los requisitos de corriente (800mA por salida), estabilidad y protecciones elÃ©ctricas, considerando las tecnologÃ­as disponibles y las limitaciones de costo y eficiencia?
+\subsection{Alternativas de SoluciÃ³n}
+A la hora de diseÃ±ar una fuente de voltaje existen ciertas alternativas que alteran las caracterÃ­sticas de la fuente:
+\subsubsection{El Transformador}
+El transformador es el componente encargado de convertir el voltaje de la red elÃ©ctrica a un voltaje mas sencillo de manejar. Por ello la caracterÃ­stica diferenciadora entre los transformador es su voltaje de salida y las derivaciones que posea (Otros voltajes de salida). Por lo que se compararon 3 posibles opciones para usar en el diseÃ±o de la fuente.
+\begin{table}[h]
+\centering
+\begin{tabularx}{1\linewidth}{|>{\bfseries}X|X|X|X|}
+\hline
+\textbf{Transformador} & $\mathbf{V_{2}}$ & \textbf{Posee derivaciÃ³n central} & \textbf{Derivaciones} \\
+\hline
+$115V/24V $       & $24V_{\text{rms}}$       & No  & 1(24V) \\ 
+\hline
+$115V/12V-0V-12V$   & $24V_{\text{rms}}$ (12-0-12) & SÃ­  & 2(12V, 24V) \\ 
+\hline
+$115V/9V-6V-0V-6V-9V$ & $18V_{\text{rms}}$ (9-6-0-6-9) & SÃ­  &  6 (3V, 6V, 9V, 12V, 15V, 18V)  \\ 
+\hline
+\end{tabularx}
+\caption{CaracterÃ­sticas de los transformadores.}\label{tabla_transformadores}
+\end{table}
+
+Como se puede observar en el Cuadro \ref{tabla_transformadores} la mejor alternativa entre los transformadores  es el $115V/9V-6V-0V-6V-9V$ debido a los diversos voltaje que se pueden obtener se considero que este seria el mas apropiado.
+\subsubsection{La RectificaciÃ³n}
+La etapa de rectificaciÃ³n es la encargada de convertir la corriente \textit{AC} en \textit{DC} al eliminar o invierte los ciclos negativos de la seÃ±al para dicho proceso existen 3 posibles configuraciones que poseen distintas caracterÃ­sticas.
+\begin{table}[h]
+\centering
+% Ancho total de la tabla = 0.8\linewidth (80% del ancho de texto)
+\begin{tabularx}{0.99\linewidth}{|>{\bfseries}X|X|X|X|X|}
+\hline
+\textbf{Tipo} & \textbf{ \# diodos} & \textbf{Voltaje entregado} & \textbf{Voltaje de consumo} &\textbf{Considera- ciones}\\
+\hline
+RectificaciÃ³n media onda media potencia      & 1 & $V_{2}$  & $0.7V$ & Elimina el ciclo negativo\\
+\hline
+RectificaciÃ³n onda completa de media potencia & 2 & $\frac{V_{2}}{2}$  & $0.7V$ & Requiere un transformador con derivaciÃ³n central\\ 
+\hline
+RectificaciÃ³n onda completa de potencia completa&4 & $V_{2}$ & $1.4V$  &  Invierte los ciclos negativos\\ 
+\hline
+\end{tabularx}
+\caption{CaracterÃ­sticas de los tipos de rectificaciÃ³n.}\label{tabla_RectificaciÃ³n}
+\end{table}
+
+Como se puede ver en el cuadro \ref{tabla_RectificaciÃ³n} la rectificaciÃ³n de onda completa y potencia completa es la que ofrece mayor libertad de diseÃ±o al no requerir ni de una derivaciÃ³n central ni elimina los ciclos negativos, razÃ³n por la cual se usara dicho tipo de rectificaciÃ³n.
+\subsubsection{La RegulaciÃ³n}
+La etapa de regulaciÃ³n es la encargada de brindar una salida de voltaje constante para dicho propÃ³sito se pueden usar 2 componentes: los diodos Zener y el regulador de voltaje.  Los diodos Zener destacan por ser mas econÃ³micos pero poseen una limitaciÃ³n es que solo pueden brindar bajas corrientes de salida, razÃ³n por la cual se utilizo el regulador del voltaje que pueden brindar hasta $1.5A$.
+\section{DiseÃ±o}
+
+\subsection{CÃ¡lculos de la fuente de voltaje}
+El diseÃ±o de la fuente de poder se dividirÃ¡ en 4 etapas y los cÃ¡lculos de las protecciones, las cuales son transformaciÃ³n, rectificaciÃ³n, filtrado y regulaciÃ³n. Para poder garantizar que el voltaje de rizado sea del $7\%$ y la corriente mÃ¡xima sea de $0.8A$, se decidiÃ³ hacer los cÃ¡lculos con un voltaje de rizado del $3\%$ y una corriente mÃ¡xima de $1A$ en la fuente de $5V$ y $1A$ en la fuente variable y de $-15V$.
+\subsubsection{Etapa de transformaciÃ³n}
+Tal como se determino en el anÃ¡lisis de alternativas se usara un transformador de $115V/9V-6V-0V-6V-9V$  por lo que es necesario determinar cual voltaje de salida es el mas optimo para usar en cada una de las fuentes. Para ello se realiza un calculo del voltaje mÃ­nimo que requiere cada fuente con la siguiente ecuaciÃ³n:
+\begin{equation}\label{Voltmin_transfo_general}
+    V_\text{min}=|V_\text{final}|+V_\text{rect}+2V
+\end{equation}
+Donde $V_\text{final}$ es el voltaje de salida de la fuente, el $V_\text{rect}$ es el consumo de los diodos y los $2V$ es el voltaje que necesita el regulador para poder funcionar con normalidad. Aplicando la ecuaciÃ³n a las 3 salidas de la fuente obtenemos los siguientes voltajes mÃ­nimos:
+\begin{equation}\label{Voltmin_transfo_5V}
+    8.4V=|5V|+1.4V+2V
+\end{equation}
+\begin{equation}\label{Voltmin_transfo_15V}
+    18.4V=|15V|+1.4V+2V
+\end{equation}
+\begin{equation}\label{Voltmin_transfo_-15V}
+    18.4V=|-15V|+1.4V+2V
+\end{equation}
+Para poder hallar el valor eficaz que necesita brindar a cada fuente se debe dividir el valor obtenido por $\sqrt{2}$ y aproximarlo hacia arriba con la derivaciÃ³n del transformador mas cercana.
+\begin{equation}
+    6V_\text{rms}\approx5.94V_\text{rms}\approx \frac{8.4V}{\sqrt{2}}
+\end{equation}
+\begin{equation}
+    15V_\text{rms}\approx 13.01V_\text{rms}\approx \frac{18.4V}{\sqrt{2}}
+\end{equation}
+\begin{equation}
+    15V_\text{rms}\approx 13.01V_\text{rms}\approx \frac{18.4V}{\sqrt{2}}
+\end{equation}
+De lo cual se determino que la derivaciÃ³n a  usar en la salida de $5V$ es la de  $6V_{rms}$, mientras que en la $-15V$ y la fuente variable se usara la de $15V_{rms}$. Las seÃ±ales esperadas de cada fuente se pueden observar en la figura \ref{Transformacion_5V} y la figura \ref{Transformacion_15V}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{Transformacion_5V.png}
+    \caption{SeÃ±ales de la etapa de transformaciÃ³n de la fuente de 5V. Fuente: propia}
+    \label{Transformacion_5V}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{Transformacion_15V.png}
+    \caption{SeÃ±ales de la etapa de transformaciÃ³n de la fuente de variable y -15V. Fuente: propia}
+    \label{Transformacion_15V}
+\end{figure}
+\subsubsection{Etapa de rectificaciÃ³n}
+Al pasar la seÃ±al de corriente \textit{AC} a corriente \textit{DC} la amplitud de la seÃ±al disminuye debido al voltaje de consumo de los diodos para por lo que la amplitud de la seÃ±al de salida se puede calcular de la siguiente forma:
+\begin{equation}
+    V_\text{p$_{\text{ salida}}$}=V_\text{entrada}-V_\text{rectificaciÃ³n}
+\end{equation}
+Donde  $V_\text{p$_{\text{ salida}}$}$ es el valor de la amplitud de la seÃ±al en $V_\text{p}$ por lo que al voltaje de salida del transformador hay que multiplicarlos por $\sqrt{2}$ al aplicar la ecuaciÃ³n en la salida de la fuente obtenemos los siguientes resultados
+\begin{equation}\label{eq_rec_5V}
+    7.09V=6V_\text{rms}\cdot\sqrt{2}-1.4V
+\end{equation}
+\begin{equation}\label{eq_rect_15V}
+    19.81V=15V_\text{rms}\cdot\sqrt{2}-1.4V
+\end{equation}
+De la ecuaciÃ³n \eqref{eq_rec_5V} y la ecuaciÃ³n \eqref{eq_rect_15V} podemos obtener la amplitud mÃ¡xima, podemos observar en la figura \ref{rect_5V} y en la figura \ref{rect_15V} la seÃ±al de salida esperada.
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\linewidth]{Rect_5V.png}
+    \caption{SeÃ±ales de la etapa de rectificaciÃ³n de la fuente de 5V. Fuente: propia}
+    \label{rect_5V}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Rect_15V.png}
+    \caption{SeÃ±ales de la etapa de rectificaciÃ³n de la fuente de -15V y la variable. Fuente: propia}
+    \label{rect_15V}
+\end{figure}
+
+\subsubsection{Etapa de filtrado}
+En la etapa de filtrado se busca reducir los cambios del voltaje al mÃ­nimo para ello se usan capacitores electrolÃ­ticos por lo que es necesario calcular la capacitancia de los condensadores junto con el voltaje mÃ¡ximo que el capacitor puede soportar ($V_\text{c}$) que por cuestiones de seguridad se recomienda que sea un 50\% mayor al voltaje mÃ¡ximo de entrada. Tanto la capacitancia como el voltaje del capacitor se pueden calcular usando las siguientes ecuaciones.
+
+\begin{equation}\label{ec_g_filtrado}
+    C=\frac{I_\text{max}}{V_\text{p$_{\text{ entrada}}$}\cdot\%_\text{rizado}\cdot f}
+\end{equation}
+Donde $C$ es la capacitancia del condensador en $I_\text{max}$ es la corriente mÃ¡xima,$V_\text{p$_{\text{ entrada}}$}$ es el voltaje pico de la seÃ±al de entrada , $\%_\text{rizado}$ es el porcentaje de rizado que que en este caso es de 3\%, $f$ es la frecuencia de la seÃ±al la cual no son los $60\text{Hz}$ de la red elÃ©ctrica ya que al invertir el ciclo negativo de la seÃ±al esta se duplico siendo ahora de $120\text{Hz}$.
+\begin{equation}\label{ec_g_Vc}
+    V_\text{c}=V_\text{p$_{\text{ entrada}}$}\cdot 1.5
+\end{equation}
+Donde $V_\text{c}$ es el voltaje del capacitor, $V_\text{p$_{\text{ entrada}}$}$ es el voltaje pico de la seÃ±al de entrada y el 1.5 representa el 50\% de la protecciÃ³n recomendada. Al aplicar las ecuaciones \eqref{ec_g_filtrado} y \eqref{ec_g_Vc} a los datos obtenidos de la etapa de rectificaciÃ³n obtenemos los siguientes resultados:
+\begin{equation}\label{C_5V}
+40000\mu F\approx0.0391788121=\frac{1A}{7.09V\cdot3\%\cdot120\text{Hz}}
+\end{equation}
+\begin{equation}\label{Vc_5V}
+    16V\approx10.635V=7.09V\cdot1.5
+\end{equation}
+\begin{equation}\label{C_15V}
+    15000\mu F\approx0.014022F=\frac{1A}{19.81V\cdot3\%\cdot120\text{Hz}}
+\end{equation}
+\begin{equation}\label{Vc_15V}
+    35V\approx29.715V=19.81V\cdot1.5
+\end{equation}
+Los valores para los componente se aproximan hacia arriba con el valor comercial mas cercan. Para la fuente de $5V$ se recomienda que la capacitancia de la etapa de filtrado sea de por lo menos $36000\mu F$ y que el voltaje de capacitor mÃ­nimo sea de $16V$, mientras que para la fuente de voltaje variable y la de $-15V$ se recomienda que la capacitancia de la etapa de filtrado sea de por lo menos $15000\mu F$ y que el voltaje de capacitor mÃ­nimo sea de $35V$. Se pueden observar las seÃ±ales esperadas en la figura \ref{filtrado_5V} y la figura \ref{filtrado_-15V}.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Filtrado_5V.png}
+    \caption{SeÃ±ales de la etapa de filtrado de la fuente de $5V$. Fuente: propia}
+    \label{filtrado_5V}
+\end{figure}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{Filtrado_-15V.png}
+    \caption{SeÃ±ales de la etapa de filtrado de la fuente variable y de $-15V$. Fuente: propia}
+    \label{filtrado_-15V}
+\end{figure}
+\subsubsection{Etapa de regulaciÃ³n}
+SegÃºn lo concluido en el anÃ¡lisis de alternativas se va a usar reguladores de voltaje para esta etapa. En el caso de las salidas fijas de $5V$ y la de $-15V$ se pueden usar los reguladores \textit{LM7805} y \textit{LM7915} respectivamente sin necesidad de mayor calculo ya que estos proporcionan los voltajes solicitados. En cambio para la fuente variable de $0V \text{ a } 15V$ se utilizara un \textit{LM317} que posee un voltaje inicial de $1.25V$ y es necesario usar la siguiente configuraciÃ³n de diodos y resistencias para obtener el rango solicitado:
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{configlm.png}
+    \caption{ConfiguraciÃ³n de la fuente de voltaje variable. Fuente: propia }
+    \label{fig:enter-label}
+\end{figure}
+
+El voltaje de salida esperado se puede calcular con la siguiente formula:
+\begin{equation}\label{ec_voltaje}
+    V_\text{out}=V_\text{ref }\cdot(1+\frac{R_\text{B}}{R_\text{A}})-V_\text{f}
+\end{equation}
+Donde $V_\text{out}$ es el voltaje de salida en este caso se usara el mÃ¡ximo del rango que son $15V$ , $V_\text{ref}$ es el voltaje inicial de $1.25V$, $V_\text{f}$ es el voltaje de consumo que necesitan los diodos para poder activarse el cual se midiÃ³ de forma experimental con el multÃ­metro y dando $1.7V$, $R_\text{A}$ es la resistencia fija que segÃºn recomendaciones del fabricante debe ser de 240$\Omega$, siendo la Ãºnica variable restante el valor mÃ¡ximo del potenciÃ³metro.
+\begin{equation}
+    3K\Omega\approx2966.4\Omega=(\frac{15V+1.7V}{1.25V}-1)\cdot240\Omega
+\end{equation}
+SegÃºn lo determinado en el calculo anterior se necesita un potenciÃ³metro de $3K\Omega$ para conseguir el rango de voltaje solicitado.
+\subsubsection{ProtecciÃ³n}
+Las fuentes de voltaje requieren de protecciÃ³n contra el exceso de corriente y cortos circuitos tanto a la salida como en la entrada del transformador como en la salida de la fuente razÃ³n por lo cual se necesitan los fusibles. Y calcular la corriente mÃ¡xima que estos soportan.
+
+Cada salida requiere un fusible de $800\text{mA}$ tal como lo indica nuestro objetivo general, mientras que es necesario calcular la protecciÃ³n de la entrada para ello es necesario saber que se tuvieron que comprar 2 transformadores $115V/9V-6V-0V-6V-9V$ uno de $1A$ y otro de $2A$ por lo que sera necesario calcular un fusible de entrada para cada para cada transformador.
+\begin{equation}\label{pot_transformador}
+    V_{1}\cdot I_{1}=V_{2} \cdot I_{2} = P
+\end{equation}
+La ecuaciÃ³n \eqref{pot_transformador} relaciona la potencia del transformador con la corriente y el voltaje de entrada y salida. Donde $P$ es la potencia del transformador, $V_{1}$ es el voltaje de entrada, $I_{1}$ es la corriente de entrada, $V_{2}$ es el voltaje de salida del transformador e $I_{2}$ es la corriente de salida. Aplicando la fÃ³rmula a los dos transformadores, obtenemos que:
+\begin{equation}
+    250\text{mA}\approx 0.25043A=\frac{18V\cdot 1.6A}{115V}
+\end{equation}
+\begin{equation}
+    125\text{mA}\approx0.12521A=\frac{18V\cdot0.8A}{115V}
+\end{equation}
+Para generar la protecciÃ³n adecuada se aproxima hacia abajo la corriente de protecciÃ³n del fusible. Por lo que para la fase de protecciÃ³n se necesitarÃ¡n 3 fusibles de $1text{mA}$, un fusible de $250\text{mA}$ y un
+\section{AnÃ¡lisis de Resultados}
+Para las simulaciones se escogieron los valores comerciales:
+\subsection{Valores comerciales:}
+
+\subsubsection{Fuente variable ($0 V$ - $15 V$):}
+\begin{itemize}
+    \item Para la simulaciÃ³n de fuente variable se uso:
+    \item 2 condensadores electrolÃ­ticos
+    \item Condensadores (Valor ideal = $15000\mu f$); se usaron 2 condensadores electrolÃ­ticos de $8200\mu f$ a $50V.$
+    \item PotenciÃ³metro (Valor ideal = $3K \Omega$); se uso dos potenciÃ³metros, uno de $1K \Omega$ y otro de $2K \Omega$ en serie.
+    \item -condensadores anti-ruido; se usaron los especificados en el datasheet de el fabricante del lm317. Un condensador cerÃ¡mico de $0.1 \mu f$ y otro de $1\mu f$.
+    \item 3 diodos rectificadores.
+    \item lm7915
+    \item  fusible de $125mA$ de entrada.
+    \item fusible de $1A$ de salida
+\end{itemize} 
+\subsubsection{Fuente fija ($5 V$):}
+\begin{itemize}
+    \item 9 Condensadores electrolÃ­ticos
+    \item Condensadores (Valor Ideal= $40000\mu f$); 6 de $4700\mu f$ a $25V$ y 2 de$ 5600\mu f$ a $25V$ y 1  de $2200\mu f$ a$50V$
+    \item condensadores anti-ruido; se usaron los especificados en el datasheet de el fabricante del lm317. Un condensador cerÃ¡mico de $0.1 \mu f$ y otro de $1\mu f$.
+    \item lm7805
+    \item  fusibles de entrada y salida ($250mA$ entrada y $1A$ salida)
+\end{itemize}
+\subsubsection{Fuente fija ($-15V$):}
+\begin{itemize}
+     \item 2 Condensadores electrolÃ­ticos
+    \item Condensadores (Valor Ideal= $15000\mu f$); 2 de $8200\mu f$ a $50 V$
+    \item condensadores anti-ruido; se usaron los especificados en el datasheet de el fabricante del lm7915. Un condensador cerÃ¡mico de $0.1 \mu f$ y otro de $1\mu f$.
+    \item lm7915
+    \item  fusibles de entrada y salida ($250mA$ entrada y $1A$ salida)
+\end{itemize}
+\subsection{Simulaciones:}
+\subsubsection{Fuente Fija ($5\,V$)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Captura de pantalla 2025-04-20 201243.png}
+    \caption{SimulaciÃ³n de fuente fija (5 V)}
+    \label{fig:sim-fuente5v}
+\end{figure}
+
+\subsubsection{Fuente Fija ($-15\,V$)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Captura de pantalla 2025-04-20 201324.png}
+    \caption{SimulaciÃ³n de fuente fija (-15 V)}
+    \label{fig:sim-fuente-15v}
+\end{figure}
+
+\subsubsection{Fuente Variable}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Captura de pantalla 2025-04-24 193739.png}
+    \caption{SimulaciÃ³n de fuente variable entregando $15\,V$}
+    \label{fig:sim-fuente-variable-15v}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Captura de pantalla 2025-04-20 201211.png}
+    \caption{SimulaciÃ³n de fuente variable entregando $0\,V$}
+    \label{fig:sim-fuente-variable-0v}
+\end{figure}
+
+
+
+\subsection{AnÃ¡lisis en montajes experimentales}
+
+\subsection{Pruebas del montaje final}
+Para las pruebas del montaje final, se usÃ³ una resistencia de grafito con valor de 10,5 Ohmios.
+    \begin{figure}[h]
+        \centering
+        \includegraphics[width=0.95\linewidth]{Captura de pantalla 2025-04-24 203130.png}
+        \caption{Valor medido de la resistencia de grafito en el multÃ­metro}
+        \label{fig:enter-label}
+    \end{figure}
+    
+    \begin{figure}[h]
+        \centering
+        \includegraphics[width=0.95\linewidth]{Captura de pantalla 2025-04-24 202329.png}
+        \caption{Resistencia de carga de grafito}
+        \label{fig:resistencia-grafito}
+    \end{figure}
+Los resultados fueron:
+\subsubsection{}
+Fuente fija de ($-5 V$)
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.95\linewidth]{Captura de pantalla 2025-04-24 204001.png}
+        \caption{Corriente fuente fija ($5 V$)}
+        \label{fig:enter-label}
+    \end{figure}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.95\linewidth]{Captura de pantalla 2025-04-24 204004.png}
+        \caption{Voltaje fuente fija ($5 V$)}
+        \label{fig:enter-label}
+    \end{figure}
+\subsubsection{}
+fuente fija ($-15 V$)
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.95\linewidth]{Captura de pantalla 2025-04-24 204307.png}
+        \caption{Corriente y Voltaje fuente fija ($-15 V$)}
+        \label{fig:enter-label}
+    \end{figure}
+\subsubsection{Fuente Variable ($0 V - 15 V$}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Imagen de WhatsApp 2025-04-24 a las 20.00.46_f30a60e0.jpg}
+    \caption{Fuente de voltaje}
+    \label{fig:enter-label}
+\end{figure}
+\section{Conclusiones}
+
+\subsection{Cumplimiento de Objetivos}
+\begin{itemize}
+    \item No se logrÃ³ cumplir satisfactoriamente con el \textbf{objetivo general} de diseÃ±ar y construir una fuente de alimentaciÃ³n regulada con tres salidas:
+    \begin{itemize}
+        \item Fija de $+5V/800mA$
+        \item Variable de $0-15V/800mA$
+        \item Fija de $-15V/800mA$
+    \end{itemize}
+    
+    \item Los \textbf{objetivos especÃ­ficos} se validaron mediante:
+    \begin{itemize}
+        \item SelecciÃ³n adecuada de componentes (transformador con derivaciÃ³n mÃºltiple, puente rectificador de onda completa, reguladores LM7805, LM7915 y LM317)
+        \item ImplementaciÃ³n funcional de las cuatro etapas del diseÃ±o (transformaciÃ³n, rectificaciÃ³n, filtrado y regulaciÃ³n)
+        \item Protecciones efectivas contra sobrecorriente mediante fusibles calibrados
+    \end{itemize}
+\end{itemize}
+
+\subsection{Resultados Obtenidos}
+\begin{itemize}
+    \item \textbf{Estabilidad parcial del voltaje}: Las salidas mantuvieron una variaciÃ³n de $3v$ bajo diferentes condiciones de carga
+    \item \textbf{Nivel de rizado}: Se consiguiÃ³ un rizado inferior al 10\% en todas las salidas
+    \item \textbf{Protecciones}: Los circuitos de protecciÃ³n respondieron adecuadamente ante situaciones de cortocircuito
+\end{itemize}
+
+\subsection{Limitaciones Identificadas}
+\begin{itemize}
+    \item DisipaciÃ³n tÃ©rmica en los reguladores lineales, particularmente en el LM317 bajo cargas mÃ¡ximas prolongadas
+    \item No linealidad en el ajuste fino del potenciÃ³metro de $3K\Omega$ en valores cercanos a $0V$
+    \item Espacio fÃ­sico requerido para los capacitores de filtrado de gran capacidad
+\end{itemize}
+
+\subsection{Recomendaciones}
+\begin{itemize}
+    \item \textbf{Mejoras en el diseÃ±o}:
+    \begin{itemize}
+        \item Implementar disipadores de calor mÃ¡s eficientes o ventilaciÃ³n forzada
+        \item Sustituir el potenciÃ³metro estÃ¡ndar por uno multiturn para mayor precisiÃ³n
+    \end{itemize}
+    \item \textbf{Mejoras funcionales}:
+    \begin{itemize}
+        \item AÃ±adir indicadores LED para cada salida
+        \item Incorporar mediciÃ³n digital de voltaje y corriente
+        \item Implementar protecciÃ³n contra polaridad inversa
+    \end{itemize}
+\end{itemize}
+
+\subsection{Impacto y Aplicaciones}
+El diseÃ±o final representa una herramienta confiable para laboratorios de electrÃ³nica, cumpliendo con los requerimientos de precisiÃ³n y seguridad establecidos. La arquitectura modular permite futuras mejoras y adaptaciones para necesidades especÃ­ficas. Las lecciones aprendidas en cuanto a gestiÃ³n tÃ©rmica y protecciÃ³n elÃ©ctrica son particularmente valiosas para proyectos de mayor envergadura.
+
+\begin{itemize}
+    \item \textbf{Versatilidad}: Adecuada para prototipado electrÃ³nico y pruebas experimentales
+    \item \textbf{Escalabilidad}: DiseÃ±o base para desarrollos de mayor potencia
+    \item \textbf{Valor educativo}: Ejemplo prÃ¡ctico de conversiÃ³n y regulaciÃ³n de potencia
+\end{itemize}
+\subsection{DisposiciÃ³n final}
+Se diseÃ±o la fuente de voltaje de tal forma que cuando se acabe la vida Ãºtil de la misma se puedan retirar ciertos elementos con relativa facilidad para poder ser usados en otros proyectos:
+\begin{description}
+    \item\textbf{Elementos que no requieren soldar para ser retirados}
+        \begin{itemize}
+            \item Transformador*
+            \item Conector banana hembra
+            \item potenciÃ³metro
+            \item botÃ³n interruptor 
+            \item voltÃ­metro
+            \item disipador de calor
+        \end{itemize}
+    \item \textbf{Elementos que requieren soldar para ser retirados}
+        \begin{itemize}
+            \item Condensadores*
+            \item Puentes de diodos*
+            \item Reguladores de Voltaje* 
+            \item Terminales de 2 entradas
+        \end{itemize}
+\end{description}
+Los elementos con un * es porque requieren de un revisiÃ³n antes de reutilizarlos en algÃºn otro proyecto. En caso tal de que dicho componente ya no cumpla con las condiciones de uso necesarias, es necesario depositar lo al centro de reciclaje RAEE (Residuos de Aparatos ElÃ©ctricos y ElectrÃ³nicos) mas cercano autorizado por CAR (Corporaciones AutÃ³nomas Regionales) o el ministerio de medio ambiente como en el caso del Tolima puede ser la Red verde.\cite{redverde}
+
+Por parte de la carcasa el material usado es perfecto para realizar manualidades ademas de que debido a su tamaÃ±o se podrÃ­a reutilizar para futuros cortes.
+
+
+
+
+
+
+\begin{thebibliography}{9}
+
+\bibitem{lm317}
+Talldatasheet.es, â€œLM317T PDF.â€ [En lÃ­nea]. Disponible en: \url{https://www.alldatasheet.es/datasheet-pdf/view/11665/ONSEMI/LM317T.html}
+
+\bibitem{lm7915}
+alldatasheet.es, â€œLM7915 PDF.â€ [En lÃ­nea]. Disponible en: \url{https://www.alldatasheet.es/datasheet-pdf/view/9046/NSC/LM7915.html}
+
+\bibitem{lm7805}
+alldatasheet.es, â€œLM7805 PDF.â€ [En lÃ­nea]. Disponible en: \url{https://www.alldatasheet.es/datasheet-pdf/view/838007/TI1/LM7805.html}
+\bibitem{redverde}Creador, â€œInicio - Red verde,â€ Red Verde, Mar. 29, 2025. \url{https://www.redverde.co/}
+
+\end{thebibliography}
+\begin{appendices}
+\section{} % Anexo A
+Pantallazos del diseÃ±o de la carcasa en FreeCAD y grabado en Inkscape.
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{image.png}
+    \caption{diseÃ±o de la cara frontal de la carcasa. Fuente:propia  }
+    \label{fig:enter-label}
+\end{figure}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{lateral.png}
+    \caption{diseÃ±o de la cara lateral de la carcasa. Fuente:propia  }
+    \label{fig:enter-label}
+\end{figure}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.95\linewidth]{inkscape.png}
+    \caption{diseÃ±o del grabado de la cara frontal de la carcasa. Fuente:propia  }
+    \label{fig:enter-label}
+\end{figure}
+\end{appendices}
+
+\end{document}

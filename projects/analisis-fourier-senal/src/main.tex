@@ -1,0 +1,176 @@
+﻿\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\geometry{margin=2cm}
+
+\definecolor{codegreen}{rgb}{0.1,0.5,0.1}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codeblue}{rgb}{0.1,0.1,0.8}
+\definecolor{backcolor}{rgb}{0.97,0.97,0.97}
+
+\lstdefinestyle{octavestyle}{
+    backgroundcolor=\color{backcolor},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{codeblue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codegreen},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{black!30}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{TeorÃ­a de SeÃ±ales}
+\lhead{Proyecto 1 -- AnÃ¡lisis de Fourier}
+\rfoot{PÃ¡gina \thepage}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE \textbf{Proyecto 1: AnÃ¡lisis de Fourier de una SeÃ±al Rectificada}}\\[0.3cm]
+    {\large Asignatura: TeorÃ­a de SeÃ±ales \quad | \quad Docente: Carlos A. Sandoval C.}\\[0.2cm]
+    \rule{\linewidth}{0.5pt}
+\end{center}
+
+\section*{Tabla de Datos Experimentales}
+
+\begin{center}
+\small
+\begin{tabular}{cc|cc|cc|cc|cc}
+\toprule
+\textbf{t (ms)} & \textbf{V (V)} &
+\textbf{t (ms)} & \textbf{V (V)} &
+\textbf{t (ms)} & \textbf{V (V)} &
+\textbf{t (ms)} & \textbf{V (V)} &
+\textbf{t (ms)} & \textbf{V (V)} \\
+\midrule
+0.0  & 0.00  & 1.7  & 9.00  & 3.4  & 13.00 & 5.1  & 11.40 & 6.8  & 4.94 \\
+0.4  & 0.20  & 1.8  & 9.80  & 3.5  & 13.10 & 5.2  & 11.02 & 6.9  & 4.56 \\
+0.5  & 1.60  & 1.9  & 10.00 & 3.6  & 13.30 & 5.3  & 10.64 & 7.0  & 4.18 \\
+0.6  & 2.20  & 2.0  & 9.80  & 3.7  & 13.10 & 5.4  & 10.26 & 7.1  & 3.80 \\
+0.7  & 3.40  & 2.1  & 10.00 & 3.8  & 13.10 & 5.5  & 9.88  & 7.2  & 3.42 \\
+0.8  & 3.80  & 2.2  & 10.00 & 3.9  & 13.30 & 5.6  & 9.50  & 7.3  & 3.04 \\
+0.9  & 4.10  & 2.3  & 10.80 & 4.0  & 13.30 & 5.7  & 9.12  & 7.4  & 2.66 \\
+1.0  & 5.20  & 2.4  & 11.00 & 4.1  & 13.30 & 5.8  & 8.74  & 7.5  & 2.28 \\
+1.1  & 6.00  & 2.5  & 11.60 & 4.2  & 13.30 & 5.9  & 8.36  & 7.6  & 1.90 \\
+1.2  & 6.40  & 2.6  & 11.80 & 4.3  & 13.30 & 6.0  & 7.98  & 7.7  & 1.52 \\
+1.3  & 6.60  & 2.7  & 12.00 & 4.4  & 13.30 & 6.1  & 7.60  & 7.8  & 1.14 \\
+1.4  & 6.80  & 2.8  & 12.10 & 4.5  & 13.30 & 6.2  & 7.22  & 7.9  & 0.76 \\
+1.5  & 7.10  & 2.9  & 12.20 & 4.6  & 13.30 & 6.3  & 6.84  & 8.0  & 0.38 \\
+1.6  & 7.80  & 3.0  & 12.60 & 4.7  & 12.92 & 6.4  & 6.46  & 8.1  & 0.00 \\
+     &       & 3.1  & 12.80 & 4.8  & 12.54 & 6.5  & 6.08  & 8.2--16.8 & 0.00 \\
+     &       & 3.2  & 12.90 & 4.9  & 12.16 & 6.6  & 5.70  &      &      \\
+     &       & 3.3  & 12.80 & 5.0  & 11.78 & 6.7  & 5.32  &      &      \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+\textit{Total: 166 puntos. Periodo T = 16.8 ms. Voltaje pico = 13.3 V.}
+
+\section*{Script de Octave -- AnÃ¡lisis de Fourier}
+
+\begin{lstlisting}[style=octavestyle, language=Matlab]
+t_ms = [0, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, ...
+        1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, ...
+        2.9, 3.0, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.0, 4.1, ...
+        4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.0, 5.1, 5.2, 5.3, 5.4, ...
+        5.5, 5.6, 5.7, 5.8, 5.9, 6.0, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, ...
+        6.8, 6.9, 7.0, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8.0, ...
+        8.1:0.1:16.8];
+
+V = [0, 0.2, 1.6, 2.2, 3.4, 3.8, 4.1, 5.2, 6, 6.4, 6.6, 6.8, 7.1, 7.8, ...
+     8.2, 8.8, 9, 9.8, 10, 9.8, 10, 10, 10.8, 11, 11.6, 11.8, 12, 12.1, ...
+     12.2, 12.6, 12.8, 12.9, 12.8, 13, 13.1, 13.3, 13.1, 13.1, 13.3, 13.3, ...
+     13.3, 13.3, 13.3, 13.3, 12.92, 12.54, 12.16, 11.78, 11.4, 11.02, ...
+     10.64, 10.26, 9.88, 9.5, 9.12, 8.74, 8.36, 7.98, 7.6, 7.22, 6.84, ...
+     6.46, 6.08, 5.7, 5.32, 4.94, 4.56, 4.18, 3.8, 3.42, 3.04, 2.66, ...
+     2.28, 1.9, 1.52, 1.14, 0.76, 0.38, zeros(1, 88)];
+
+t = t_ms * 1e-3;
+R = 150;
+num_armonicos = 10;
+N = length(t);
+T = t(end) - t(1) + (t(2) - t(1));
+wo = 2 * pi / T;
+
+% Coeficientes de Fourier
+ao = trapz(t, V) / T;
+an = zeros(1, num_armonicos);
+bn = zeros(1, num_armonicos);
+for n = 1:num_armonicos
+    an(n) = (2/T) * trapz(t, V .* cos(n * wo * t));
+    bn(n) = (2/T) * trapz(t, V .* sin(n * wo * t));
+end
+
+An_mag = sqrt(an.^2 + bn.^2);
+phi_n  = -atan2(bn, an);
+
+% Reconstruccion con serie de Fourier
+V_fourier = ao * ones(1, N);
+for n = 1:num_armonicos
+    V_fourier = V_fourier + an(n)*cos(n*wo*t) + bn(n)*sin(n*wo*t);
+end
+
+% Calculo de Vrms, Potencia y THD
+Vrms_fourier  = sqrt(ao^2 + 0.5 * sum(an.^2 + bn.^2));
+Vrms_integral = sqrt(trapz(t, V.^2) / T);
+P   = Vrms_fourier^2 / R;
+THD = sqrt(sum(An_mag(2:end).^2) / An_mag(1)^2) * 100;
+
+% Grafica 1: Experimental vs Fourier
+figure(1);
+plot(t_ms, V, 'b-o', 'LineWidth', 1.5, 'MarkerSize', 3); hold on;
+plot(t_ms, V_fourier, 'r--', 'LineWidth', 2);
+xlabel('Tiempo (ms)'); ylabel('Voltaje (V)');
+title('V(t): Datos experimentales vs Serie de Fourier');
+legend('Experimental', 'Fourier'); grid on;
+
+% Grafica 2: Espectro de Amplitudes
+freqs = (0:num_armonicos) * wo;
+figure(2);
+stem(freqs, [ao, An_mag], 'b', 'filled', 'LineWidth', 2);
+xlabel('\omega_n (rad/s)'); ylabel('|A_n| (V)');
+title('Espectro de Amplitudes'); grid on;
+
+% Grafica 3: Espectro de Fase
+figure(3);
+stem(freqs, [0, phi_n]*180/pi, 'r', 'filled', 'LineWidth', 2);
+xlabel('\omega_n (rad/s)'); ylabel('\phi_n (grados)');
+title('Espectro de Fase'); grid on;
+
+% Resultados en consola
+fprintf('T        = %.6f s\n', T);
+fprintf('wo       = %.4f rad/s\n', wo);
+fprintf('ao (Vdc) = %.4f V\n', ao);
+for n = 1:num_armonicos
+    fprintf('a%d=%.4f  b%d=%.4f  |A%d|=%.4f  phi%d=%.2f deg\n', ...
+        n,an(n), n,bn(n), n,An_mag(n), n,phi_n(n)*180/pi);
+end
+fprintf('Vrms (Fourier)   = %.4f V\n', Vrms_fourier);
+fprintf('Vrms (integral)  = %.4f V\n', Vrms_integral);
+fprintf('Potencia P       = %.4f W\n', P);
+fprintf('THD              = %.2f %%\n', THD);
+\end{lstlisting}
+
+\end{document}

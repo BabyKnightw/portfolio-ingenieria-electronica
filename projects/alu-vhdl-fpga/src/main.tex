@@ -1,0 +1,728 @@
+﻿\documentclass[conference]{IEEEtran}
+
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{circuitikz}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+
+% --- Estilos para cÃ³digo VHDL ---
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{vhdl}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showstringspaces=false,
+    tabsize=2,
+    language=VHDL
+}
+
+% --- InformaciÃ³n del documento ---
+\title{DiseÃ±o e ImplementaciÃ³n de una ALU de 4 bits en VHDL}
+\author{
+\IEEEauthorblockN{1\textsuperscript{st} Mariana Enciso Montoya}
+\IEEEauthorblockA{\textit{Facultad de ingenierÃ­a} \\
+\textit{Universidad de IbaguÃ©} \\
+IbaguÃ©, Tolima \\
+[correo eliminado]}
+&
+\IEEEauthorblockN{2\textsuperscript{nd} Cesar Alejandro GonzÃ¡lez Bazzani}
+\IEEEauthorblockA{\textit{Facultad de ingenierÃ­a} \\
+\textit{Universidad de IbaguÃ©} \\
+IbaguÃ©, Tolima \\
+[correo eliminado]}
+}
+\date{Octubre 2025}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Este documento presenta el diseÃ±o e implementaciÃ³n de una Unidad AritmÃ©tico-LÃ³gica (ALU) de 4 bits utilizando VHDL. La ALU implementa operaciones aritmÃ©ticas (suma, resta, incremento, suma P+P) y lÃ³gicas (AND, OR, NEXOR), junto con un comparador de magnitud. El sistema incluye visualizaciÃ³n en LEDs para operaciones lÃ³gicas y displays de 7 segmentos para operaciones aritmÃ©ticas.
+\end{abstract}
+
+\begin{IEEEkeywords}
+ALU, VHDL, electrÃ³nica digital, sistemas combinacionales, FPGA.
+\end{IEEEkeywords}
+
+\section{IntroducciÃ³n}
+Las Unidades AritmÃ©tico-LÃ³gicas (ALU) son componentes fundamentales en los sistemas digitales, responsables de ejecutar operaciones aritmÃ©ticas y lÃ³gicas. Este proyecto implementa una ALU de 4 bits que cumple con los requisitos especificados en el laboratorio de ElectrÃ³nica Digital I.
+
+\section{DiseÃ±o de la ALU}
+
+\subsection{Arquitectura General}
+La ALU sigue una arquitectura modular compuesta por los siguientes bloques funcionales:
+
+\begin{itemize}
+    \item Multiplexor 8:1 para selecciÃ³n de operaciones.
+    \item Sumador/restador de 4 bits.
+    \item Comparador de magnitud.
+    \item Conversor BCD a 7 segmentos.
+    \item Unidad de control y visualizaciÃ³n.
+\end{itemize}
+
+\subsection{Esquema de Bloques}
+La Figura \ref{fig:esquema} muestra la arquitectura general del sistema.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{Esquema.png}
+    \caption{Esquema general del sistema.}
+    \label{fig:esquema}
+\end{figure}
+
+\section{ImplementaciÃ³n de MÃ³dulos}
+
+\subsection{Multiplexor 8:1}
+El multiplexor selecciona entre las 8 operaciones posibles segÃºn el cÃ³digo de selecciÃ³n.
+\subsubsection{Caja negra}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Captura de pantalla 2025-10-24 004448.png}
+    \caption{Caja negra Mux 8 a 1}
+    \label{fig:placeholder}
+\end{figure}
+\subsubsection{Estructura}
+Se diseÃ±Ã³ un multiplexor 8 a 1 a partir de dos multiplexores 4 a 1 (Con enable; bajo para aritmeticas y alto para logicas) y una compuerta OR en la salida.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\linewidth]{Captura de pantalla 2025-10-23 235657.png}
+    \caption{Diagrama estructural del MUX 8:1.}
+    \label{fig:mux8a1}
+\end{figure}
+
+\noindent CÃ³digo del mÃ³dulo \texttt{Mux4a1componente} usado como submÃ³dulo:
+
+\begin{lstlisting}[style=vhdl, caption={ImplementaciÃ³n del MUX 4:1}]
+entity Mux4a1componente is
+    port (
+        A, B, C, D: in std_logic_vector(3 downto 0);
+        Enable: in std_logic;
+        Selector: in std_logic_vector(1 downto 0);
+        salida_mux: out std_logic_vector(3 downto 0)
+    );
+end entity Mux4a1componente;
+
+architecture Procedural of Mux4a1componente is
+begin
+    process(A, B, C, D, Selector, Enable)
+    begin
+        if Enable = '1' then
+            case Selector is
+                when "00" => salida_mux <= A;
+                when "01" => salida_mux <= B;
+                when "10" => salida_mux <= C;
+                when "11" => salida_mux <= D;
+                when others => salida_mux <= (others => '0');
+            end case;
+        else
+            salida_mux <= (others => '0');
+        end if;
+    end process;
+end architecture Procedural;
+\end{lstlisting}
+
+\begin{lstlisting}[style=vhdl, caption={ImplementaciÃ³n del MUX 8:1 completo}]
+library ieee;
+use ieee.std_logic_1164.all;
+
+entity Mux8a1 is
+    port (
+        Selector: in std_logic_vector(2 downto 0);
+        A0, A1, A2, A3, A4, A5, A6, A7: in std_logic_vector(3 downto 0);
+        Y: out std_logic_vector(3 downto 0)
+    );
+end entity Mux8a1;
+
+architecture Structural of Mux8a1 is
+    component Mux4a1componente
+        port (
+            A, B, C, D: in std_logic_vector(3 downto 0);
+            Enable: in std_logic;
+            Selector: in std_logic_vector(1 downto 0);
+            salida_mux: out std_logic_vector(3 downto 0)
+        );
+    end component;
+
+    signal Y0, Y1: std_logic_vector(3 downto 0);
+begin
+    MUX_BAJO: Mux4a1componente
+        port map(
+            A => A0, B => A1, C => A2, D => A3,
+            Enable => not Selector(2),
+            Selector => Selector(1 downto 0),
+            salida_mux => Y0
+        );
+
+    MUX_ALTO: Mux4a1componente
+        port map(
+            A => A4, B => A5, C => A6, D => A7,
+            Enable => Selector(2),
+            Selector => Selector(1 downto 0),
+            salida_mux => Y1
+        );
+
+    Y <= Y0 or Y1;
+end architecture Structural;
+\end{lstlisting}
+Esta es su tabla de funcionamiento.
+\begin{table}[H]
+\centering
+\caption{Tabla de funcionamiento del MUX 8:1}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{S$_2$} & \textbf{S$_1$} & \textbf{S$_0$} & \textbf{OperaciÃ³n (Y)} \\ \hline
+0 & 0 & 0 & Suma \\ \hline
+0 & 0 & 1 & Resta \\ \hline
+0 & 1 & 0 & Incremento \\ \hline
+0 & 1 & 1 & P + P \\ \hline
+1 & 0 & 0 & AND \\ \hline
+1 & 0 & 1 & OR \\ \hline
+1 & 1 & 0 & NEXOR \\ \hline
+1 & 1 & 1 & 0 \\ \hline
+\end{tabular}
+\label{tab:tabla_mux}
+\end{table}
+
+\subsection{Sumador de 4 bits}
+\subsubsection{Caja Negra}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Captura de pantalla 2025-10-24 005429.png}
+    \caption{Sumador de 4 bits caja negra}
+    \label{fig:placeholder}
+\end{figure}
+\subsubsection{Estructura}
+Implementado mediante \textit{full adders} en cascada para operaciones aritmÃ©ticas.
+Este es el submodulo de un fulladder de 1 bit.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Captura de pantalla 2025-10-24 005523.png}
+    \caption{FullAdders en cascada}
+    \label{fig:placeholder}
+\end{figure}
+\end{figru}
+
+
+\begin{lstlisting}[style=vhdl, caption={FullAdder de 1 bit}]
+entity FullAdder1bitcomponente is
+    port(
+        A, B, Cin : in std_logic;
+        S, Cout   : out std_logic
+    );
+end entity FullAdder1bitcomponente;
+
+architecture Behavioral of FullAdder1bitcomponente is
+begin
+   
+    S <= (A xor B) xor Cin;
+    Cout <= (A and B) or (Cin and (A xor B));
+end architecture Behavioral;
+
+\end{lstlisting}
+Y se implementarn 4 en cascada para hacer el sumador completo de 4 bits.
+\begin{lstlisting}[style=vhdl, caption={Sumador completo de 4 bits}]
+entity Sumador4 is
+    port(
+        A, B  : in std_logic_vector(3 downto 0);
+        Cin   : in std_logic;
+        S     : out std_logic_vector(3 downto 0);
+        Cout  : out std_logic
+    );
+end entity Sumador4;
+
+architecture Structural of Sumador4 is
+
+    component FullAdder1bitcomponente
+        port(
+            A, B, Cin : in std_logic;
+            S, Cout   : out std_logic
+        );
+    end component;
+
+    signal C : std_logic_vector(4 downto 0);
+
+begin
+    C(0) <= Cin;
+
+    FA0: FullAdder1bitcomponente port map(A => A(0), B => B(0), Cin => C(0), S => S(0), Cout => C(1));
+    FA1: FullAdder1bitcomponente port map(A => A(1), B => B(1), Cin => C(1), S => S(1), Cout => C(2));
+    FA2: FullAdder1bitcomponente port map(A => A(2), B => B(2), Cin => C(2), S => S(2), Cout => C(3));
+    FA3: FullAdder1bitcomponente port map(A => A(3), B => B(3), Cin => C(3), S => S(3), Cout => C(4));
+
+    Cout <= C(4);
+
+end architecture Structural;
+
+    
+\end{lstlisting}
+\subsuvsection{Comparador de 4 bits}
+\subsection{Caja Negra}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{comp.png}
+    \caption{Caja Negra comparador}
+    \label{fig:placeholder}
+\end{figure}
+\subsubsection{Estructura}
+El comparador genera tres seÃ±ales de salida: mayor (\texttt{GT}), menor (\texttt{LT}) e igual (\texttt{EQ}).
+
+\begin{lstlisting}[style=vhdl, caption={Comparador de 4 bits}]
+entity Comparador4Bits is
+    port(
+        A, B : in std_logic_vector(3 downto 0);
+        GT, EQ, LT : out std_logic
+    );
+end entity Comparador4Bits;
+
+architecture Procedural of Comparador4Bits is
+begin
+    process(A, B)
+        variable A_int, B_int : unsigned(3 downto 0);
+    begin
+        
+        A_int := unsigned(A);
+        B_int := unsigned(B);
+
+        
+        GT <= '0';
+        EQ <= '0';
+        LT <= '0';
+
+        
+        if A_int > B_int then
+            GT <= '1';
+        elsif A_int = B_int then
+            EQ <= '1';
+        else
+            LT <= '1';
+        end if;
+    end process;
+end architecture Procedural;
+
+\end{lstlisting}
+
+
+\section{Sistema de VisualizaciÃ³n}
+\subsection{ConversiÃ³n BCD y Display}
+El conversor BCD toma el resultado de 5 bits (4 bits + carry) y lo transforma en cÃ³digo BCD para visualizaciÃ³n en un display de 7 segmentos.
+
+\begin{lstlisting}[style=vhdl, caption={Decodificador de 7 segmentos}]
+entity BCD7Segmentos is
+    port(
+        BCD : in std_logic_vector(3 downto 0);
+        Display : out std_logic_vector(6 downto 0)  
+    );
+end entity;
+
+architecture Behavioral of BCD7Segmentos is
+begin
+    process(BCD)
+    begin
+        case BCD is                -- abcdefg
+           when "0000" => Display <= "1111110"; -- 0
+            when "0001" => Display <= "0110000"; -- 1
+            when "0010" => Display <= "1101101"; -- 2
+            when "0011" => Display <= "1111001"; -- 3
+            when "0100" => Display <= "0110011"; -- 4
+            when "0101" => Display <= "1011011"; -- 5
+            when "0110" => Display <= "1011111"; -- 6
+            when "0111" => Display <= "1110000"; -- 7
+            when "1000" => Display <= "1111111"; -- 8
+            when "1001" => Display <= "1111011"; -- 9
+            when others => Display <= "0000001";
+        end case;
+    end process;
+end architecture;
+
+
+\end{lstlisting}
+\begin{table}[H]
+\centering
+\caption{Tabla de conversiÃ³n BCD a 7 segmentos (formato \texttt{abcdefg})}
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Entrada BCD} & \textbf{Salida Display (abcdefg)} & \textbf{DÃ­gito mostrado} \\ \hline
+0000 & 1111110 & 0 \\ \hline
+0001 & 0110000 & 1 \\ \hline
+0010 & 1101101 & 2 \\ \hline
+0011 & 1111001 & 3 \\ \hline
+0100 & 0110011 & 4 \\ \hline
+0101 & 1011011 & 5 \\ \hline
+0110 & 1011111 & 6 \\ \hline
+0111 & 1110000 & 7 \\ \hline
+1000 & 1111111 & 8 \\ \hline
+1001 & 1111011 & 9 \\ \hline
+\textit{others} & 0000001 & Apagado \\ \hline
+\end{tabular}
+\label{tab:bcd7segmentos}
+\end{table}
+
+se hicieron dos, uno para decenas y otro para unidades; debido al numero mayor que se puede conseguir 30.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Captura de pantalla 2025-10-24 001546.png}
+    \caption{Sistema visualizacion displays}
+    \label{fig:placeholder}
+\end{figure}
+\subsection{VisualizaciÃ³n en LEDs}
+\subsection{Numero de 4 bits}
+AdemÃ¡s del display, se implementÃ³ una salida visual mediante \textbf{cuatro LEDs}, los cuales muestran directamente el valor binario del resultado de la operaciÃ³n (bits del bus de salida de la ALU).
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Captura de pantalla 2025-10-24 001135.png}
+    \caption{Leds salida}
+    \label{fig:placeholder}
+\end{figure}
+\section{DescripciÃ³n del MÃ³dulo Principal (ALU\_Top)}
+
+El siguiente cÃ³digo en VHDL implementa el mÃ³dulo principal de la Unidad AritmÃ©tico-LÃ³gica (ALU) de 4 bits, denominada \textbf{ALU\_Top}. Este bloque integra los diferentes submÃ³dulos del diseÃ±o â€”sumadores, comparador, multiplexor, conversor BCD y decodificador de 7 segmentosâ€”, permitiendo realizar operaciones aritmÃ©ticas, lÃ³gicas y de comparaciÃ³n, y visualizar los resultados tanto en LEDs como en displays de 7 segmentos.
+
+\begin{itemize}
+    \item \textbf{Entradas:}
+    \begin{itemize}
+        \item \texttt{P, Q}: Operandos de 4 bits.
+        \item \texttt{Sel}: Selector de operaciÃ³n (3 bits) que define la funciÃ³n a realizar.
+    \end{itemize}
+
+    \item \textbf{Salidas:}
+    \begin{itemize}
+        \item \texttt{Mayor, Menor, Igual}: SeÃ±ales que indican el resultado de la comparaciÃ³n entre los operandos.
+        \item \texttt{LEDs}: Muestran el resultado binario directo de la operaciÃ³n seleccionada.
+        \item \texttt{Display\_U, Display\_D}: Representan las unidades y decenas en formato BCD para los displays de 7 segmentos.
+    \end{itemize}
+\end{itemize}
+
+El diseÃ±o estÃ¡ basado en una arquitectura estructural que interconecta los siguientes componentes:
+
+\begin{enumerate}
+    \item \textbf{Sumador4}: Realiza la operaciÃ³n de suma de 4 bits con acarreo de entrada y salida.
+    \item \textbf{Comparador4Bits}: Genera las seÃ±ales lÃ³gicas \texttt{GT}, \texttt{LT} y \texttt{EQ} segÃºn los valores de \texttt{P} y \texttt{Q}.
+    \item \textbf{Mux8a1}: Selecciona una de las ocho operaciones posibles de la ALU segÃºn el valor de \texttt{Sel}.
+    \item \textbf{Conver\_BCD}: Convierte el resultado de 5 bits (4 bits + carry) a formato BCD, separando unidades y decenas.
+    \item \textbf{BCD7Segmentos}: Decodifica el valor BCD y lo traduce en seÃ±ales para los displays de 7 segmentos.
+\end{enumerate}
+
+\subsection{Instancias de Operaciones AritmÃ©ticas}
+
+Dentro del mÃ³dulo principal se implementan cuatro instancias del componente \texttt{Sumador4}, cada una configurada para realizar una operaciÃ³n especÃ­fica:
+
+\begin{itemize}
+    \item \textbf{SUMA}: Calcula la suma directa de los operandos \texttt{P} y \texttt{Q}, con acarreo inicial en cero.
+    \[
+        S = P + Q
+    \]
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.65\linewidth]{suma.png}
+        \caption{Bloque de suma (P + Q).}
+    \end{figure}
+
+    \item \textbf{RESTA}: Se obtiene al sumar el complemento a uno del operando \texttt{Q} mÃ¡s un acarreo inicial igual a uno.
+    \[
+        R = P + (\sim Q) + 1
+    \]
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.65\linewidth]{res.png}
+        \caption{Bloque de resta (P - Q).}
+    \end{figure}
+
+    \item \textbf{INC (Incremento)}: Emplea la suma con acarreo de entrada en uno, lo cual permite incrementar el resultado en una unidad.
+    \[
+        I = P + Q + 1
+    \]
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.65\linewidth]{inc.png}
+        \caption{Bloque de incremento (P + Q + 1).}
+    \end{figure}
+
+    \item \textbf{P + P (DuplicaciÃ³n)}: Suma el mismo operando \texttt{P} consigo mismo, obteniendo el doble del valor de entrada.
+    \[
+        D = P + P
+    \]
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.65\linewidth]{p+p.png}
+        \caption{Bloque de duplicaciÃ³n (P + P).}
+    \end{figure}
+\end{itemize}
+
+\subsection{CÃ³digo del MÃ³dulo Principal}
+
+\begin{lstlisting}[style=vhdl, caption={CÃ³digo VHDL del mÃ³dulo principal ALU\_Top}]
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity ALU_Top is
+    port(
+        P, Q : in std_logic_vector(3 downto 0);
+        Sel  : in std_logic_vector(2 downto 0);
+        Mayor, Menor, Igual : out std_logic;
+        Display_U : out std_logic_vector(6 downto 0);
+        Display_D : out std_logic_vector(6 downto 0);
+        LEDs : out std_logic_vector(3 downto 0)
+    );
+end entity;
+
+architecture Structural of ALU_Top is
+
+    component Sumador4
+        port(A, B : in std_logic_vector(3 downto 0);
+             Cin  : in std_logic;
+             S    : out std_logic_vector(3 downto 0);
+             Cout : out std_logic);
+    end component;
+
+    component Comparador4Bits
+        port(A, B : in std_logic_vector(3 downto 0);
+             GT, LT, EQ : out std_logic);
+    end component;
+
+    component Mux8a1
+        port(
+            A0, A1, A2, A3, A4, A5, A6, A7 : in std_logic_vector(3 downto 0);
+            Selector : in std_logic_vector(2 downto 0);
+            Y   : out std_logic_vector(3 downto 0)
+        );
+    end component;
+
+    component Conver_BCD
+        port(
+            Intro   : in std_logic_vector(4 downto 0);
+            Decenas : out std_logic_vector(3 downto 0);
+            Unidades: out std_logic_vector(3 downto 0)
+        );
+    end component;
+
+    component BCD7Segmentos
+        port(
+            BCD : in std_logic_vector(3 downto 0);
+            Display : out std_logic_vector(6 downto 0)
+        );
+    end component;
+
+    signal SUMA, RESTA, INC, PP, ANDR, ORR, NEXORR, SAL_MUX : std_logic_vector(3 downto 0);
+    signal GT, LT, EQ : std_logic;
+    signal Decenas, Unidades : std_logic_vector(3 downto 0);
+    signal Cout_suma, Cout_INC, Cout_PP : std_logic;
+    signal Resultado_5bits : std_logic_vector(4 downto 0);
+
+begin
+
+    SUMA_INST : Sumador4 port map(A => P, B => Q, Cin => '0', S => SUMA, Cout => Cout_suma);
+    RESTA_INST: Sumador4 port map(A => P, B => not Q, Cin => '1', S => RESTA, Cout => open);
+    INC_INST  : Sumador4 port map(A => P, B => Q, Cin => '1', S => INC, Cout => Cout_INC);
+    PP_INST   : Sumador4 port map(A => P, B => P, Cin => '0', S => PP, Cout => Cout_PP);
+
+    ANDR <= P and Q;
+    ORR  <= P or Q;
+    NEXORR <= P xor Q;
+
+    COMP : Comparador4Bits port map(A => P, B => Q, GT => GT, LT => LT, EQ => EQ);
+    Mayor <= GT;
+    Menor <= LT;
+    Igual <= EQ;
+
+    MUX_ALU : Mux8a1 port map(
+        A0 => SUMA, A1 => RESTA, A2 => INC, A3 => PP,
+        A4 => ANDR, A5 => ORR, A6 => NEXORR, A7 => "0000",
+        Selector => Sel, Y => SAL_MUX
+    );
+
+    LEDs <= SAL_MUX;
+
+    process(Sel, Cout_suma, SAL_MUX)
+    begin
+        case Sel is
+            when "000" => Resultado_5bits <= Cout_suma & SAL_MUX;
+            when "001" => Resultado_5bits <= '0' & SAL_MUX;
+            when "010" => Resultado_5bits <= Cout_INC & SAL_MUX;
+            when "011" => Resultado_5bits <= Cout_PP & SAL_MUX;
+            when others => Resultado_5bits <= '0' & SAL_MUX;
+        end case;
+    end process;
+
+    CONV : Conver_BCD port map(Intro => Resultado_5bits, Decenas => Decenas, Unidades => Unidades);
+    DISP_UNIDADES : BCD7Segmentos port map(BCD => Unidades, Display => Display_U);
+    DISP_DECENAS  : BCD7Segmentos port map(BCD => Decenas,  Display => Display_D);
+
+end architecture;
+\end{lstlisting}
+
+
+\section{Operaciones Implementadas}
+El comparador de 4 bits integrado en la ALU genera tres seÃ±ales de salida que indican la relaciÃ³n entre las entradas $P$ y $Q$.  
+Estas salidas se muestran mediante \textbf{tres LEDs}, cada uno asociado a una condiciÃ³n lÃ³gica especÃ­fica:
+
+\begin{itemize}
+    \item \textbf{LED Mayor (GT):} Se enciende cuando $P > Q$.
+    \item \textbf{LED Menor (LT):} Se enciende cuando $P < Q$.
+    \item \textbf{LED Igual (EQ):} Se enciende cuando $P = Q$.
+\end{itemize}
+
+Cada una de estas seÃ±ales proviene del mÃ³dulo \texttt{Comparador4Bits}, el cual evalÃºa en paralelo los valores binarios de las entradas.  
+El uso de LEDs permite verificar de forma inmediata el resultado de la comparaciÃ³n sin necesidad de instrumentaciÃ³n adicional.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Captura de pantalla 2025-10-24 001430.png}
+    \caption{Leds salidas del comparador}
+    \label{fig:comparador_leds}
+\end{figure}
+\subsection{Operaciones AritmÃ©ticas}
+\begin{itemize}
+    \item \textbf{Suma (000):} $P + Q$
+    \item \textbf{Resta (001):} $P - Q$
+    \item \textbf{Incremento (010):} $P + 1$
+    \item \textbf{Suma P+P (011):} $2P$
+\end{itemize}
+
+\subsection{Operaciones LÃ³gicas}
+\begin{itemize}
+    \item \textbf{AND (100):} $P \land Q$
+    \item \textbf{OR (101):} $P \lor Q$
+    \item \textbf{NEXOR (110):} $P \oplus Q$
+\end{itemize}
+
+\subsection{ComparaciÃ³n}
+El comparador genera las seÃ±ales:
+\begin{itemize}
+    \item Mayor: $P > Q$
+    \item Menor: $P < Q$
+    \item Igual: $P = Q$
+\end{itemize}
+
+\section{Resultados y Simulaciones}
+\subsection{Pruebas Funcionales}
+Se realizaron pruebas exhaustivas para cada mÃ³dulo:
+\begin{itemize}
+    \item Multiplexor: verificaciÃ³n de todas las combinaciones de selecciÃ³n.
+    \item Sumador: pruebas con y sin acarreo.
+    \item Comparador: casos lÃ­mite de comparaciÃ³n.
+    \item VisualizaciÃ³n: correcta conversiÃ³n a 7 segmentos.
+\end{itemize}
+
+\subsection{SimulaciÃ³n VHDL}
+Las simulaciones confirman el correcto funcionamiento del sistema.  
+La Figura \ref{fig:simulacion} muestra una de las pruebas realizadas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\linewidth]{Captura de pantalla 2025-10-24 003736.png}
+\caption{simulaciÃ³n de la ALU en VHDL.}
+\label{fig:simulacion}
+\end{figure}
+\subsection{AnÃ¡lisis de la SimulaciÃ³n Temporal}
+
+En la simulaciÃ³n mostrada se verifica el correcto funcionamiento de la \textbf{Unidad AritmÃ©tico-LÃ³gica (ALU)} diseÃ±ada. La prueba consiste en aplicar diferentes combinaciones de las entradas de datos \texttt{P}, \texttt{Q} y del selector de operaciÃ³n \texttt{Sel}, observando las salidas correspondientes en los buses de los \textbf{displays}, los \textbf{LEDs} y las seÃ±ales de comparaciÃ³n (\texttt{Mayor}, \texttt{Igual}, \texttt{Menor}).
+
+Durante la simulaciÃ³n, las entradas \texttt{P} y \texttt{Q} varÃ­an en valores binarios de 4 bits, mientras que la seÃ±al \texttt{Sel} define la operaciÃ³n a ejecutar (por ejemplo, suma, resta, AND, OR, comparaciones, etc.). Se observa que en cada cambio de \texttt{Sel} y de los operandos, las salidas se actualizan correctamente de acuerdo con la operaciÃ³n seleccionada:
+
+\begin{itemize}
+    \item Los \textbf{LEDs} muestran el resultado binario directo de la operaciÃ³n, permitiendo una visualizaciÃ³n rÃ¡pida del valor numÃ©rico.
+    \item Los \textbf{displays de 7 segmentos} reflejan el mismo resultado pero en formato BCD codificado, verificando la correcta conversiÃ³n para la visualizaciÃ³n en hardware.
+    \item Las seÃ±ales de comparaciÃ³n (\texttt{Mayor}, \texttt{Igual}, \texttt{Menor}) responden coherentemente con los valores de \texttt{P} y \texttt{Q}:
+    \begin{itemize}
+        \item Cuando \texttt{P > Q}, la seÃ±al \texttt{Mayor} se activa (\texttt{1}).
+        \item Cuando \texttt{P = Q}, la seÃ±al \texttt{Igual} es la Ãºnica en alto (\texttt{1}).
+        \item Cuando \texttt{P < Q}, la seÃ±al \texttt{Menor} se activa.
+    \end{itemize}
+\end{itemize}
+
+Esto confirma que la lÃ³gica combinacional de comparaciÃ³n dentro de la ALU funciona correctamente y que las seÃ±ales de salida son mutuamente excluyentes, garantizando una interpretaciÃ³n unÃ­voca del resultado.
+
+En resumen, el diagrama de tiempo demuestra que la ALU responde de forma estable y sincronizada ante los cambios de entrada, sin presentar estados indeterminados o retardos anÃ³malos. La correspondencia entre los valores de los operandos, el selector y las salidas visuales valida tanto el diseÃ±o funcional como la codificaciÃ³n VHDL implementada.
+\section{Montaje del Circuito}
+
+Para la implementaciÃ³n fÃ­sica del proyecto, se realizÃ³ el montaje completo de la \textbf{ALU de 4 bits} sobre una placa de pruebas (\textit{protoboard}) y su correspondiente asignaciÃ³n de pines en la FPGA.  
+Este montaje permite observar el funcionamiento real del sistema diseÃ±ado en VHDL, comprobando el comportamiento de las operaciones aritmÃ©ticas, lÃ³gicas y de comparaciÃ³n.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{WhatsApp Image 2025-10-24 at 1.09.07 AM.jpeg}
+    \caption{Montaje fÃ­sico de la ALU de 4 bits sobre protoboard.}
+    \label{fig:montaje}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{pinout.png}
+    \caption{AsignaciÃ³n de pines del FPGA realizada en Quartus II.}
+    \label{fig:pinout}
+\end{figure}
+
+\subsection{Componentes Utilizados}
+
+A continuaciÃ³n se detallan los principales componentes y elementos elÃ©ctricos empleados en el montaje:
+
+\begin{itemize}
+    \item \textbf{LEDs de comparaciÃ³n (3 unidades):}  
+    Indican el resultado de las seÃ±ales de comparaciÃ³n generadas por el mÃ³dulo \texttt{Comparador4Bits}:
+    \begin{itemize}
+        \item LED 1 â€” SeÃ±al \texttt{Mayor} (\texttt{P > Q})
+        \item LED 2 â€” SeÃ±al \texttt{Igual} (\texttt{P = Q})
+        \item LED 3 â€” SeÃ±al \texttt{Menor} (\texttt{P < Q})
+    \end{itemize}
+    Cada LED incluye una resistencia de \textbf{1~k$\Omega$} conectada en serie para limitar la corriente.
+
+    \item \textbf{LEDs de salida lÃ³gica (4 unidades):}  
+    Representan el resultado binario directo de la operaciÃ³n seleccionada por la ALU (\texttt{SAL\_MUX}).  
+    Cada LED posee una resistencia limitadora de \textbf{1~k$\Omega$}.
+
+    \item \textbf{DIP Switch de 12 posiciones:}  
+    Utilizado para configurar las entradas de los operandos \texttt{P} y \texttt{Q}, asÃ­ como el selector \texttt{Sel}.  
+    De los 12 interruptores disponibles, se usaron \textbf{11 switches}.  
+    Cada uno tiene una resistencia \textbf{pull-down de 10~k$\Omega$} para evitar valores lÃ³gicos flotantes cuando el interruptor estÃ¡ abierto.
+
+    \item \textbf{Displays de 7 segmentos (2 unidades, cÃ¡todo comÃºn):}  
+    Se emplearon para mostrar las \textbf{decenas} y \textbf{unidades} del resultado final convertido a formato BCD mediante el mÃ³dulo \texttt{Conver\_BCD}.  
+    Cada segmento estÃ¡ protegido por una resistencia de \textbf{330~$\Omega$} para limitar la corriente.
+
+    \item \textbf{Protoboard y cables de conexiÃ³n:}  
+    Utilizados para interconectar los mÃ³dulos y realizar las pruebas experimentales del sistema.
+
+    \item \textbf{FPGA (Cyclone IV):}  
+    Se utilizÃ³ para sintetizar e implementar el diseÃ±o lÃ³gico de la ALU, conectÃ¡ndose con los perifÃ©ricos del montaje mediante los pines definidos en el \textbf{pinout} mostrado en la Figura~\ref{fig:pinout}.
+\end{itemize}
+
+\subsection{DescripciÃ³n del Funcionamiento}
+
+El usuario puede seleccionar las operaciones aritmÃ©ticas y lÃ³gicas mediante el DIP switch, configurando los valores de los operandos y el selector de funciÃ³n.  
+Las salidas se visualizan simultÃ¡neamente en los LEDs (salida binaria y seÃ±ales de comparaciÃ³n) y en los displays de 7 segmentos, que muestran el resultado decimal tras la conversiÃ³n BCD.  
+
+Este montaje permite validar experimentalmente la operaciÃ³n completa de la ALU tanto en su etapa lÃ³gica como en la etapa de visualizaciÃ³n.
+
+
+\section{Conclusiones}
+Se implementÃ³ exitosamente una ALU de 4 bits que cumple con los requisitos del laboratorio.  
+El diseÃ±o modular permitiÃ³ la verificaciÃ³n independiente de cada componente antes de la integraciÃ³n final.  
+La ALU demostrÃ³ funcionamiento correcto en todas las operaciones aritmÃ©ticas y lÃ³gicas, con visualizaciÃ³n adecuada en LEDs y displays de 7 segmentos.
+
+\begin{thebibliography}{1}
+\bibitem{texto}
+Wakerly, J. F. \emph{Digital Design: Principles and Practices}. Prentice Hall, 2006.
+\bibitem{vhdl}
+Pedroni, V. A. \emph{Circuit Design with VHDL}. MIT Press, 2004.
+\end{thebibliography}
+
+\end{document}
+

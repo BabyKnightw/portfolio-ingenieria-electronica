@@ -1,0 +1,165 @@
+﻿% ============================================================
+%  Arquitecturas de redes neuronales para imÃ¡genes mÃ©dicas
+%  ExposiciÃ³n para Semillero LUN (septiembre de 2026)
+%  PresentaciÃ³n Beamer para Overleaf
+% ============================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+% ---------- Estilo ----------
+\usetheme{Madrid}
+\definecolor{azulprin}{RGB}{20,55,110}
+\definecolor{azulclaro}{RGB}{225,235,250}
+\definecolor{naranja}{RGB}{230,120,30}
+\usecolortheme[named=azulprin]{structure}
+\setbeamercolor{title}{fg=white,bg=azulprin}
+\setbeamercolor{frametitle}{fg=white,bg=azulprin}
+\setbeamercolor{block title}{fg=white,bg=azulprin}
+\setbeamercolor{block body}{bg=azulclaro}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\hypersetup{colorlinks=true,urlcolor=azulprin,linkcolor=azulprin}
+\renewcommand{\arraystretch}{1.2}
+
+\title[VisiÃ³n MÃ©dica - Semillero LUN]{Arquitecturas Profundas para Imagen MÃ©dica}
+\subtitle{De U-Net a las nuevas fronteras (KANs y Mamba)}
+\author{Semillero LUN}
+\date{Septiembre de 2026}
+
+\begin{document}
+
+% ---------- Portada ----------
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Contenido}
+  \tableofcontents
+\end{frame}
+
+% ============================================================
+
+% ============================================================
+
+
+% ============================================================
+\section{Comparativa de Arquitecturas}
+% ============================================================
+\begin{frame}{Tabla Comparativa: Pros y Contras}
+  \scriptsize
+  \centering
+  \begin{tabular}{p{2.4cm}p{4.9cm}p{4.9cm}}
+    \toprule
+    \textbf{Arquitectura} & \textbf{Pros (Ventajas)} & \textbf{Contras (Limitaciones)} \\
+    \midrule
+    \textbf{Familia U-Net}\newline (U-Net, 3D U-Net) & El \textbf{estÃ¡ndar histÃ³rico}. Recupera la resoluciÃ³n exacta. Excelente con datasets mÃ©dicos pequeÃ±os. & Las variantes 3D colapsan la memoria VRAM, forzando \emph{batch sizes} diminutos. \\
+    
+    \textbf{Vision Transformers}\newline (Swin-UNETR) & Capturan contexto global anatÃ³mico sin perder detalle local. Dominan en retos de segmentaciÃ³n 3D. & Requieren hardware masivo. La autoatenciÃ³n pura es cuadrÃ¡tica $O(N^2)$. \\
+    
+    \textbf{Redes KAN}\newline (U-KAN, ConvKAN) & \textbf{Alta interpretabilidad} y logran precisiÃ³n equivalente con $\sim10\times$ menos parÃ¡metros. & Computacionalmente mÃ¡s lentas de entrenar (splines vs. multiplicaciones matriciales). \\
+    
+    \textbf{HÃ­bridos y SSMs}\newline (Mamba, Vision xLSTM) & Contexto global con \textbf{eficiencia lineal} $O(N)$. Ideales para procesar gigapÃ­xeles o volÃºmenes enteros. & Ecosistema joven (2025/2026); menos repositorios y pesos preentrenados en radiologÃ­a pura. \\
+    
+    \textbf{Fundacionales}\newline (MedSAM-3, DINOv3) & SegmentaciÃ³n \emph{zero-shot} (funciona sin entrenar con \emph{prompts}). Excelente \emph{backbone}. & Cajas negras masivas. Ajuste fino requiere clÃºsters costosos. Pueden alucinar en casos raros. \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ============================================================
+\section{Arquitecturas ClÃ¡sicas y Fundacionales}
+% ============================================================
+\begin{frame}{ClÃ¡sicos Seguros: U-Net y Modelos Fundacionales}
+  \small
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \textbf{La base indiscutible: U-Net y nnU-Net}
+    \begin{itemize}
+      \item \textbf{nnU-Net:} Se autoconfigura segÃºn tu dataset mÃ©dico. Si tu proyecto en el semillero requiere segmentar un tumor, esta debe ser tu primera lÃ­nea base a vencer.
+      \item \textbf{LimitaciÃ³n:} En 3D, sufre para entender relaciones globales lejanas (ej. conectar un nervio largo).
+    \end{itemize}
+    \vspace{0.2cm}
+    \textbf{MedSAM-3 (Meta / Especializado)}
+    \begin{itemize}
+      \item Entrenado con millones de mÃ¡scaras mÃ©dicas.
+      \item Permite \textbf{segmentaciÃ³n interactiva}: le das las coordenadas del centro de un nÃ³dulo pulmonar, y la red delinea los bordes exactos automÃ¡ticamente.
+    \end{itemize}
+    \column{0.42\textwidth}
+    \begin{block}{DetecciÃ³n 2D}
+      Para radiografÃ­as de tÃ³rax (fracturas, neumonÃ­a), redes como \textbf{ConvNeXt} inicializadas con \emph{RadImageNet} (no ImageNet) siguen siendo las mÃ¡s estables y eficientes.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Nuevas Fronteras: KANs, Mamba y xLSTM}
+% ============================================================
+\begin{frame}{Redes Kolmogorov-Arnold (KANs) en Medicina}
+  \small
+  Las KANs cambian el paradigma fundacional del perceptrÃ³n multicapa. En lugar de tener pesos fijos en las aristas y funciones de activaciÃ³n estÃ¡ticas (ReLU) en los nodos, \textbf{aprenden funciones de activaciÃ³n paramÃ©tricas (B-splines) en las propias aristas}.
+  
+  \vspace{0.2cm}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{Variantes MÃ©dicas: U-KAN}
+      \begin{itemize}
+        \item Sustituye las convoluciones de U-Net por capas KAN convolucionales.
+        \item \textbf{Ventaja clave:} Logra la misma precisiÃ³n en segmentaciÃ³n de pÃ³lipos o lesiones en piel usando \textbf{una fracciÃ³n de los parÃ¡metros} (modelos ultraligeros).
+      \end{itemize}
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{Interpretabilidad}
+      En medicina la "caja negra" es un problema Ã©tico. Las KANs permiten extraer representaciones matemÃ¡ticas casi simbÃ³licas de cÃ³mo la red toma decisiones anatÃ³micas.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{MÃ¡s allÃ¡ del Transformer: Vision Mamba y xLSTM}
+  \small
+  Los Transformers dominaron 2021-2024, pero su costo de memoria cuadrÃ¡tico $O(N^2)$ los hace ineficientes para procesar tomografÃ­as (CT) de altÃ­sima resoluciÃ³n.
+  
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item \textbf{Vision Mamba (Vim) y VMamba:}
+    \begin{itemize}
+      \item Basados en Modelos de Espacio de Estados (SSMs).
+      \item Logran \textbf{complejidad computacional lineal} $O(N)$.
+      \item \textbf{Uso mÃ©dico:} Permiten meter un escÃ¡ner volumÃ©trico de resonancia magnÃ©tica (3D) completo en la GPU sin reducir su calidad, algo imposible para un ViT estÃ¡ndar.
+    \end{itemize}
+    \vspace{0.1cm}
+    \item \textbf{Vision xLSTM (ViL):}
+    \begin{itemize}
+      \item La arquitectura recurrente (LSTM) reinventada en 2024/2025 con mezcla de memoria exponencial.
+      \item Excelentes para proyectos donde hay \textbf{secuencias temporales}, como ecocardiogramas (videos de ultrasonido del corazÃ³n) o seguimiento de tumores en el tiempo.
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Recomendaciones para sus Proyectos}
+% ============================================================
+\begin{frame}{Ruta Recomendada para el Semillero LUN}
+  \begin{enumerate}
+    \item \textbf{Auditar el Hardware:} Â¿QuÃ© GPU tienen a disposiciÃ³n?
+    \begin{itemize}
+      \item \emph{Bajos recursos ($<8$GB):} Usar arquitecturas ligeras (U-KAN, MobileNetV4) o aplicar LoRA sobre un modelo base.
+      \item \emph{Altos recursos ($>12$GB):} Pueden explorar Swin-UNETR o Vision Mamba.
+    \end{itemize}
+    \item \textbf{LÃ­nea Base Obligatoria:} Nunca empiecen por la red mÃ¡s nueva (KAN o Mamba) sin antes entrenar una clÃ¡sica (ResNet / U-Net). Necesitan un puntaje de referencia sÃ³lido.
+    \item \textbf{Preprocesamiento:} En radiografÃ­as, el preprocesamiento (normalizaciÃ³n, ecualizaciÃ³n CLAHE) impacta mÃ¡s en la precisiÃ³n final que cambiar de red.
+    \item \textbf{Cuidado con el Sobreajuste:} Es fÃ¡cil que la red memorice el tipo de escÃ¡ner del hospital en lugar de la enfermedad. Usen validaciÃ³n cruzada rigurosa.
+  \end{enumerate}
+  \vspace{0.2cm}
+  \centering
+  \Large\textcolor{azulprin}{Â¡Ã‰xitos con sus proyectos en el Semillero LUN!}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,169 @@
+﻿\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{geometry}
+\usepackage{url}
+
+\geometry{margin=2.5cm}
+
+\title{\Huge Estudio de la problemÃ¡tica del dengue con base en el modelo de poblaciÃ³n de Malthus y el modelo de Verhulst}
+
+\author{
+\IEEEauthorblockN{
+Cesar Alejandro GonzÃ¡lez Bazzani â€“ 2420241008\\
+Manuela GonzÃ¡lez Moreno â€“ 2520221026\\
+Matthew Habib Corzo Torres â€“ 2220241107\\
+Samuel MarroquÃ­n Isaza â€“ 2420241012
+}
+\IEEEauthorblockA{
+Profesor: Juan Pablo Poveda Cuellar\\[4pt]
+Universidad de IbaguÃ©\\
+Facultad de Ciencias Naturales y MatemÃ¡ticas\\
+Asignatura: Ecuaciones Diferenciales\\
+AÃ±o: 2025
+}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+El dengue es una enfermedad viral transmitida por el mosquito \textit{Aedes aegypti}, cuya incidencia ha aumentado debido a factores ambientales y climÃ¡ticos. En este trabajo se analizan los modelos de Malthus y Verhulst aplicados al crecimiento poblacional del vector, con el fin de comprender su dinÃ¡mica bajo diferentes condiciones ambientales y establecer una relaciÃ³n entre el cambio climÃ¡tico y la propagaciÃ³n de la enfermedad.
+\end{abstract}
+
+\section{IntroducciÃ³n}
+El dengue es una enfermedad viral transmitida por el mosquito \textit{Aedes aegypti}, la cual ha incrementado su incidencia en los Ãºltimos aÃ±os debido a factores ambientales y climÃ¡ticos. Este problema de salud pÃºblica afecta especialmente a las regiones tropicales, donde las condiciones de temperatura, humedad y acumulaciÃ³n de agua favorecen la reproducciÃ³n del vector.
+
+El uso de ecuaciones diferenciales permite representar matemÃ¡ticamente fenÃ³menos reales como el crecimiento poblacional del mosquito transmisor. A travÃ©s de estos modelos, es posible analizar cÃ³mo varÃ­a su poblaciÃ³n con el tiempo y cÃ³mo los factores ambientales influyen en su desarrollo.
+
+El presente trabajo aplica los modelos de Malthus y Verhulst para estudiar el comportamiento del mosquito del dengue, buscando establecer una relaciÃ³n entre su dinÃ¡mica poblacional y los cambios climÃ¡ticos que inciden en su propagaciÃ³n.
+
+\section{DescripciÃ³n del modelo}
+
+\subsection{Modelos MatemÃ¡ticos de Crecimiento Poblacional}
+En este estudio se emplean dos modelos matemÃ¡ticos clÃ¡sicos de crecimiento poblacional: el modelo de Malthus y el modelo de Verhulst. Ambos describen el cambio de una poblaciÃ³n en funciÃ³n del tiempo, pero con supuestos distintos respecto a las condiciones del entorno.
+
+\subsubsection{Modelo de Malthus}
+El modelo de Malthus plantea un crecimiento exponencial, donde la poblaciÃ³n aumenta de manera proporcional a su tamaÃ±o. Este modelo asume que los recursos son ilimitados y que no existen restricciones ambientales.
+
+\begin{equation}
+\frac{dN}{dt} = rN
+\end{equation}
+
+\textbf{DescripciÃ³n de las variables:}
+\begin{itemize}
+    \item $N$: tamaÃ±o de la poblaciÃ³n en el tiempo $t$
+    \item $r$: tasa de crecimiento intrÃ­nseca o natalidad neta
+    \item $\frac{dN}{dt}$: variaciÃ³n de la poblaciÃ³n respecto al tiempo
+\end{itemize}
+
+En el contexto del dengue, este modelo puede representar el crecimiento rÃ¡pido del mosquito \textit{Aedes aegypti} cuando existen condiciones favorables, como alta humedad, temperatura adecuada y disponibilidad de agua estancada.
+
+\subsubsection{Modelo de Verhulst (LogÃ­stico)}
+El modelo de Verhulst, tambiÃ©n conocido como modelo logÃ­stico, introduce el concepto de capacidad de carga, que corresponde al nÃºmero mÃ¡ximo de individuos que un ambiente puede sostener.
+
+\begin{equation}
+\frac{dN}{dt} = rN\left(1 - \frac{N}{K}\right)
+\end{equation}
+
+\textbf{DescripciÃ³n de las variables:}
+\begin{itemize}
+    \item $N$: tamaÃ±o de la poblaciÃ³n en el tiempo $t$
+    \item $r$: tasa de crecimiento intrÃ­nseca
+    \item $K$: capacidad de carga del ambiente
+    \item $\left(1 - \frac{N}{K}\right)$: factor limitante del crecimiento cuando la poblaciÃ³n se aproxima al mÃ¡ximo sostenible
+\end{itemize}
+
+A medida que la poblaciÃ³n se acerca a ese lÃ­mite, su crecimiento se desacelera debido a la competencia y a los factores ambientales. Este modelo es mÃ¡s realista para describir la poblaciÃ³n del mosquito en entornos donde existen controles naturales o humanos que limitan su reproducciÃ³n.
+
+\subsubsection{ComparaciÃ³n entre los modelos}
+En conjunto, ambos modelos permiten comparar el comportamiento del vector en escenarios de expansiÃ³n libre (modelo de Malthus, EcuaciÃ³n 1) y de crecimiento regulado (modelo logÃ­stico, EcuaciÃ³n 2). Esto aporta una visiÃ³n mÃ¡s completa de la dinÃ¡mica poblacional relacionada con el dengue.
+
+\section{JustificaciÃ³n}
+El dengue constituye un problema de salud pÃºblica que afecta principalmente a regiones tropicales y subtropicales, donde las condiciones climÃ¡ticas favorecen la reproducciÃ³n del mosquito \textit{Aedes aegypti}, vector transmisor del virus. Su propagaciÃ³n se ha incrementado en los Ãºltimos aÃ±os debido al crecimiento poblacional, la urbanizaciÃ³n desordenada y los efectos del cambio climÃ¡tico~\cite{ryan2019}.
+
+El anÃ¡lisis del dengue mediante modelos matemÃ¡ticos ofrece una herramienta Ãºtil para comprender el comportamiento del vector y predecir su crecimiento bajo diferentes condiciones ambientales. Las ecuaciones diferenciales permiten representar la variaciÃ³n de la poblaciÃ³n a lo largo del tiempo, considerando factores como la temperatura, la disponibilidad de agua o las acciones de control~\cite{aldila2023}.
+
+Entre los modelos mÃ¡s relevantes se encuentran los de Malthus y Verhulst, los cuales describen distintos tipos de crecimiento poblacional. El modelo de Malthus representa un crecimiento ilimitado, adecuado para escenarios donde existen condiciones Ã³ptimas para la expansiÃ³n del mosquito. En contraste, el modelo de Verhulst incorpora la capacidad de carga ambiental, reflejando un crecimiento regulado por limitaciones naturales o intervenciones humanas~\cite{giesen2020}.
+
+El uso de estos modelos en el estudio del dengue permite observar cÃ³mo las condiciones ambientales influyen en el comportamiento del vector y, por tanto, en la incidencia de la enfermedad. AdemÃ¡s, su aplicaciÃ³n en el contexto de la crisis climÃ¡tica ayuda a entender cÃ³mo el aumento de la temperatura y los cambios en la precipitaciÃ³n favorecen la proliferaciÃ³n del mosquito~\cite{liu2023, xu2024}.
+
+Por estas razones, la elecciÃ³n de los modelos de Malthus y Verhulst se justifica por su capacidad de representar matemÃ¡ticamente un fenÃ³meno real de relevancia social y ambiental, integrando la matemÃ¡tica con la comprensiÃ³n de los efectos del cambio climÃ¡tico sobre la salud pÃºblica.
+
+\section{Marco TeÃ³rico}
+El cambio climÃ¡tico ha modificado de manera significativa los ecosistemas, afectando directamente la distribuciÃ³n y supervivencia del mosquito \textit{Aedes aegypti}. El incremento de las temperaturas y la alteraciÃ³n de los patrones de lluvia han ampliado las zonas donde el vector puede reproducirse y mantenerse activo durante todo el aÃ±o~\cite{ryan2019}.
+
+Estas variaciones ambientales influyen directamente en los parÃ¡metros biolÃ³gicos del mosquito. A temperaturas mÃ¡s elevadas, el ciclo reproductivo se acorta y la capacidad de transmisiÃ³n del virus aumenta, lo que se traduce en una mayor incidencia del dengue~\cite{liu2023}.
+
+Los modelos matemÃ¡ticos de crecimiento poblacional permiten explicar cÃ³mo cambian las poblaciones ante las condiciones ambientales. El modelo de Malthus~\cite{malthus1798} plantea un crecimiento exponencial, Ãºtil para describir la expansiÃ³n inicial del mosquito en ambientes favorables. No obstante, este modelo no considera los lÃ­mites del entorno. Por el contrario, el modelo de Verhulst~\cite{verhulst1845}, o modelo logÃ­stico, introduce la nociÃ³n de capacidad de carga ($K$), que representa el mÃ¡ximo de individuos que un ambiente puede sostener, integrando factores como recursos, competencia y condiciones climÃ¡ticas~\cite{giesen2020}.
+
+En el contexto de la crisis climÃ¡tica, ambos modelos se relacionan directamente con los efectos ambientales. Un aumento moderado de la temperatura incrementa la tasa de crecimiento poblacional ($r$), asemejÃ¡ndose al comportamiento malthusiano; sin embargo, cuando los recursos o el espacio se vuelven limitantes, el crecimiento se regula de acuerdo con la dinÃ¡mica del modelo de Verhulst~\cite{lemma2025}.
+
+AsÃ­, la integraciÃ³n de variables climÃ¡ticas â€”como la temperatura y la precipitaciÃ³nâ€” dentro de estos modelos ofrece una representaciÃ³n mÃ¡s realista de la situaciÃ³n actual. Los modelos de Malthus y Verhulst permiten cuantificar la influencia del cambio climÃ¡tico sobre la poblaciÃ³n del vector, convirtiÃ©ndose en herramientas clave para anticipar escenarios de riesgo y orientar estrategias de control mÃ¡s sostenibles.
+
+\section{Estado del arte}
+
+El estudio del crecimiento poblacional ha sido fundamental para comprender la dinÃ¡mica de especies y, en particular, de vectores transmisores de enfermedades como el mosquito \textit{Aedes aegypti}. A lo largo del tiempo, distintos autores han propuesto modelos matemÃ¡ticos que explican la evoluciÃ³n de una poblaciÃ³n bajo diferentes condiciones ambientales y de recursos.
+
+\subsection{Crecimiento poblacional}
+Malthus (1798) definiÃ³ el crecimiento poblacional como un proceso de tipo exponencial, donde la tasa de aumento es proporcional al tamaÃ±o de la poblaciÃ³n. SegÃºn su planteamiento, en ausencia de limitaciones, la poblaciÃ³n tiende a duplicarse en intervalos regulares de tiempo, lo que eventualmente conduce a una presiÃ³n sobre los recursos disponibles. En contraste, Verhulst (1845) introdujo el concepto de \textit{capacidad de carga} (\(K\)), entendida como el nÃºmero mÃ¡ximo de individuos que un ambiente puede sostener de manera estable. Este modelo, denominado logÃ­stico, considera la existencia de factores limitantes que reducen la tasa de crecimiento conforme la poblaciÃ³n se aproxima a \(K\).
+
+MÃ¡s recientemente, estudios como el de Giesen et al. (2020) han adaptado estos modelos a contextos biolÃ³gicos especÃ­ficos, incluyendo el ciclo de vida del \textit{Aedes aegypti}. Dichos autores seÃ±alan que la temperatura y la disponibilidad de agua modifican directamente los parÃ¡metros del modelo logÃ­stico, afectando la velocidad de reproducciÃ³n y supervivencia del mosquito.
+
+\subsection{Aplicaciones al dengue}
+El anÃ¡lisis del dengue mediante modelos matemÃ¡ticos ha permitido predecir tendencias en la propagaciÃ³n del vector. Ryan et al. (2019) mostraron que el cambio climÃ¡tico amplÃ­a las zonas geogrÃ¡ficas adecuadas para la transmisiÃ³n del virus, aumentando el riesgo global de epidemias. De manera complementaria, Aldila et al. (2023) propusieron un modelo que incorpora el efecto de la vacunaciÃ³n y el uso de insecticidas, demostrando que la inclusiÃ³n de factores de control reduce significativamente la tasa de crecimiento poblacional del vector.
+
+Asimismo, Liu et al. (2023) y Xu et al. (2024) destacaron que la temperatura es un factor determinante en la capacidad reproductiva del mosquito. Sus resultados evidencian que un aumento moderado de la temperatura acelera el desarrollo del ciclo de vida, reforzando la dinÃ¡mica de tipo malthusiana en etapas iniciales, mientras que en entornos con limitaciones ecolÃ³gicas el comportamiento poblacional se aproxima al modelo logÃ­stico de Verhulst.
+
+\subsection{SÃ­ntesis y enfoque del presente trabajo}
+En conjunto, los distintos enfoques muestran que el crecimiento del \textit{Aedes aegypti} no puede entenderse bajo un Ãºnico modelo. El crecimiento exponencial de Malthus representa adecuadamente los periodos iniciales de proliferaciÃ³n bajo condiciones Ã³ptimas, mientras que el modelo logÃ­stico de Verhulst describe mejor la estabilizaciÃ³n de la poblaciÃ³n cuando los recursos se vuelven limitados o cuando existen medidas de control ambiental.
+
+Este trabajo adopta ambos modelos para analizar la problemÃ¡tica del dengue desde una perspectiva integral, considerando tanto la expansiÃ³n sin restricciones del vector como su regulaciÃ³n por factores ambientales. AsÃ­, se busca contextualizar la dinÃ¡mica poblacional del mosquito dentro del marco del cambio climÃ¡tico y los esfuerzos actuales de salud pÃºblica para su control.
+
+\section{Objetivos}
+\subsection{Objetivo General}
+La meta principal del trabajo, lo que resume el propÃ³sito central.
+
+\subsection{Objetivos EspecÃ­ficos}
+Pasos concretos que, al cumplirse, permiten alcanzar el objetivo general.
+
+\section{Conclusiones}
+Las conclusiones presentan de forma lÃ³gica los resultados del trabajo y deben responder a los objetivos planteados. Incluyen aspectos como aprendizajes adquiridos, limitaciones, buenas prÃ¡cticas, proyecciÃ³n futura y perspectivas de investigaciÃ³n.
+
+\section*{BibliografÃ­a}
+
+\bibliographystyle{IEEEtran}
+\begin{thebibliography}{9}
+
+\bibitem{aldila2023}
+D. Aldila, P. S. Asriani, and Fatmawati, ``A mathematical model for dengue fever with the effect of vaccination and insecticide,'' \textit{Frontiers in Applied Mathematics and Statistics}, vol. 9, p. 1094971, 2023.
+
+\bibitem{giesen2020}
+C. Giesen, L. Cohnstaedt, and K. Rochon, ``Modeling the effects of temperature on the life history of Aedes aegypti,'' \textit{Parasites \& Vectors}, vol. 13, no. 1, pp. 1â€“13, 2020.
+
+\bibitem{lemma2025}
+B. Lemma, T. Mekonnen, and Z. Dessie, ``Climate variability and dengue incidence: A spatio-temporal analysis in tropical regions,'' \textit{Scientific Reports}, vol. 15, no. 1, p. 10648, 2025.
+
+\bibitem{liu2023}
+X. Liu, S. Huang, and Y. Chen, ``Temperature-dependent dynamics of Aedes aegypti and dengue virus transmission: A modeling approach,'' \textit{Frontiers in Cellular and Infection Microbiology}, vol. 13, p. 1242173, 2023.
+
+\bibitem{malthus1798}
+T. R. Malthus, \textit{An Essay on the Principle of Population}. J. Johnson, 1798.
+
+\bibitem{ryan2019}
+S. J. Ryan, C. J. Carlson, and E. A. Mordecai, ``Global expansion and redistribution of Aedes-borne virus transmission risk with climate change,'' \textit{PLoS Neglected Tropical Diseases}, vol. 13, no. 10, e0007213, 2019.
+
+\bibitem{verhulst1845}
+P. F. Verhulst, ``Recherches mathÃ©matiques sur la loi dâ€™accroissement de la population,'' \textit{Nouveaux MÃ©moires de lâ€™AcadÃ©mie Royale des Sciences et Belles-Lettres de Bruxelles}, vol. 18, pp. 1â€“42, 1845.
+
+\bibitem{xu2024}
+C. Xu, R. Li, and J. Zhao, ``Global warming and the increasing transmission potential of dengue: A long-term data analysis,'' \textit{BMC Public Health}, vol. 24, p. 18869, 2024.
+
+\end{thebibliography}
+
+\end{document}
+

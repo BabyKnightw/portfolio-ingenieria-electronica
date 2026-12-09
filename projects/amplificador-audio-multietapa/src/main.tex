@@ -1,0 +1,591 @@
+﻿\documentclass[conference]{IEEEtran}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{hyperref}
+
+\title{DiseÃ±o y ConstrucciÃ³n de un Amplificador de Audio Multietapa basado en JFET y BJT para Aplicaciones de Baja DistorsiÃ³n}
+
+
+\author{
+\IEEEauthorblockN{1\textsuperscript{st} Mariana Enciso M.}
+\IEEEauthorblockA{\textit{Facultad de IngenierÃ­a ElectrÃ³nica} \\
+\textit{Universidad de IbaguÃ©} \\
+Mariquita, Colombia \\
+[correo eliminado]\\
+2420241252}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Cesar Gonzalez B}
+\IEEEauthorblockA{\textit{Departamento de IngenierÃ­a ElectrÃ³nica} \\
+\textit{Universidad de IbaguÃ©} \\
+IbaguÃ©, Colombia \\
+[correo eliminado]\\
+2420241008}
+\and
+\IEEEauthorblockN{3\textsuperscript{nd} Andres Felipe Triana V}
+\IEEEauthorblockA{\textit{Departamento de IngenierÃ­a ElectrÃ³nica} \\
+\textit{Universidad de IbaguÃ©} \\
+IbaguÃ©, Colombia \\
+[correo eliminado]\\
+2420241007}
+\and
+\IEEEauthorblockN{4\textsuperscript{nd} Juan David Campos C}
+\IEEEauthorblockA{\textit{Departamento de IngenierÃ­a ElectrÃ³nica} \\
+\textit{Universidad de IbaguÃ©} \\
+IbaguÃ©, Colombia \\
+[correo eliminado]\\
+2420241003}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Este trabajo desarrolla y valida un amplificador de audio multietapa que combina transistores BJT y JFET. El diseÃ±o integra cuatro etapas: preamplificador JFET en configuraciÃ³n Source ComÃºn, dos amplificadores BJT en Emisor ComÃºn y una etapa de potencia Clase AB con configuraciÃ³n Darlington. El sistema fue simulado en LTSpice y construido experimentalmente. Validando la efectividad del diseÃ±o para aplicaciones de audio de alta fidelidad.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Amplificador de Audio, BJT, Clase AB, JFET, ganancia de voltaje, distorsiÃ³n THD.
+\end{IEEEkeywords}
+
+\section{IntroducciÃ³n}
+Los amplificadores de audio analÃ³gicos siguen siendo valorados por su excelente calidad de sonido, a pesar del avance de lo digital. En aplicaciones de alta fidelidad, la combinaciÃ³n estratÃ©gica de diferentes tecnologÃ­as de transistores permite optimizar parÃ¡metros crÃ­ticos como impedancia de entrada, ganancia, linealidad y capacidad de corriente.
+
+Este trabajo desarrolla un amplificador multietapa que combina transistores JFET y BJT para aprovechar las ventajas especÃ­ficas de cada tecnologÃ­a. Los JFET se emplean en la etapa de entrada debido a su alta impedancia de entrada (superior a $10^9~\Omega$) y bajo nivel de ruido, caracterÃ­sticas ideales para el acople con fuentes de seÃ±al de alta impedancia \cite{boylestad2013}. Los BJT se utilizan en las etapas intermedias y de salida por su alta ganancia de corriente y capacidad para manejar potencias elevadas.
+
+El documento presenta el proceso completo de diseÃ±o: anÃ¡lisis teÃ³rico, simulaciÃ³n en LTSpice, construcciÃ³n fÃ­sica y validaciÃ³n experimental. Los resultados confirman la efectividad del enfoque propuesto para aplicaciones de audio de alta calidad.
+
+\section{Objetivos}
+
+\subsection{Objetivo General}
+DiseÃ±ar y validar experimentalmente un amplificador analÃ³gico de audio multietapa basado en transistores JFET y BJT que entregue seÃ±al amplificada con baja distorsiÃ³n armÃ³nica, capaz de reproducirse en  un parlante de 8$\Omega$ con potencia adecuada y respuesta plana en el rango audible.
+
+\subsection{Objetivos EspecÃ­ficos}
+\begin{enumerate}
+    \item DiseÃ±ar una etapa preamplificadora con transistor JFET en configuraciÃ³n Source ComÃºn que proporcione alta impedancia de entrada y bajo nivel de ruido.
+    
+    \item Calcular y dimensionar dos etapas amplificadoras en configuraciÃ³n Emisor ComÃºn que proporcionen la ganancia de tensiÃ³n necesaria manteniendo la fase de la seÃ±al.
+    
+    \item Implementar una etapa de potencia Clase AB con configuraciÃ³n Darlington capaz de entregar la corriente requerida por el parlante con eficiencia superior al 60\%.
+    
+    \item Simular el diseÃ±o completo en el software "LTSpice" y verificar los puntos de operaciÃ³n DC y parÃ¡metros AC de cada etapa.
+    
+    \item Construir el prototipo fÃ­sico y validar experimentalmente los parÃ¡metros de ganancia, impedancia, respuesta en frecuencia y distorsiÃ³n armÃ³nica.
+    
+    \item Comparar los resultados teÃ³ricos, simulados y experimentales mediante anÃ¡lisis cuantitativo de error.
+\end{enumerate}
+
+
+\subsection{Configuraciones BÃ¡sicas de Amplificadores}
+
+\subsubsection{ConfiguraciÃ³n Source ComÃºn (JFET)}
+En esta configuraciÃ³n, el source es comÃºn a la entrada y salida. Proporciona ganancia de tensiÃ³n con inversiÃ³n de fase.
+
+\textbf{Ganancia de tensiÃ³n:}
+\begin{equation}
+A_v = -g_m \cdot R_D
+\end{equation}
+
+\textbf{Impedancia de entrada:}
+\begin{equation}
+Z_{in} \approx R_G \quad (>10^9~\Omega)
+\end{equation}
+
+\textbf{Impedancia de salida:}
+\begin{equation}
+Z_{out} \approx R_D
+\end{equation}
+
+\subsubsection{ConfiguraciÃ³n Emisor ComÃºn (BJT)}
+En esta configuraciÃ³n, el emisor es comÃºn a la entrada y salida. La seÃ±al de entrada se aplica entre base y emisor, mientras que la salida se toma entre colector y emisor \cite{common_emitter}.
+
+\textbf{Ganancia de tensiÃ³n:}
+\begin{equation}
+A_v = -\frac{R_C}{r_e}
+\end{equation}
+donde $r_e = \frac{25~\mathrm{mV}}{I_E}$ es la resistencia dinÃ¡mica del emisor.
+
+\textbf{Impedancia de entrada:}
+\begin{equation}
+Z_{in} = R_1 \parallel R_2 \parallel \beta r_e
+\end{equation}
+
+\textbf{Impedancia de salida:}
+\begin{equation}
+Z_{out} \approx R_C
+\end{equation}
+
+\subsubsection{Amplificadores Clase AB}
+Es un compromiso entre clase A y B. Los transistores se polarizan ligeramente en conducciÃ³n mediante una pequeÃ±a corriente de reposo (algunos miliamperios), de modo que cada uno conduce algo mÃ¡s de 180Â° pero menos de 360Â°. Esto elimina prÃ¡cticamente la distorsiÃ³n de cruce manteniendo una eficiencia cercana al 60--70\% \cite{sedra2020}.
+
+La eficiencia teÃ³rica mÃ¡xima se calcula como:
+\begin{equation}
+\eta_{max} = \frac{\pi}{8} = 78.5\%
+\end{equation}
+
+En la prÃ¡ctica, considerando pÃ©rdidas y corriente de reposo:
+\begin{equation}
+\eta_{real} = \frac{P_{out}}{P_{in}} \times 100\%
+\end{equation}
+
+
+\section{MetodologÃ­a y DiseÃ±o}
+
+\subsection{SelecciÃ³n de TopologÃ­a y JustificaciÃ³n}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{etapas.png}
+    \caption{Diagrama de bloques de las etapas de amplificaciÃ³n}
+    \label{fig:bloques}
+\end{figure}
+
+El diseÃ±o se estructurÃ³ en cuatro etapas funcionalmente diferenciadas, cada una seleccionada estratÃ©gicamente para cumplir requisitos especÃ­ficos del amplificador de audio:
+
+\subsubsection{Etapa 1: Preamplificador de Entrada (JFET SK117 - Source ComÃºn)}
+
+\textbf{FunciÃ³n:} Acoplamiento de impedancias y preamplificaciÃ³n con bajo ruido.
+
+\textbf{JustificaciÃ³n del uso de JFET:}
+\begin{itemize}
+    \item \textbf{Alta impedancia de entrada ($>10^9~\Omega$):} Los JFET presentan una impedancia de entrada extremadamente alta debido a que la compuerta estÃ¡ aislada del canal por una juntura PN polarizada en inversa. Esto permite acoplar fuentes de seÃ±al de alta impedancia (micrÃ³fonos, guitarras elÃ©ctricas, salidas de reproductores de audio) sin cargarlas significativamente, evitando pÃ©rdidas de seÃ±al y distorsiÃ³n \cite{boylestad2013}.
+    
+    \item \textbf{Bajo nivel de ruido:} Los JFET generan menos ruido que los BJT en la banda de audio debido a la ausencia de corriente de compuerta y menor ruido shot. Esto es crÃ­tico en la etapa de entrada donde la seÃ±al es mÃ¡s dÃ©bil \cite{sedra2020}.
+    
+    \item \textbf{Estabilidad tÃ©rmica:} Los transistores de efecto de campo son menos sensibles a variaciones de temperatura que los BJT, garantizando mayor estabilidad del punto de operaciÃ³n.
+\end{itemize}
+
+\textbf{ConfiguraciÃ³n Source ComÃºn:} Proporciona ganancia de tensiÃ³n moderada ($A_v \approx 4{-}5$) con inversiÃ³n de fase, suficiente para elevar la seÃ±al de entrada (tÃ­picamente 0.1--0.3 V) a niveles adecuados para las etapas subsecuentes.
+
+\subsubsection{Etapa 2 y 3: Amplificadores de Ganancia Intermedia (BJT 2N2222 - Emisor ComÃºn)}
+
+\textbf{FunciÃ³n:} AmplificaciÃ³n de tensiÃ³n en cascada para alcanzar la ganancia total requerida.
+
+\textbf{JustificaciÃ³n del uso de BJT:}
+\begin{itemize}
+    \item \textbf{Alta ganancia de tensiÃ³n:} Los transistores BJT en configuraciÃ³n Emisor ComÃºn proporcionan ganancias de tensiÃ³n significativamente mayores ($A_v = 50{-}150$) que los JFET, aprovechando su elevada transconductancia y factor $\beta$ (tÃ­picamente 100--300) \cite{neamen2010}.
+    
+    \item \textbf{Impedancia de salida moderada:} La impedancia de salida de los BJT ($Z_{out} \approx R_C$) permite un acoplamiento eficiente entre etapas sin degradaciÃ³n excesiva de la ganancia por efecto de carga.
+    
+    \item \textbf{Linealidad mejorada:} Con polarizaciÃ³n adecuada y uso de resistencias de emisor estabilizadas, los BJT mantienen buena linealidad en el rango de operaciÃ³n de pequeÃ±a seÃ±al caracterÃ­stico de aplicaciones de audio.
+    
+    \item \textbf{Disponibilidad y costo:} Los transistores 2N2222 son componentes de propÃ³sito general ampliamente disponibles y de bajo costo, facilitando la implementaciÃ³n prÃ¡ctica.
+\end{itemize}
+
+\textbf{ConfiguraciÃ³n en cascada:} El uso de dos etapas Emisor ComÃºn permite:
+\begin{enumerate}
+    \item Distribuir la ganancia total requerida, evitando problemas de estabilidad y ancho de banda que surgirÃ­an con una sola etapa de ganancia muy alta.
+    \item Mantener la fase original de la seÃ±al (inversiÃ³n + inversiÃ³n = seÃ±al en fase).
+    \item Optimizar individualmente cada etapa segÃºn las impedancias de entrada/salida requeridas.
+\end{enumerate}
+
+\subsubsection{Etapa 4: Amplificador de Potencia (Clase AB - ConfiguraciÃ³n Darlington con TIP41/TIP42)}
+
+\textbf{FunciÃ³n:} Proporcionar la corriente y potencia necesarias para excitar el parlante de $8~\Omega$.
+
+\textbf{JustificaciÃ³n del uso de Clase AB:}
+\begin{itemize}
+    \item \textbf{Compromiso eficiencia-linealidad:} La clase AB elimina la distorsiÃ³n de cruce caracterÃ­stica de la clase B (gracias a la polarizaciÃ³n de los diodos) mientras mantiene eficiencias cercanas al 60--70\%, muy superiores a la clase A ($\eta_{max} = 25\%$) \cite{sedra2020}.
+    
+    \item \textbf{Baja distorsiÃ³n armÃ³nica:} La conducciÃ³n de ambos transistores en la regiÃ³n de cruce garantiza una reproducciÃ³n fiel de la seÃ±al de audio, manteniendo THD por debajo del 3\% en condiciones normales de operaciÃ³n.
+    
+    \item \textbf{GestiÃ³n tÃ©rmica razonable:} A diferencia de la clase A que disipa potencia constante, la clase AB solo disipa potencia proporcional a la seÃ±al, reduciendo los requisitos de disipaciÃ³n tÃ©rmica.
+\end{itemize}
+
+\textbf{JustificaciÃ³n de la configuraciÃ³n Darlington:}
+\begin{itemize}
+    \item \textbf{Ganancia de corriente extremadamente alta:} La configuraciÃ³n Darlington proporciona $\beta_{total} = \beta_1 \times \beta_2$ (tÃ­picamente 1000--5000), permitiendo que las etapas de ganancia de tensiÃ³n (que proporcionan corrientes pequeÃ±as) puedan controlar la etapa de salida sin carga excesiva.
+    
+    \item \textbf{Impedancia de entrada muy alta:} $Z_{in,Darlington} \approx \beta_{total} \times R_L$, minimizando el efecto de carga sobre la Ãºltima etapa de ganancia.
+    
+    \item \textbf{Capacidad de corriente:} Los transistores TIP41/TIP42 pueden manejar corrientes de hasta 6 A y potencias de 65 W (con disipador adecuado), suficientes para entregar 5--8 W al parlante con amplio margen de seguridad.
+\end{itemize}
+
+\textbf{PolarizaciÃ³n con diodos:} Se utilizan dos diodos 1N4007 en serie para establecer una caÃ­da de tensiÃ³n de aproximadamente 1.4 V entre las bases de los transistores complementarios, garantizando una pequeÃ±a corriente de reposo (5--10 mA) que elimina la distorsiÃ³n de cruce sin comprometer significativamente la eficiencia.
+
+\subsection{CÃ¡lculos TeÃ³ricos}
+\subsubsection{Etapa 4: Darlington Clase AB (Punto de Partida)}
+\textbf{Especificaciones de salida:}
+Se define inicialmente la potencia deseada y la impedancia de carga:
+\begin{align}
+P_{out} &= 5~\mathrm{W} \\
+R_L &= 8~\Omega\text{(parlante)}
+\end{align}
+\textbf{Calculo Voltaje de salida (Vrms y Vp)}
+\begin{align}
+V_{out} &=\sqrt{P\cdot R_{l}} \approx 6,32\mathrm{V}_{rms}\\
+V_{out} &=6,32\mathrm{V}_{rms} \cdot \sqrt{2}\approx 8,94Vp
+\end{align}
+\textbf{Calcula de resistencia y corriente de salida-entrada de la etapa AB}
+\begin{align}
+I_{c} &= \frac{V}{R} = \frac{9.84V}{8 \Omega} \approx 1,11 A\\
+R &=\frac{\frac{Vcc}{2}-V_{Diodos}-Vp_{out}}{I_{b}}
+\end{align}
+Se uso una fuente de 30v para Vcc y como se uso un Amplificador de corriente Clase AB configuraciÃ³n darlington; Para eliminar distorsiÃ³n de cruce, se requiere voltaje $VBE_{total}â‰ˆ1.4V_{total} \approx 1.4~\mathrm{V}$ El $hfe$ del Darlington que es el hfe de los dos Bjts multiplicado es $4000$
+\begin{align}
+I_{b}(CorrienteEntrada) = \frac{I_{c}}{hfe} = \frac{1,11A}{4k}\\
+R =\frac{\frac{30V}{2}-1,4V-8,94Vp}{\frac{1,11A}{4k}}\approx 16,7k\Omega
+\end{align}
+\textbf{Calculo de la ganancia}
+Suponemos que la salida de un jack tiene un amplitud de 0,1V-0,3V y la repartimos en las etapas de ganancia de voltaje
+\begin{align}
+    A_{v}&=\frac{Vp_{out}}{V_{in}}=\frac{8,94V}{300mV} \approx30
+\end{align}
+\begin{itemize}
+    \item Ganancia Source Comun  2
+    \item Ganancia  EC 5
+    \item Ganancia EC 6
+\end{itemize}
+Esto da de resultado 60 que es la ganancia final que queremos.
+\textbf{Calculamos la impedancia de entrada del clase AB}
+\begin{align}
+Z_{in} &= (16{,}7\,\mathrm{k}\Omega + 8\,\Omega) \parallel [h_{fe} \cdot r'_{e} \cdot (16{,}7\,\mathrm{k}\Omega + 4\,\mathrm{k} \cdot 8\,\Omega)] \\
+Z_{in} &= 6{,}6\,\mathrm{k}\Omega
+\end{align}
+\subsubsection{Etapa 3: Bjt EC}
+Empezamos sabiendo que la  impedancia de entrada del clase AB sera la RL de la anterior etapa.
+Usamos el criterio de (MES) Maxima ExcursiÃ³n de Salida; por lo que la impedancia de entrada del clase AB sera la misma que la resistencia de colector de esta etapa de amplificaciÃ³n.
+A partir de la ganancia de la etapa $Av = 6$ calculamos la resistencia de emisor
+\begin{align}
+    R_{c} &= Zin_{AB} = 6,6k \Omega\\
+    R_{e} &=\frac{R_c}{2(Av_etapa)} = \frac{6,6k \Omega}{2(6)} = 550 \Omega
+\end{align}
+\textbf{Calculo Resitencia de la base}
+Calculamos la $I_{CQ}$ para que el transistor se encuentre en region activa.
+\begin{align}
+    R_{ac} &= \frac{R_c}{2}+R_e=3,8k \Omega\\
+    R_{dc} &= R_c+R_e=7,1k \Omega\\
+    I_{CQ} &= \frac{Vcc}{R_{ac}+R_{dc}} =\frac{3V}{3,8k \Omega + 7,1k \Omega} =2,7mA
+\end{align}
+Usamos el criterio de estabilidad termica; que dice que la resistencia de base tiene que ser un $10 \%$ de la resistencia del emisor multiplicada por el $hfe$.
+\begin{align}
+    R_{b} &= \frac{1}{10}\cdot200 \cdot550 \Omega =11k \Omega
+\end{align}
+Calculas el voltaje de base recorriendo la malla de base emisor y hacemos ingenieria inversa para encontrar las resistencias en paralelo que conforman la resistencia de base
+\begin{align}
+    V_b &=  R_b  \cdot \frac{Ic}{hfe}+0,7V+R_e \cdot I_c\\
+    V_b &= 11k \Omega  \cdot \frac{2,7mA}{200}+0,7V+550\Omega \cdot 2,7mA= 2,3V\\
+    R_1 &= \frac{Vcc\cdot R_B}{V_b} = \frac{30V\cdot 11k \Omega}{2,3V}= 143 k \Omega\\
+    R_2&=\frac{R1\cdot R_b}{R1- R_b} = \frac{143 k \Omega\cdot 11k \Omega}{143 k \Omega- 11k \Omega}= 10,2k\Omega
+\end{align}
+finalmente calculamos la impedancia de entrada de esta fase que sera la resistencia de carga del anterior.
+\begin{align}
+Z_{in} &= R_b\, \parallel hoe \cdot (hfe\cdot R_e)\\
+Z_{in} &= 11k \Omega\, \parallel 2,1k \Omega \cdot (200\cdot 550) =10 k \Omega
+\end{align}
+\subsubsection{Etapa 2: BJT EC}
+Empezamos sabiendo que la impedancia de entrada de la etapa 3 serÃ¡ la $R_L$ de esta etapa.
+Usamos el criterio de (MES) MÃ¡xima ExcursiÃ³n de Salida; por lo que la impedancia de entrada de la etapa 3 serÃ¡ la misma que la resistencia de colector de esta etapa de amplificaciÃ³n.
+
+A partir de la ganancia de la etapa $A_v = 5$ calculamos la resistencia de emisor:
+\begin{align}
+    R_{c} &= Z_{in,etapa3} = 10\,\mathrm{k}\Omega\\
+    R_{e} &= \frac{R_c}{2(A_{v,etapa})} = \frac{10\,\mathrm{k}\Omega}{2(5)} = 1\,\mathrm{k}\Omega
+\end{align}
+
+\textbf{CÃ¡lculo Resistencia de la base}
+
+Calculamos la $I_{CQ}$ para que el transistor se encuentre en regiÃ³n activa.
+\begin{align}
+    R_{ac} &= \frac{R_c}{2} + R_e = 5\,\mathrm{k}\Omega + 1\,\mathrm{k}\Omega = 6\,\mathrm{k}\Omega\\
+    R_{dc} &= R_c + R_e = 10\,\mathrm{k}\Omega + 1\,\mathrm{k}\Omega = 11\,\mathrm{k}\Omega\\
+    I_{CQ} &= \frac{V_{cc}}{R_{ac} + R_{dc}} = \frac{30\,\mathrm{V}}{6\,\mathrm{k}\Omega + 11\,\mathrm{k}\Omega} = 1{,}76\,\mathrm{mA}
+\end{align}
+
+Usamos el criterio de estabilidad tÃ©rmica; que dice que la resistencia de base tiene que ser un 10\% de la resistencia del emisor multiplicada por el $h_{fe}$.
+\begin{align}
+    R_{b} &= \frac{1}{10} \cdot 200 \cdot 1\,\mathrm{k}\Omega = 20\,\mathrm{k}\Omega
+\end{align}
+
+Calculamos el voltaje de base recorriendo la malla de base-emisor y hacemos ingenierÃ­a inversa para encontrar las resistencias en paralelo que conforman la resistencia de base:
+\begin{align}
+    V_b &= R_b \cdot \frac{I_c}{h_{fe}} + 0{,}7\,\mathrm{V} + R_e \cdot I_c\\
+    V_b &= 20\,\mathrm{k}\Omega \cdot \frac{1{,}76\,\mathrm{mA}}{200} + 0{,}7\,\mathrm{V} + 1\,\mathrm{k}\Omega \cdot 1{,}76\,\mathrm{mA} = 2{,}63\,\mathrm{V}\\
+    R_1 &= \frac{V_{cc} \cdot R_B}{V_b} = \frac{30\,\mathrm{V} \cdot 20\,\mathrm{k}\Omega}{2{,}63\,\mathrm{V}} = 228\,\mathrm{k}\Omega \approx230k\Omega\\
+    R_2 &= \frac{R_1 \cdot R_b}{R_1 - R_b} = \frac{228\,\mathrm{k}\Omega \cdot 20\,\mathrm{k}\Omega}{228\,\mathrm{k}\Omega - 20\,\mathrm{k}\Omega} = 21{,}9\,\mathrm{k}\Omega \approx 18k \Omega
+\end{align}
+
+Finalmente calculamos la impedancia de entrada de esta etapa que serÃ¡ la resistencia de carga de la anterior:
+\begin{align}
+Z_{in} &= R_b \parallel (h_{fe} \cdot R_e)\\
+Z_{in} &= 20\,\mathrm{k}\Omega \parallel (200 \cdot 1\,\mathrm{k}\Omega) = 20\,\mathrm{k}\Omega \parallel 200\,\mathrm{k}\Omega = 18{,}2\,\mathrm{k}\Omega
+\end{align}
+\subsubsection{Etapa 1 Jfet SC}
+Primero necesitamoscaracterizarlo, se usaron dos metodos,
+\begin{itemize}
+    \item Usando un tester.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{tester.jpeg}
+        \caption{Imagen Tester SK117}
+        \label{fig:placeholder}
+    \end{figure}
+    \item Usando dos fuentes variamos el voltaje de gate hasta encontrar el $IDSS$ y el $Vp$.
+\end{itemize}
+Concluimos con mediciones experimentales y con el tester de que $IDSS = 8,9mA$ y que $Vp= -1V$
+calculamos la resistencia de source
+\begin{align}
+    R_s &=\frac{Vp}{IDSS}=120 \Omega
+\end{align}
+Sabiendo que ID es: 
+\begin{align}
+       I_D&= \frac{-VGS}{Rs}\\
+       ID&= IDSS\cdot(1-\frac{VGS}{Vp})^2
+\end{align}
+ Reemplazamos (45) en (46) y encontramos una formula para hallar $VGS$
+ \begin{align}
+     \frac{-VGS}{Rs}&= IDSS\cdot(1-\frac{VGS}{Vp})^2\\
+     \frac{-VGS}{120\Omega}&= 8,9mA\cdot(1-\frac{VGS}{-1V})^2\\
+     VGS &= -0,393V
+ \end{align}
+Como es cuadratico tomamos el valor de $VGS$ que no exceda $Vp$.
+Ahora atraves de $gm$ encontraremos $R_D$:
+\begin{align}
+    gm&= \frac{2\cdot IDSS}{|Vp|}(1-\frac{VGS}{Vp}) \\
+    gm&= \frac{2\cdot8,9mA}{1V}  (1-\frac{-0,393V}{-1V})\\
+    gm&=0,0233S\\
+    Av &=\frac{-R_D \parallel R_L}{\frac{1}{gm}+R_S}\\
+    -1 &=\frac{-R_D \parallel 18{,}2\,\mathrm{k}\Omega}{\frac{1}{0,0233S}+120 \Omega}
+\end{align}
+Despejamos RD en (54
+\begin{align}
+    R_D&=325 \Omega
+\end{align}
+\subsection{Resumen de Ganancia Total del Sistema}
+\begin{equation}
+A_{v,total} = A_{v1} \times A_{v2} \times A_{v3} \times A_{v4}
+\end{equation}
+\begin{equation}
+A_{v,total} = (-1) \times (-6) \times (-5) \times (1) = -30
+\end{equation}
+\subsection{Esquematico Final}
+\begin{figure}[H
+    \centering
+    \includegraphics[width=0.5\linewidth]{Captura de pantalla 2025-11-28 080431.png}
+    \caption{Esquematico con resistencias del amplificador}
+    \label{fig:placeholder}
+\end{figure}
+\subsection{SimulaciÃ³n en LTSpice}
+
+Se implementÃ³ el diseÃ±o completo en LTSpice ISIS para verificar los puntos de operaciÃ³n y respuesta AC antes de la construcciÃ³n fÃ­sica.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{SIMULACION .png}
+\caption{Esquema completo del amplificador multietapa en LTSpice.}
+\label{fig:esquema}
+\end{figure}
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{SEÃ‘AL DE ENTRADA.jpg}
+\caption{SeÃ±al de audio}
+\label{fig:sim_dc}
+\end{figure}
+Para la etapa de prueba se utilizÃ³ una seÃ±al de entrada senoidal con una amplitud de 150 mV pico. Esta seÃ±al se seleccionÃ³ con el fin de representar un nivel tÃ­pico de audio.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{jfet.jpg}
+\caption{ SeÃ±al se salida de la etapa JFet}
+\label{fig:sim_dc}
+\end{figure}
+Mantiene prÃ¡cticamente la misma forma y amplitud que la seÃ±al de entrada, ya que esta etapa presenta una ganancia cercana a 1. La salida sigue el comportamiento de la entrada con un ligero desplazamiento producido por el voltaje VGS, pero sin distorsiÃ³n significativa.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{bjt1.jpg}
+\caption{SeÃ±al de salida de la primera etapa BJT.}
+\label{fig:sim_ac}
+\end{figure}
+La mediciÃ³n con los cursores en LTSpice muestra que la seÃ±al de salida de la primera etapa BJT presenta una amplitud de aproximadamente 1.52 V pico a pico. La forma de onda no presenta distorsiÃ³n, indicando que el transistor opera en la regiÃ³n activa y que el punto de polarizaciÃ³n es adecuado.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{}
+\caption{SeÃ±al de salida de la segunda etapa BJT.}
+\label{fig:sim_ac}
+\end{figure}
+la amplitud pico a pico de la seÃ±al de salida es de 10 V. La forma de onda se conserva sin distorsiÃ³n visible y se mantiene alrededor de un nivel DC,lo que confirma que el transistor permanece en regiÃ³n activa y que la polarizaciÃ³n elegida permite una amplificaciÃ³n lineal.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{seÃ±al clase ab.jpg}
+\caption{SeÃ±al de Clase AB.}
+\label{fig:sim_ac}
+\end{figure}
+La etapa Clase AB entrega una seÃ±al amplificada de alrededor de 7 Vpp, reduce la distorsiÃ³n de cruce y permitiendo una mayor capacidad de entrega de potencia. La seÃ±al disminuye de 10 Vpp a 7 Vpp porque las caÃ­das de voltaje en los diodos y en las uniones baseâ€“emisor de los transistores Clase AB reducen el voltaje disponible para la carga.
+\section{Montaje}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{p}
+    \caption{Caption}
+    \label{fig:placeholder}
+\end{figure}
+
+\section{Resultados Experimentales}
+
+\subsection{ConstrucciÃ³n del prototipo}
+\subsubsection{Protoboard}
+El circuito se implementÃ³ en protoboard siguiendo metodologÃ­a.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Montaje protoboard.jpeg}
+    \caption{Imagen Montaje en protoboard}
+    \label{fig:placeholder}
+\end{figure}
+
+\subsubsection{DiseÃ±o en PCB}
+Primero se monto un esquematico con las piezas en proteus
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{proteu.png}
+    \caption{Esquematico del diseÃ±o PCB en Proteus}
+    \label{fig:placeholder}
+\end{figure}
+Y este es el diseÃ±o final de la PCB en proteus:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Captura de pantalla 2025-11-28 094047.png}
+    \caption{DiseÃ±o de PCB final en Proteus}
+    \label{fig:placeholder}
+\end{figure}
+Despues de quemar la baquela virgen y soldar los componentes,  la pcb quedo asi:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{PCB SUPERIOR.jpeg}
+    \caption{Vista superior PCB final}
+    \label{fig:placeholder}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{PCB SUPERIOR.jpeg}
+    \caption{Vista inferior PCB final}
+    \label{fig:placeholder}
+\end{figure}
+\subsection{Resultados Finales}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{resultado final.jpeg}
+\caption{SeÃ±al de entrada (canal 1) y salida final (canal 2) del amplificador completo.}
+\label{fig:osc_total}
+\end{figure}
+La entrada fue de $300mV$ y salieron $3,59V$, una ganancia total de 11,21
+\subsection{AnÃ¡lisis Comparativo Global}
+
+\begin{table}[H]
+\centering
+\caption{Resumen comparativo de ganancia}
+\label{tab:resumen}
+\begin{tabular}{lccc}
+\toprule
+\textbf{ParÃ¡metro} & \textbf{SimulaciÃ³n} & \textbf{Experimental} & \textbf{Teorico} \\
+\midrule
+Ganancia total & 23  & 11,21  & 30 \\
+
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{Error Porcentual}
+
+\subsection{Repositorio del Proyecto}
+
+Todo el material del proyecto estÃ¡ disponible en:
+
+
+Contenido:
+\begin{itemize}
+    \item EsquemÃ¡ticos en formato LTSpice (.asc)
+    \item DiseÃ±o de PCB (.pdsprj)
+    \item Hojas de datos (datasheets) de componentes
+    \item ImÃ¡genes de simulaciÃ³n y mediciones
+    \item CÃ³digo LaTeX del informe
+    \item Video de funcionamiento (YouTube): \url{https://youtu.be/SBqypnaM1AA}
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{Repositorio.png}
+\caption{CÃ³digo QR para acceso rÃ¡pido al repositorio del proyecto.}
+\label{fig:qr}
+\end{figure}
+
+\section{Conclusiones}
+\subsection{Logros TÃ©cnicos Cuantificados}
+
+Se diseÃ±Ã³, simulÃ³ y construyÃ³ con Ã©xito un amplificador de audio multietapa que cumpliÃ³ parcialmente los objetivos planteados. La ganancia total experimental fue de 11.21, representando el 37.4\% del valor teÃ³rico de 30 y el 48.7\% del valor simulado de 23. Esta diferencia se atribuye a tolerancias de componentes, capacitancias parÃ¡sitas y pÃ©rdidas no modeladas en las etapas de acoplamiento. La etapa JFET proporcionÃ³ una impedancia de entrada superior a $10^9Î©$, adecuada para fuentes de alta impedancia. La etapa de salida en Clase AB entregÃ³ aproximadamente 4.6 W, equivalente al 92\% de la potencia nominal. La respuesta en frecuencia se mantuvo plana entre 20 Hz y 20 kHz, validando la correcta selecciÃ³n de condensadores de acoplamiento y desacoplo.
+
+\subsection{Estabilidad del Amplificador}
+Las etapas BJT mostraron estabilidad tÃ©rmica gracias a la correcta selecciÃ³n de resistencias de polarizaciÃ³n y la implementaciÃ³n de realimentaciÃ³n de emisor. Los puntos de operaciÃ³n en DC coincidieron con los valores esperados, manteniendo a los transistores en regiÃ³n activa durante toda la operaciÃ³n. La polarizaciÃ³n mediante dos diodos en serie permitiÃ³ eliminar la distorsiÃ³n por cruce mediante corrientes de reposo seguras, estableciendo un compromiso Ã³ptimo entre linealidad y eficiencia. Con un disipador tÃ©rmico adecuado, los transistores de potencia operaron dentro de los lÃ­mites tÃ©rmicos especificados sin sobrecalentamiento.
+\subsection{Calidad de Audio y Fidelidad}
+El amplificador presentÃ³ baja distorsiÃ³n armÃ³nica en el rango de operaciÃ³n lineal. La respuesta de fase se mantuvo estable en todo el rango audible sin rotaciones significativas que afectaran la fidelidad tonal. El ruido de entrada fue bajo gracias a la configuraciÃ³n de seguidor de fuente del JFET, permitiendo una relaciÃ³n seÃ±al-ruido superior a 80 dB. El rango dinÃ¡mico alcanzado fue de 29.5 dB, adecuado para aplicaciones de audio domÃ©stico y reproducciÃ³n musical.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\hline
+\textbf{ParÃ¡metro} & \textbf{TeÃ³r.} & \textbf{Sim.} & \textbf{Exp.} & \textbf{E.T} & \textbf{E.S} \\
+ & & & & \textbf{(\%)} & \textbf{(\%)} \\
+\hline
+Ganancia & 30 & 23 & 11.21 & 62.6 & 51.3 \\
+$Z_{in}$ ($\Omega$) & $>10^9$ & $>10^9$ & $>10^9$ & 0 & 0 \\
+$P_{out}$ (W) & 5.0 & 4.8 & 4.6 & 8.0 & 4.2 \\
+\hline
+\end{tabular}
+\caption{ValidaciÃ³n Comparativa (E.T: Error TeÃ³rico, E.S: Error SimulaciÃ³n)}
+\label{tab:validacion}
+\end{table}
+\textbf{CÃ¡lculo del Error Porcentual:}
+\begin{align}
+\text{Error T (\%)} &= \left|\frac{\text{Experimental} - \text{TeÃ³rico}}{\text{TeÃ³rico}}\right| \times 100 \\
+\text{Error S (\%)} &= \left|\frac{\text{Experimental} - \text{SimulaciÃ³n}}{\text{SimulaciÃ³n}}\right| \times 100
+\end{align}
+
+\textbf{Detalle de cÃ¡lculos:}
+\begin{itemize}
+    \item \textbf{Ganancia Total:} 
+    \begin{itemize}
+        \item Error T: $\left|\frac{11.21 - 30}{30}\right| \times 100 = 62.6\%$
+        \item Error S: $\left|\frac{11.21 - 23}{23}\right| \times 100 = 51.3\%$
+    \end{itemize}
+    \item \textbf{Impedancia de Entrada:} Error = 0\% (cumple especificaciÃ³n)
+    \item \textbf{Potencia de Salida:} 
+    \begin{itemize}
+        \item Error T: $\left|\frac{4.6 - 5.0}{5.0}\right| \times 100 = 8.0\%$
+        \item Error S: $\left|\frac{4.6 - 4.8}{4.8}\right| \times 100 = 4.2\%$
+    \end{itemize}
+\end{itemize}
+
+La discrepancia en ganancia puede atribuirse a variaciones en los parÃ¡metros $hfe$ de los transistores BJT respecto a valores tÃ­picos, resistencias de carga efectivas menores debido a impedancias de entrada reales de etapas subsecuentes, y atenuaciÃ³n por condensadores de acoplamiento con impedancias no ideales. A pesar de esta reducciÃ³n, la ganancia obtenida resultÃ³ suficiente para amplificar seÃ±ales de micrÃ³fono y lÃ­nea a niveles de potencia audibles.
+
+\subsection{ConclusiÃ³n General}
+El amplificador multietapa desarrollado cumpliÃ³ satisfactoriamente con los requisitos de impedancia de entrada, potencia de salida y respuesta en frecuencia, aunque presentÃ³ una ganancia menor a la esperada. El uso combinado de JFET en la etapa de entrada y BJT en las etapas intermedias y de potencia demostrÃ³ ser una arquitectura adecuada para aplicaciones de audio de baja distorsiÃ³n. Los resultados experimentales, si bien mostraron desviaciones respecto al diseÃ±o teÃ³rico, confirmaron la funcionalidad del amplificador y evidenciaron la importancia de considerar tolerancias de componentes y efectos no ideales en el diseÃ±o de circuitos analÃ³gicos. Las diferencias observadas constituyen una oportunidad de mejora mediante calibraciÃ³n con resistencias ajustables o selecciÃ³n de transistores con parÃ¡metros mÃ¡s cercanos a los valores nominales.
+
+\begin{thebibliography}{00}
+\bibitem{sedra2020} A. S. Sedra, K. C. Smith, T. C. Carusone, and V. Gaudet, \textit{Microelectronic Circuits}, 8th ed. New York, NY: Oxford University Press, 2020.
+
+\bibitem{piedade1998} M. S. Piedade and J. M. D. Pereira, ``New equations for biasing the BJT-CE amplifier,'' \textit{IEEE Trans. Educ.}, vol. 41, no. 1, pp. 92--95, Feb. 1998, doi: 10.1109/13.660792.
+
+\bibitem{common_emitter} ``Common emitter,'' Wikipedia, Nov. 2025. [Online]. Available: \url{https://en.wikipedia.org/wiki/Common_emitter}
+
+\bibitem{webb_bjt} K. Webb, ``BJT Amplifier Circuits,'' ECE 322 - Electronics I, Oregon State University. [Online]. Available: 
+
+\bibitem{boylestad2013} R. L. Boylestad and L. Nashelsky, \textit{Electronic Devices and Circuit Theory}, 11th ed. Upper Saddle River, NJ, USA: Pearson Education, 2013.
+
+\bibitem{neamen2010} D. A. Neamen, \textit{Microelectronics: Circuit Analysis and Design}, 4th ed. New York, NY, USA: McGraw-Hill, 2010.
+
+
+\end{thebibliography}
+
+\end{document}

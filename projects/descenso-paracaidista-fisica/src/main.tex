@@ -1,0 +1,179 @@
+﻿\documentclass{article}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{caption}
+
+\title{Proyecto ArticulaciÃ³n FÃ­sica II: Descenso Paracaidista}
+\author{
+    N. Quintero Z., \\
+    C.A. Gonzalez B., \\
+    D.D. Remolina., \\
+    S.D. Rodriguez P., \\
+    V.V. Reyes G. \\
+    \small Facultad de ingenierÃ­a electrÃ³nica$^1$ \\
+    \small Facultad de ingenierÃ­a civil$^2$ \\
+    \small Facultad de ingenierÃ­a de sistemas$^3$
+}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In this project, we will study the motion of a parachutist descending through a water tube, analyzing the forces acting on him to determine his limiting velocity.
+\end{abstract}
+
+\begin{abstract}
+En este proyecto, estudiaremos el movimiento de un paracaidista que desciende a travÃ©s de un tubo de agua, analizando las fuerzas que actÃºan sobre Ã©l para determinar su velocidad lÃ­mite.
+\end{abstract}
+
+\section{INTRODUCCIÃ“N}
+El estudio del movimiento del paracaÃ­das desplazÃ¡ndose verticalmente por un tubo lleno de agua trasciende varios temas fÃ­sicos y de cÃ¡lculo integral. Durante la realizaciÃ³n de este experimento haremos evidencia de los conocimientos adquiridos en sesiones magistrales para calcular la velocidad lÃ­mite de dos paracaidistas esfÃ©ricos con masas y materiales distintos a travÃ©s de un tubo transparente con una profundidad mÃ­nima de 1 metro.
+
+TambiÃ©n se aplicarÃ¡n las siguientes temÃ¡ticas:
+\begin{itemize}
+    \item Principio de ArquÃ­medes
+    \item FÃ­sica Newtoniana
+    \item CÃ¡lculo integral y diferencial
+\end{itemize}
+
+\section{Marco TeÃ³rico}
+\subsection{Principio de ArquÃ­medes}
+El principio de ArquÃ­medes tiene como objetivo el estudio de la fuerza de empuje vertical hacia arriba ejercido por los fluidos. Este principio plantea que la fuerza de flotaciÃ³n no depende del peso del objeto sumergido, un objeto completamente sumergido siempre desplaza un volumen de lÃ­quido igual a su propio volumen.
+
+\[ F_{b} = \rho gV \]
+Donde:
+\begin{itemize}
+    \item $\rho$: densidad
+    \item $g$: gravedad
+    \item $V$: volumen
+\end{itemize}
+
+Para encontrar la densidad:
+\[ \rho_{c} = \left(\frac{V_{s}}{V_{T}}\right) \cdot \rho_{L} \]
+Donde:
+\begin{itemize}
+    \item $\rho_{c}$: Densidad del objeto
+    \item $V_{s}$: Volumen sumergido
+    \item $V_{T}$: Volumen total
+    \item $\rho_{L}$: Densidad del lÃ­quido
+\end{itemize}
+
+\subsection{FÃ­sica Newtoniana}
+Las leyes de Newton describen el movimiento de los cuerpos con masa:
+\begin{itemize}
+    \item Ley de Inercia: $\Sigma F = 0$
+    \item Principio fundamental de la mecÃ¡nica: $\Sigma F = ma$
+\end{itemize}
+
+\subsection{CÃ¡lculo diferencial y integral}
+\begin{itemize}
+    \item Derivada: $\lim_{x \rightarrow a}\frac{f(x) - f(a)}{x - a}$
+\end{itemize}
+
+\subsection{Velocidad lÃ­mite ($v_L$)}
+\[ v_L = \frac{(m - m_{f})g}{k} \]
+Donde:
+\begin{itemize}
+    \item $m$: masa del paracaidista
+    \item $m_{f}$: masa del fluido
+    \item $g$: gravedad
+    \item $k = 6\pi R\eta$: constante de viscosidad
+\end{itemize}
+
+\section{Procedimientos}
+\subsection{Materiales y mÃ©todos}
+\begin{itemize}
+    \item Tubo de vidrio
+    \item Madera (Base del tubo)
+    \item Bola de bolirana (Figura 1)
+    \item Bola de billar (Figura 2)
+    \item Metro de costura
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{media/image22.jpg}
+    \caption{Bola de acero inoxidable}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.3\textwidth]{media/image23.jpg}
+    \caption{Bola de billar}
+\end{figure}
+
+\subsection{Herramientas}
+\begin{itemize}
+    \item Tracker
+    \item Excel
+\end{itemize}
+
+\subsection{Procedimiento experimental}
+\begin{itemize}
+    \item Marcar una longitud de referencia en el tubo: 130cm
+    \item Colocar un objeto como referencia: Jarra 20cm de altura
+    \item Llenar el tubo hasta los 130 cm de agua
+    \item Grabar la caÃ­da de los paracaidistas soltÃ¡ndolos a ras del agua
+\end{itemize}
+
+\section{Modelamiento MatemÃ¡tico}
+\subsection{Lanzamiento A (Esfera de bolirana)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{media/image21.png}
+    \caption{Esfera de bolirana}
+\end{figure}
+
+\subsection{Lanzamiento B (Esfera bola de billar)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{media/image15.png}
+    \caption{Esfera de billar}
+\end{figure}
+
+\section{AnÃ¡lisis de resultados}
+\subsection{CÃ¡lculos de densidades}
+\begin{itemize}
+    \item Masa esfera bolirana: 150g = 0.15kg
+    \item Volumen: 20 mL = 0.00002 mÂ³
+    \item Masa esfera billar: 168g = 0.168 kg
+    \item Volumen: 95 mL = 0.000095 mÂ³
+\end{itemize}
+
+\subsection{Velocidad lÃ­mite Bolirana}
+\begin{itemize}
+    \item Coeficiente de viscosidad del agua a 20Â°C: 1,002 Ã— 10$^{-3}$
+    \item Masa desplazada: $1000\ kg/m^3 \times \frac{4}{3}\pi (0.016m)^3$
+    \item Masa de la esfera: 0.15kg
+    \item Gravedad: 9.8 m/s$^2$
+    \item $k = 6\pi \times 0.016m \times \eta$
+\end{itemize}
+
+\subsection{Velocidad lÃ­mite Billar}
+\begin{itemize}
+    \item Masa desplazada: $1000\ kg/m^3 \times \frac{4}{3}\pi (0.031m)^3$
+    \item Masa de la esfera: 0.168kg
+    \item $k = 6\pi \times 0.031m \times \eta$
+\end{itemize}
+
+\section{Conclusiones}
+\begin{itemize}
+    \item Al hacer la regresiÃ³n lineal y cuadrÃ¡tica logramos hallar las ecuaciones para poder derivar. Al derivar con respecto a la posiciÃ³n y tiempo, podemos hallar la velocidad lÃ­mite para compararla con la ecuaciÃ³n teÃ³rica.
+    \item Utilizando las herramientas (Graphpad y Planetcalc), hicimos el ajuste lineal y cuadrÃ¡tico para obtener la ecuaciÃ³n y asÃ­ poder derivar y hallar la velocidad lÃ­mite.
+\end{itemize}
+
+\section{Referencias}
+\begin{enumerate}
+    \item "Fluid friction." \url{http://hyperphysics.phy-astr.gsu.edu/hbasees/airfri2.html}
+    \item F. J. PÃ©rez GonzÃ¡lez, CÃ¡lculo diferencial e integral de funciones de una variable. Universidad de Granada. \url{https://www.ugr.es/~fjperez/textos/calculo_diferencial_integral_func_una_var.pdf}
+    \item PRINCIPIO DE ARQUIMEDES. \url{https://d1wqtxts1xzle7.cloudfront.net/56186950/PRINCIPIO_DE_ARQUIMEDES-libre.pdf}
+    \item B. Rapley et al., "Testing a commercial water magnetiser: a study of viscosity," Proceedings of the 2nd International Conference on Bioelectromagnetism, 1998.
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,745 @@
+﻿% ============================================================
+%  Informe tÃ©cnico (formato IEEE)
+%  Receptor AM superheterodino SINTONIZABLE: f_RF = 1200 a 2000 kHz
+%  Compilar con pdflatex (dos veces). Las figuras van en figuras/.
+%
+%  CÃ“MO COMPLETARLO:
+%   - Cada \med{} es una celda de mediciÃ³n vacÃ­a: se escribe el valor
+%     medido en su lugar (p. ej. 6.75~V).
+%   - Los pÃ¡rrafos marcados con \pendiente{...} se reescriben con el
+%     anÃ¡lisis de las mediciones y luego se borra el macro.
+% ============================================================
+\documentclass[conference,letterpaper]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[section]{placeins} % mantiene las figuras dentro de su secciÃ³n
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{cite}
+\usepackage{pdfpages}
+\usepackage{rotating}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figuras/}}
+\setlist{leftmargin=*}
+
+% ---------- Macros ----------
+% Celda de mediciÃ³n por llenar
+\newcommand{\med}{\textcolor{blue!60}{\rule{0.9cm}{0.4pt}}}
+% Texto que se debe reescribir con las mediciones
+\newcommand{\pendiente}[1]{\textcolor{blue!70!black}{[\textit{Completar con las mediciones:} #1]}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\title{DiseÃ±o e implementaciÃ³n de un receptor AM superheterodino sintonizable de 1200 a 2000~kHz con FI de 455~kHz}
+
+\author{
+\IEEEauthorblockN{CÃ©sar Alejandro GonzÃ¡lez Bazzani}
+\IEEEauthorblockA{\textit{IngenierÃ­a ElectrÃ³nica}\\
+\textit{Universidad de IbaguÃ©}\\
+IbaguÃ©, Tolima, Colombia}
+\and
+\IEEEauthorblockN{AndrÃ©s Felipe Triana Vega}
+\IEEEauthorblockA{\textit{IngenierÃ­a ElectrÃ³nica}\\
+\textit{Universidad de IbaguÃ©}\\
+IbaguÃ©, Tolima, Colombia}
+\and
+\IEEEauthorblockN{MarÃ­a Camila Villoria Molina}
+\IEEEauthorblockA{\textit{IngenierÃ­a ElectrÃ³nica}\\
+\textit{Universidad de IbaguÃ©}\\
+IbaguÃ©, Tolima, Colombia}
+}
+
+\maketitle
+
+\begin{abstract}
+Se presenta el diseÃ±o, la simulaciÃ³n y la implementaciÃ³n de un receptor AM superheterodino sintonizable entre 1200 y 2000~kHz, con frecuencia intermedia (FI) de 455~kHz y alimentaciÃ³n de 12~V, desarrollado en ElectrÃ³nica de RF (semestre 2026B) como extensiÃ³n del receptor fijo de 1200~kHz. Se conservan la arquitectura y la polarizaciÃ³n del receptor fijo y se sintoniza con tres elementos variables: el condensador del circuito de entrada (225 a 59.4~pF), la bobina del amplificador de RF (68 a 24.5~$\mu$H) y la bobina del oscilador local Colpitts (10 a 2.33~$\mu$H), que con inyecciÃ³n inferior barre de 745 a 1545~kHz. El cÃ¡lculo mostrÃ³ que con la toma de antena del diseÃ±o fijo el rechazo de imagen cae a 29.6~dB en 2000~kHz; al bajar la toma de $n = 0.209$ a $n = 0.137$ se obtienen 34.8~dB calculados y 38.9~dB simulados en el peor caso. En simulaciÃ³n el amplificador de RF entrega 23.1 a 23.6~dB desde la antena hasta el mezclador en toda la banda, el oscilador arranca de 746 a 1545~kHz con 235 a 263~mVpp en el SA612AN y el amplificador de FI resuena en 453~kHz con 9.6~kHz de ancho de banda.
+\end{abstract}
+
+\begin{IEEEkeywords}
+receptor superheterodino, AM, sintonÃ­a, SA612A, oscilador Colpitts, frecuencia imagen, frecuencia intermedia, amplificador sintonizado.
+\end{IEEEkeywords}
+
+% ============================================================
+\section{IntroducciÃ³n}
+
+El receptor superheterodino traslada la seÃ±al recibida a una frecuencia intermedia (FI) fija, donde la amplificaciÃ³n y la selectividad se obtienen con circuitos sintonizados de alto $Q$ que no necesitan reajustarse. Para cambiar de emisora basta con mover la frecuencia del oscilador local (OL) y la de los tanques de preselecciÃ³n, mientras que la FI y su amplificador no cambian \cite{tomasi}.
+
+En una prÃ¡ctica anterior se diseÃ±Ã³ e implementÃ³ un receptor fijo para 1200~kHz. En este trabajo ese receptor se convierte en uno sintonizable que cubre de 1200 a 2000~kHz con la misma FI de 455~kHz y la misma alimentaciÃ³n de 12~V. El sistema conserva sus cinco etapas: el circuito de entrada (C/E), el amplificador de RF (ARF), el OL Colpitts, el mezclador integrado SA612AN y el amplificador de FI (AFI). Igual que en el receptor fijo, el sistema termina en la salida de FI y no incluye detector ni demodulador.
+
+El informe presenta el plan de frecuencias en toda la banda, el cÃ¡lculo de los elementos variables, la evaluaciÃ³n de alternativas, las simulaciones en cinco puntos de la banda (que llevaron a cambiar la toma de antena) y los resultados experimentales.
+
+% ============================================================
+\section{Objetivos}
+
+\subsection{Objetivo general}
+DiseÃ±ar, simular, implementar y caracterizar un receptor AM superheterodino sintonizable entre 1200 y 2000~kHz con FI de 455~kHz, a partir del receptor fijo de 1200~kHz, evaluando alternativas de sintonÃ­a y seleccionando la soluciÃ³n tÃ©cnicamente mÃ¡s adecuada.
+
+\subsection{Objetivos especÃ­ficos}
+\begin{itemize}
+  \item Definir el plan de frecuencias (RF, OL, FI e imagen) en toda la banda y verificar el rechazo de imagen en el extremo mÃ¡s desfavorable.
+  \item Calcular el rango de los elementos variables del circuito de entrada, del ARF y del OL, manteniendo la polarizaciÃ³n del receptor fijo.
+  \item Garantizar el arranque del OL y un nivel adecuado para el SA612AN entre 745 y 1545~kHz.
+  \item Evaluar alternativas de sintonÃ­a (elemento variable, tipo de inyecciÃ³n, ajuste conjunto o independiente) y justificar la selecciÃ³n.
+  \item Verificar por simulaciÃ³n (ngspice / LTspice) la respuesta del C/E + ARF y el OL en varios puntos de la banda.
+  \item Implementar y medir cada etapa y el sistema integrado en los extremos y en el centro de la banda, y comparar teorÃ­a, simulaciÃ³n y mediciÃ³n.
+\end{itemize}
+
+% ============================================================
+\section{Marco teÃ³rico}
+
+\subsection{Receptor superheterodino}
+El mezclador multiplica la seÃ±al de RF por la del OL; a su salida aparecen las frecuencias suma y diferencia, y un filtro sintonizado selecciona la diferencia:
+\begin{equation}
+  f_{FI} = \left| f_{RF} - f_{OL} \right| .
+\end{equation}
+Si $f_{OL} < f_{RF}$ se habla de inyecciÃ³n inferior; si $f_{OL} > f_{RF}$, de inyecciÃ³n superior \cite{tomasi,krauss}. En un receptor sintonizable el OL sigue a la seÃ±al para que la diferencia sea siempre la FI.
+
+\subsection{Frecuencia imagen}
+Una segunda frecuencia de entrada, simÃ©trica a $f_{RF}$ respecto al OL, tambiÃ©n produce la FI. Con inyecciÃ³n inferior,
+\begin{equation}
+  f_{img} = f_{OL} - f_{FI} = f_{RF} - 2 f_{FI}.
+\end{equation}
+La imagen debe atenuarse antes del mezclador. Un tanque de $Q$ cargado la atenÃºa en
+\begin{equation}
+  \alpha = \sqrt{1 + Q^2 \rho^2}, \qquad \rho = \frac{f_{img}}{f_{RF}} - \frac{f_{RF}}{f_{img}},
+  \label{eq:alfa}
+\end{equation}
+y el rechazo de varios tanques en cascada se suma en decibeles. Como $f_{img}$ estÃ¡ siempre $2f_{FI} = 910$~kHz por debajo de $f_{RF}$, su separaciÃ³n relativa disminuye al subir la frecuencia: el peor caso es el extremo alto de la banda.
+
+\subsection{SintonÃ­a de un tanque LC}
+Un tanque LC paralelo resuena en $f_0 = 1/(2\pi\sqrt{LC})$, de modo que para cubrir una relaciÃ³n de frecuencias $f_{max}/f_{min}$ el elemento variable ($L$ o $C$) debe cambiar en
+\begin{equation}
+  \frac{X_{max}}{X_{min}} = \left(\frac{f_{max}}{f_{min}}\right)^2 .
+  \label{eq:rango}
+\end{equation}
+Su $Q$ cargado es $Q = R_T/X_L$, donde $R_T$ es el paralelo de la resistencia de pÃ©rdidas de la bobina, $R_p = X_L^2/r$, con las cargas reflejadas; el ancho de banda es $B = f_0/Q$. Si se varÃ­a $C$ con $L$ fija, $X_L$ crece con la frecuencia y el $Q$ baja; si se varÃ­a $L$ con $C$ fija, $X_L$ disminuye al subir la frecuencia y el $Q$ sube. Una carga $R$ en una toma de relaciÃ³n $n = N_{toma}/N_{total}$ se refleja como $R/n^2$, y en un derivador capacitivo $C_1$--$C_2$ como \cite{bowick}
+\begin{equation}
+  R_{ref} = \frac{R}{\left(\dfrac{C_1}{C_1+C_2}\right)^2}, \qquad C_{eq} = \frac{C_1 C_2}{C_1 + C_2}.
+\end{equation}
+
+\subsection{Amplificador sintonizado en emisor comÃºn}
+Con una resistencia de emisor $R_{E1}$ sin desacoplar, la ganancia en el colector es aproximadamente
+\begin{equation}
+  A_v \approx -\frac{R_T}{r_e + R_{E1}}, \qquad r_e = \frac{V_T}{I_C},
+\end{equation}
+de modo que $R_{E1}$ fija una ganancia predecible y estable frente a la dispersiÃ³n de $h_{fe}$ \cite{razavi}.
+
+\subsection{Oscilador Colpitts}
+El Colpitts usa un divisor capacitivo $C_1$--$C_2$ en paralelo con $L$; oscila en $f_0 = 1/(2\pi\sqrt{L\,C_{eq}})$. En emisor comÃºn la realimentaciÃ³n es $\beta = C_1/C_2$ y el arranque exige $\beta A_v \geq 1$; en la prÃ¡ctica se diseÃ±a con $\beta A_v \approx 2$ \cite{krauss}. Si se sintoniza variando $L$, la relaciÃ³n $\beta$ no cambia, pero sÃ­ $R_p = 2\pi f Q L$ y con ella la ganancia.
+
+\subsection{Mezclador SA612A}
+El SA612A (NE602) integra un mezclador de celda de Gilbert doblemente balanceado y un transistor para oscilador. Se alimenta con 4.5 a 8~V (mÃ¡ximo 9~V); su entrada (pines 1--2) y su salida (pines 4--5) tienen unos 1.5~k$\Omega$, la ganancia de conversiÃ³n tÃ­pica es de 17~dB y admite un OL externo de 200 a 300~mVpp en el pin 6. Funciona hasta 500~MHz, por lo que la banda de 1200--2000~kHz no le impone ninguna restricciÃ³n \cite{sa612}.
+
+% ============================================================
+\section{DiseÃ±o del sistema}
+
+\subsection{Especificaciones}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Especificaciones del receptor sintonizable.}
+\label{tab:specs}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.9cm}}
+\toprule
+\textbf{ParÃ¡metro} & \textbf{Valor} \\
+\midrule
+Banda de RF & 1200 a 2000 kHz \\
+Frecuencia intermedia & 455 kHz \\
+Oscilador local & 745 a 1545 kHz (inyecciÃ³n inferior) \\
+Frecuencia imagen & 290 a 1090 kHz \\
+Ancho de banda de FI & 10 kHz ($Q_{FI} = 45.5$) \\
+Rechazo de imagen & $\geq 30$ dB en toda la banda \\
+AlimentaciÃ³n & 12 V (6 V regulados para el SA612AN) \\
+Transistores & 2N2222 ($h_{fe}\approx 100$--200) \\
+Antena & Fuente de 50 $\Omega$, nivel del orden de mV \\
+Carga de FI & $R_L = 1$ k$\Omega$ \\
+Punto de partida & Receptor fijo de 1200 kHz (valores finales) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Arquitectura}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_bloques_sint.png}
+\caption{Diagrama de bloques del receptor superheterodino sintonizable de 1200 a 2000~kHz. Los elementos variables se indican en cada bloque.}
+\label{fig:bloques}
+\end{figure*}
+
+La antena entrega la seÃ±al al circuito de entrada, un tanque con bobina con toma cuyo condensador $C_t$ es variable. El ARF amplifica con un segundo tanque, ahora con bobina variable, y entrega la seÃ±al al pin 1 del SA612AN por el mismo derivador capacitivo del receptor fijo. El OL Colpitts, con bobina variable, inyecta de 745 a 1545~kHz en el pin 6. La salida del mezclador (pin 4) excita el tanque de FI y el AFI, que no cambian porque la FI es la misma (Fig.~\ref{fig:bloques}). Para sintonizar una emisora se ajustan los tres elementos variables segÃºn la tabla de sintonÃ­a (Tabla~\ref{tab:sintonia}).
+
+\subsection{Plan de frecuencias}
+Con inyecciÃ³n inferior, $f_{OL} = f_{RF} - 455$~kHz y $f_{img} = f_{RF} - 910$~kHz. En los extremos:
+\begin{gather}
+  f_{OL} = 745\ \text{a}\ 1545\ \text{kHz}, \qquad f_{img} = 290\ \text{a}\ 1090\ \text{kHz}, \\
+  \rho(1200) = \frac{290}{1200} - \frac{1200}{290} = -3.90, \\
+  \rho(2000) = \frac{1090}{2000} - \frac{2000}{1090} = -1.29 .
+\end{gather}
+El $|\rho|$ cae a la tercera parte en 2000~kHz, por lo que ese extremo define el rechazo de imagen. La imagen siempre queda por debajo de la banda (la mayor, 1090~kHz, es menor que 1200~kHz), asÃ­ que la preselecciÃ³n puede rechazarla en toda la banda.
+
+Por (\ref{eq:rango}), los elementos variables deben cambiar en
+\begin{equation}
+  \left(\frac{2000}{1200}\right)^2 = 2.78 \ \text{(C/E y ARF)}, \qquad \left(\frac{1545}{745}\right)^2 = 4.30 \ \text{(OL)}.
+\end{equation}
+
+\subsection{OrganizaciÃ³n del equipo}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Responsabilidad tÃ©cnica de cada integrante.}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+\textbf{Estudiante} & \textbf{Etapa a cargo} \\
+\midrule
+CÃ©sar A. GonzÃ¡lez Bazzani & Entrada RF + amplificador de RF \\
+AndrÃ©s F. Triana Vega & Oscilador local + mezclador SA612AN \\
+MarÃ­a C. Villoria Molina & Amplificador de FI + caracterizaciÃ³n experimental \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{EsquemÃ¡tico}
+La Fig.~\ref{fig:esquematico} muestra el esquemÃ¡tico completo con los valores finales; los elementos variables se dibujan con flecha.
+
+\begin{sidewaysfigure*}
+\centering
+\includegraphics[width=0.97\textheight]{esquematico_sintonizable_1200_2000kHz.pdf}
+\caption{EsquemÃ¡tico del receptor superheterodino sintonizable de 1200 a 2000~kHz con los valores finales.}
+\label{fig:esquematico}
+\end{sidewaysfigure*}
+
+% ============================================================
+\section{CÃ¡lculos de diseÃ±o}
+Se conservan todos los valores del receptor fijo (polarizaciones, $R_d = 6.2$~k$\Omega$, $R_{E1}$, derivadores, divisor del OL y AFI) y solo se calculan los elementos variables. Como el extremo de 1200~kHz es el diseÃ±o fijo, se calcula el extremo de 2000~kHz. Se mantienen los supuestos del diseÃ±o fijo: bobinas con $r = 3~\Omega$ serie (en el OL, $Q_0 = 100$), $R_{in,ARF} = 11.05$~k$\Omega$, $R_{ref} = 22.4$~k$\Omega$ y $r_o = 50$~k$\Omega$, que no dependen de la frecuencia. Los cÃ¡lculos manuscritos se anexan en el ApÃ©ndice~A.
+
+\subsection{Circuito de entrada: condensador variable}
+La bobina de 68~$\mu$H se mantiene. La capacidad total necesaria en 2000~kHz es
+\begin{equation}
+  C_{tot} = \frac{1}{(2\pi\cdot2000\ \text{kHz})^2(68\ \mu\text{H})} = 93.1\ \text{pF}.
+\end{equation}
+La capacidad parÃ¡sita (Miller de la base del ARF y cableado) se obtiene del ajuste del receptor fijo: $C_{par} = 258.7 - 225 = 33.7$~pF. Entonces
+\begin{equation}
+  C_t(2000) = 93.1 - 33.7 = 59.4\ \text{pF}, \qquad C_t(1200) = 225\ \text{pF}.
+\end{equation}
+Se necesita un condensador variable de unos 10--270~pF (o una secciÃ³n de un variable de 365~pF); un trimmer de 120~pF no alcanza.
+
+\subsubsection{$Q$ en 2000~kHz con la toma original}
+Con $n = 0.209$ ($R_{ant,ref} = 1145~\Omega$):
+\begin{gather}
+  X_L = 2\pi(2000\ \text{kHz})(68\ \mu\text{H}) = 854.5\ \Omega, \\
+  R_p = \frac{854.5^2}{3} = 243.4\ \text{k}\Omega, \\
+  R_T = 243.4\text{k} \parallel 11.05\text{k} \parallel 1145 = 1033\ \Omega, \\
+  Q = \frac{1033}{854.5} = 1.21, \qquad \alpha_{C/E} = 5.4\ \text{dB}.
+\end{gather}
+Como $L$ es fija, $X_L$ crece con $f$ mientras $R_T$ casi no cambia, y el $Q$ cae de 2 a 1.21.
+
+\subsection{Amplificador de RF: bobina variable}
+Se mantienen $C_1 = 330$~pF y $C_2 = 1$~nF ($C_{eq} = 258.7$~pF de diseÃ±o):
+\begin{gather}
+  L(2000) = \frac{1}{(2\pi\cdot2000\ \text{kHz})^2(258.7\ \text{pF})} = 24.48\ \mu\text{H}, \\
+  L(2000) = 68\left(\frac{1200}{2000}\right)^2 = 24.48\ \mu\text{H}.
+\end{gather}
+La bobina debe variar de 24.5 a 68~$\mu$H (2.78:1). En 2000~kHz:
+\begin{gather}
+  X_L = 307.6\ \Omega, \qquad R_p = \frac{307.6^2}{3} = 31.5\ \text{k}\Omega, \\
+  R_T = 6.2\text{k}\parallel 22.4\text{k}\parallel 50\text{k}\parallel 31.5\text{k}, \\
+  R_T = 3881\ \Omega, \\
+  Q = \frac{3881}{307.6} = 12.6, \\
+  \alpha_{ARF} = \sqrt{1+(12.6\cdot1.29)^2} = 16.3 \rightarrow 24.2\ \text{dB}, \\
+  A_{v,col} = \frac{3881}{13+510} = 7.42, \\
+  A_{v,pin1} = 7.42(0.259) = 1.92 .
+\end{gather}
+La ganancia casi no cambia respecto a 1200~kHz ($A_{v,col} = 8.1$) porque $R_T$ lo fijan $R_d$ y $R_{ref}$; el $Q$ sube porque baja $X_L$.
+
+\subsection{Rechazo de imagen y correcciÃ³n de la toma de antena}
+Con la toma original, en 2000~kHz:
+\begin{equation}
+  \alpha_T = \alpha_{C/E} + \alpha_{ARF} = 5.4 + 24.2 = 29.6\ \text{dB} < 30\ \text{dB},
+\end{equation}
+es decir, no se cumple la especificaciÃ³n. Para corregirlo sin tocar ningÃºn condensador se baja la toma de antena de modo que el C/E tenga $Q = 2.5$ en 2000~kHz:
+\begin{gather}
+  R_T = 2.5(854.5) = 2136\ \Omega, \\
+  R_{ant,ref} = \left(\frac{1}{2136} - \frac{1}{11\,050} - \frac{1}{243.4\text{k}}\right)^{-1} = 2677\ \Omega, \\
+  n = \sqrt{\frac{50}{2677}} = 0.137, \\
+  L_b = n^2 L = 1.27\ \mu\text{H}, \qquad L_a = (1-n)^2 L = 50.7\ \mu\text{H}.
+\end{gather}
+Con la nueva toma, $\alpha_{C/E}(2000) = 10.6$~dB y $\alpha_T = 10.6 + 24.2 = 34.8$~dB. En 1200~kHz el $Q$ del C/E sube a 4.10 y el rechazo total a 54.2~dB. La toma mÃ¡s baja ademÃ¡s eleva la tensiÃ³n que llega a la base ($1/n$ pasa de 4.8 a 7.3).
+
+\subsection{Oscilador local: bobina variable}
+Se mantienen $C_1 = 6.8$~nF y $C_2 = 13.7$~nF ($C_{eq} = 4.564$~nF, $\beta = 0.5$):
+\begin{gather}
+  L(1545) = \frac{1}{(2\pi\cdot1545\ \text{kHz})^2(4.564\ \text{nF})} = 2.325\ \mu\text{H}, \\
+  L(1545) = 10\left(\frac{745}{1545}\right)^2 = 2.325\ \mu\text{H}.
+\end{gather}
+La bobina debe variar de 2.33 a 10~$\mu$H (4.30:1). La condiciÃ³n de arranque en 1545~kHz es
+\begin{gather}
+  R_p = 2\pi(1545\ \text{kHz})(100)(2.325\ \mu\text{H}) = 2257\ \Omega, \\
+  A_v = \frac{470\parallel2257}{2.8+100} = \frac{389}{102.8} = 3.78, \\
+  \beta A_v = 0.5(3.78) = 1.89 \geq 1 ,
+\end{gather}
+frente a 2.08 en 745~kHz, por lo que el arranque estÃ¡ garantizado en toda la banda. El divisor 10~k$\Omega$/330~$\Omega$ hacia el pin 6 no cambia.
+
+\subsection{Mezclador SA612AN y amplificador de FI}
+El SA612AN conserva sus conexiones (regulador 78L06, entrada en el pin 1, OL externo en el pin 6 y salida en el pin 4). El tanque de FI ($L_{fi} = 10~\mu$H, $C_{fi} = 12.2$~nF) y el AFI (tanque de 10~$\mu$H con derivador 14~nF/100~nF, $R_d = 2.7$~k$\Omega$, $Q = 45.5$, $A_v = 1.5$ sobre 1~k$\Omega$) son los del receptor fijo, porque la FI no cambia.
+
+\subsection{Tabla de sintonÃ­a}
+Con la toma de antena corregida, cada emisora se sintoniza ajustando los tres elementos segÃºn la Tabla~\ref{tab:sintonia}. Como cada tanque se ajusta por separado (no hay ajuste conjunto), no se necesita cÃ¡lculo de seguimiento.
+
+\begin{table*}[!t]
+\centering\small
+\caption{Tabla de sintonÃ­a calculada (toma de antena $n = 0.137$).}
+\label{tab:sintonia}
+\begin{tabular}{rrrrrrrrrrrr}
+\toprule
+$f_{RF}$ & $f_{OL}$ & $f_{img}$ & $C_t$ & $Q_{C/E}$ & $L_{ARF}$ & $Q_{ARF}$ & $L_{OL}$ & $\alpha_{C/E}$ & $\alpha_{ARF}$ & $\alpha_T$ & $\beta A_v$\\
+(kHz) & (kHz) & (kHz) & (pF) & & ($\mu$H) & & ($\mu$H) & (dB) & (dB) & (dB) & \\
+\midrule
+1200 & 745 & 290 & 225.0 & 4.10 & 68.00 & 8.22 & 10.000 & 24.1 & 30.1 & 54.2 & 2.08 \\
+1400 & 945 & 490 & 156.4 & 3.54 & 49.96 & 9.42 & 6.215 & 19.0 & 27.5 & 46.5 & 2.03 \\
+1600 & 1145 & 690 & 111.8 & 3.11 & 38.25 & 10.56 & 4.233 & 15.5 & 26.0 & 41.5 & 1.98 \\
+1800 & 1345 & 890 & 81.3 & 2.77 & 30.22 & 11.63 & 3.068 & 12.8 & 25.0 & 37.8 & 1.94 \\
+2000 & 1545 & 1090 & 59.4 & 2.50 & 24.48 & 12.62 & 2.325 & 10.6 & 24.2 & 34.8 & 1.89 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Resumen de valores}
+
+\begin{table*}[!t]
+\centering\small
+\caption{Valores finales por etapa (en negrita, los que cambian respecto al receptor fijo).}
+\label{tab:resumen}
+\begin{tabularx}{\textwidth}{lL}
+\toprule
+\textbf{Etapa} & \textbf{Componentes} \\
+\midrule
+C/E & Bobina $L = 68~\mu$H con toma: \textbf{$L_a = 50.7~\mu$H, $L_b = 1.27~\mu$H ($n = 0.137$)}; \textbf{$C_t$ variable 59.4--225 pF} (variable de 10--270 pF); $C_b = 100$ nF \\
+ARF & Q1 2N2222; $R_1 = 24$ k, $R_2 = 33$ k, $R_{E1} = 510~\Omega$, $R_{E2} = 2.4$ k $\parallel$ 100 nF; $L_c = 10$ mH, $C_c = 10$ nF; tanque \textbf{$L$ variable 24.5--68~$\mu$H}, $R_d = 6.2$ k, $C_1 = 330$ pF, $C_2 = 1$ nF; salida al pin 1 por 10 nF \\
+Mezclador & SA612AN; regulador 78L06 + 100 nF; pin 2 a tierra por 10 nF; pin 6 por 10 nF; pines 5 y 7 sin conectar \\
+OL Colpitts & Q2 2N2222; $R_1 = 9.1$ k, $R_2 = 2.7$ k, $R_c = 470~\Omega$, $R_{E1} = 100~\Omega$, $R_{E2} = 110~\Omega \parallel 1~\mu$F; \textbf{$L$ variable 2.33--10~$\mu$H}, $C_1 = 6.8$ nF, $C_2 = 13.7$ nF, $R_{dc} = 1$ k, $C_c = C_B = 10$ nF; divisor 10 k/330 $\Omega$ \\
+Tanque de FI del mezclador & 100 nF desde el pin 4, $L_{fi} = 10~\mu$H, $C_{fi} = 12.2$ nF, acople a la base del AFI por 1 $\mu$F \\
+AFI & Q3 2N2222; $R_1 = 33$ k, $R_2 = 43$ k, $R_{E1} = 100~\Omega$, $R_{E2} = 1.8$ k $\parallel$ 1 $\mu$F; tanque $L = 10~\mu$H, $R_d = 2.7$ k, $C_2 = 14$ nF, $C_1 = 100$ nF, $R_L = 1$ k \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% ============================================================
+\section{EvaluaciÃ³n de alternativas}
+Para cada decisiÃ³n nueva del receptor sintonizable se compararon al menos dos soluciones con criterios de desempeÃ±o, factibilidad experimental y complejidad. La opciÃ³n seleccionada se marca en negrita. Las alternativas del mezclador y del AFI son las del receptor fijo.
+
+\newcommand{\alttabla}[2]{%
+\begin{table*}[!t]\centering\small
+\caption{#1}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm}LL>{\centering\arraybackslash}p{2.4cm}}
+\toprule
+\textbf{Alternativa} & \textbf{Ventajas} & \textbf{Desventajas} & \textbf{DecisiÃ³n} \\
+\midrule
+#2
+\bottomrule
+\end{tabularx}
+\end{table*}}
+
+\alttabla{Tipo de inyecciÃ³n del OL en la versiÃ³n sintonizable.}{%
+\textbf{InyecciÃ³n inferior} ($f_{OL} = 745$--1545 kHz) & Conserva intacto el diseÃ±o de 1200 kHz; la imagen (290--1090 kHz) siempre queda por debajo de la banda; OL a menor frecuencia, mÃ¡s estable & La bobina del OL debe variar 4.3:1; el rechazo de imagen baja a 34.8 dB en 2000 kHz & \textbf{Seleccionada} \\ \addlinespace
+InyecciÃ³n superior ($f_{OL} = 1655$--2455 kHz) & La bobina del OL solo varÃ­a 2.2:1 & Imagen en 2110--2910 kHz, dentro o cerca de la banda; en 1200 kHz el rechazo cae a 27 dB; hay que rediseÃ±ar el OL & Descartada \\}
+
+\alttabla{Elemento variable en cada tanque.}{%
+\textbf{$C$ variable en el C/E, $L$ variable en ARF y OL} & El C/E conserva su bobina con toma; en ARF y OL se mantienen los derivadores capacitivos, asÃ­ que $\beta$ del Colpitts y la adaptaciÃ³n al SA612AN no cambian; el $Q$ del ARF sube con $f$ y compensa la menor separaciÃ³n de la imagen & Bobinas de nÃºcleo ajustable con rango 2.8:1 y 4.3:1 & \textbf{Seleccionada} \\ \addlinespace
+$C$ variable en los tres tanques (variable de tres secciones) & SintonÃ­a con una sola perilla & CambiarÃ­a $\beta$ del Colpitts y el derivador del ARF; requiere padder y cÃ¡lculo de seguimiento & Descartada \\ \addlinespace
+Diodos varactores & SintonÃ­a elÃ©ctrica con un potenciÃ³metro & Rango de capacidad limitado, $Q$ bajo y distorsiÃ³n con seÃ±ales grandes; disponibilidad & Descartada \\}
+
+\alttabla{Acoplamiento de la antena en la versiÃ³n sintonizable.}{%
+\textbf{Bobina con toma mÃ¡s baja ($n = 0.137$)} & Rechazo de imagen de 34.8 dB en 2000 kHz sin cambiar condensadores; mÃ¡s tensiÃ³n en la base & Rebobinar la toma (1.27~$\mu$H en lugar de 2.97~$\mu$H) & \textbf{Seleccionada} \\ \addlinespace
+Mantener la toma del receptor fijo ($n = 0.209$) & Sin cambios en la bobina & 29.6 dB de rechazo en 2000 kHz: no cumple & Descartada \\ \addlinespace
+Agregar un tercer tanque de RF & MÃ¡s rechazo de imagen & Un elemento variable mÃ¡s que ajustar en cada emisora & Descartada \\}
+
+\alttabla{Oscilador local.}{%
+\textbf{Colpitts en emisor comÃºn con $L$ variable} & $\beta = C_1/C_2$ fijo en toda la banda; $\beta A_v$ de 2.08 a 1.89 & Bobina con rango 4.3:1 & \textbf{Seleccionada} \\ \addlinespace
+Clapp & Frecuencia menos sensible a las capacidades del transistor; sintoniza con un condensador pequeÃ±o & Un componente mÃ¡s; el rango de 2.07:1 en frecuencia exige 4.3:1 en $C_3$ & Descartada \\ \addlinespace
+Hartley con $C$ variable & SintonÃ­a con un solo condensador & Bobina con toma y acople magnÃ©tico preciso; $C$ de 4.3:1 & Descartada \\ \addlinespace
+Oscilador interno del SA612AN & Menos componentes & El curso pide diseÃ±ar el OL como etapa propia & Descartada \\}
+
+% ============================================================
+\section{Simulaciones}
+\label{sec:sim}
+Las etapas se simularon en ngspice 42 y en LTspice con el mismo modelo 2N2222 del receptor fijo ($\beta_F = 200$, $C_{jc} = 8$~pF, $C_{je} = 25$~pF). Siguiendo la guÃ­a del laboratorio, se simularon las etapas sin el mezclador: el SA612AN se representÃ³ con 1.5~k$\Omega$ en el pin 1 y 20~k$\Omega$ en el pin 6. El C/E + ARF y el OL se simularon en los cinco puntos de la Tabla~\ref{tab:sintonia}; en LTspice se usÃ³ \texttt{.step param} para los extremos. Las resistencias de pÃ©rdidas de las bobinas se recalcularon en cada punto ($R_p = X_L^2/r$ en C/E y ARF, $R_p = 2\pi f Q L$ en el OL).
+
+\subsection{Circuito de entrada + ARF}
+PolarizaciÃ³n (\texttt{.op}): $V_B = 6.81$~V, $V_E = 6.13$~V, $I_C = 2.10$~mA, igual que en el receptor fijo porque la polarizaciÃ³n no cambia.
+
+
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{lt_arf_1200.jpg}\\[1pt]
+  {\footnotesize (a) 1200~kHz}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{lt_arf_2000.jpg}\\[1pt]
+  {\footnotesize (b) 2000~kHz}
+\end{minipage}
+\caption{SimulaciÃ³n en LTspice del C/E + ARF en los extremos de la banda, con el cursor en el pico de cada respuesta.}
+\label{fig:lt_arf}
+\end{figure*}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Resultados de simulaciÃ³n del C/E + ARF (ngspice).}
+\label{tab:sim_arf}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ccccc}
+\toprule
+SintonÃ­a & Pico & B ($-3$ dB) & Antena$\rightarrow$pin 1 & Rechazo imagen \\
+(kHz) & (kHz) & (kHz) & (dB) & sim. / calc. (dB) \\
+\midrule
+1200 & 1189.9 & 82.3 & 23.1 & 56.5 / 54.2 \\
+1400 & 1388.4 & 82.0 & 23.3 & 49.0 / 46.5 \\
+1600 & 1586.7 & 80.6 & 23.4 & 44.4 / 41.5 \\
+1800 & 1786.5 & 78.7 & 23.5 & 41.3 / 37.8 \\
+2000 & 1988.4 & 77.0 & 23.6 & 38.9 / 34.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Ganancias del ARF en los extremos de la banda.}
+\label{tab:sim_arf_av}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{1200 kHz} & \multicolumn{2}{c}{2000 kHz} \\
+ParÃ¡metro & Calc. & Sim. & Calc. & Sim. \\
+\midrule
+$A_v$ base $\rightarrow$ colector & 8.1 & 8.6 & 7.42 & 7.6 \\
+$A_v$ base $\rightarrow$ pin 1 & 2.08 & 2.12 & 1.92 & 1.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{AnÃ¡lisis}
+La ganancia desde la antena hasta el pin 1 se mantiene entre 23.1 y 23.6~dB en toda la banda, 3.3~dB mÃ¡s que en el receptor fijo (19.8~dB) porque la toma de antena mÃ¡s baja eleva la tensiÃ³n en la base. Las ganancias del ARF coinciden con el cÃ¡lculo con menos del 6\% de diferencia. El ancho de banda conjunto del C/E y el ARF baja de 82 a 77~kHz al subir la frecuencia porque, al variar la bobina con $C$ fija, el $Q$ del ARF sube de 8.2 a 12.6; en todos los casos es muy superior a los 10~kHz del canal AM.
+
+El rechazo de imagen simulado supera al calculado en 2.3 a 4.1~dB en todos los puntos, y en el peor caso (2000~kHz) vale 38.9~dB, por encima de los 30~dB pedidos. Con la toma original, el cÃ¡lculo daba 29.6~dB en ese extremo, lo que justificÃ³ el cambio de toma.
+
+Los picos quedan entre 10 y 12~kHz (0.6--0.9\%) por debajo de la frecuencia de sintonÃ­a, porque los valores de $C_t$ de la Tabla~\ref{tab:sintonia} suponen la misma capacidad parÃ¡sita (33.7~pF) que con la toma original. Este corrimiento es mucho menor que el ancho de banda de la preselecciÃ³n (77--82~kHz) y en el montaje desaparece al ajustar $C_t$ y $L_{ARF}$ al mÃ¡ximo de la seÃ±al.
+
+\subsection{Oscilador local Colpitts}
+
+
+
+
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Resultados de simulaciÃ³n del OL (ngspice).}
+\label{tab:sim_ol}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cccccc}
+\toprule
+$L_{OL}$ & $f_{OL}$ diseÃ±o & $f_{OL}$ sim. & Tanque & Pin 6 & $\beta A_v$ \\
+($\mu$H) & (kHz) & (kHz) & (Vpp) & (mVpp) & calc. \\
+\midrule
+10.000 & 745 & 746.4 & 8.35 & 263 & 2.08 \\
+6.215 & 945 & 946.1 & 8.13 & 256 & 2.03 \\
+4.233 & 1145 & 1145.8 & 7.90 & 249 & 1.98 \\
+3.068 & 1345 & 1345.4 & 7.67 & 242 & 1.94 \\
+2.325 & 1545 & 1545.0 & 7.46 & 235 & 1.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{AnÃ¡lisis}
+El oscilador arranca en los cinco puntos en menos de 0.1~ms y su frecuencia se aparta menos de 1.4~kHz (0.19\%) de la de diseÃ±o. Al subir la frecuencia la amplitud baja de 263 a 235~mVpp, de acuerdo con la caÃ­da de $\beta A_v$ de 2.08 a 1.89: al reducir $L$ baja $R_p$ y con ella la ganancia. En toda la banda el nivel en el pin 6 queda dentro del intervalo de 200--300~mVpp recomendado para el SA612AN, por lo que no hace falta cambiar el divisor de salida.
+
+\subsection{Amplificador de FI}
+El AFI es el del receptor fijo, por lo que se reutilizan sus simulaciones: polarizaciÃ³n $V_B = 6.52$~V, $V_E = 5.83$~V, $I_C = 3.06$~mA.
+
+
+
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Resultados de simulaciÃ³n del AFI.}
+\label{tab:sim_afi}
+\begin{tabular}{lccc}
+\toprule
+ParÃ¡metro & DiseÃ±o & ngspice & LTspice \\
+\midrule
+$f_0$ & 455 kHz & 453.2 kHz & 453.28 kHz \\
+B $-3$ dB & 10 kHz & 9.6 kHz & -- \\
+$Q$ & 45.5 & 47.3 & -- \\
+$A_v$ base $\rightarrow R_L$ & 1.5 & 1.50 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{AnÃ¡lisis}
+El AFI no depende de la emisora sintonizada: cualquier $f_{RF}$ de la banda se convierte a la misma FI de 455~kHz. Resuena en 453.2~kHz con 9.6~kHz de ancho de banda, suficiente para el canal AM; el corrimiento de 1.8~kHz se corrige con el nÃºcleo de la bobina o con $C_{fi}$.
+
+\subsection{Cambios al diseÃ±o derivados del cÃ¡lculo y la simulaciÃ³n}
+
+\begin{table}[H]
+\centering\small
+\caption{Modificaciones respecto al receptor fijo de 1200 kHz.}
+\label{tab:cambios}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.9cm}LL}
+\toprule
+\textbf{Etapa} & \textbf{Cambio} & \textbf{Motivo} \\
+\midrule
+C/E & $C_t$ fijo de 225 pF $\rightarrow$ variable 59.4--225 pF; toma $n = 0.209 \rightarrow 0.137$ ($L_a = 50.7~\mu$H, $L_b = 1.27~\mu$H) & SintonÃ­a; con la toma original el rechazo de imagen en 2000 kHz era de 29.6 dB \\ \addlinespace
+ARF & $L = 68~\mu$H fija $\rightarrow$ variable 24.5--68~$\mu$H & SintonÃ­a conservando el derivador hacia el SA612AN \\ \addlinespace
+OL & $L = 10~\mu$H fija $\rightarrow$ variable 2.33--10~$\mu$H (745--1545 kHz) & SintonÃ­a con $\beta$ constante \\ \addlinespace
+Mezcl. y AFI & Sin cambios & La FI es la misma \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================
+\section{ImplementaciÃ³n experimental}
+
+\subsection{Materiales y equipos}
+\begin{itemize}
+  \item Transistores 2N2222 ($\times$3), SA612AN, regulador 78L06, bobina de 68~$\mu$H con toma en $L_b = 1.27~\mu$H, bobina de nÃºcleo ajustable de 24.5--68~$\mu$H (ARF), bobina de nÃºcleo ajustable de 2.33--10~$\mu$H (OL), condensador variable de 10--270~pF, bobinas de 10~$\mu$H ($\times$2) y choque de 10~mH, resistencias y condensadores segÃºn la Tabla~\ref{tab:resumen}.
+  \item Fuente DC de 12~V, osciloscopio, generador de seÃ±ales (RF modulada en AM), multÃ­metro, medidor LCR y analizador de espectro.
+  \item Protoboard; sondas $\times$10 para no cargar los tanques.
+\end{itemize}
+
+\subsection{Procedimiento}
+\begin{enumerate}
+  \item Medir con el LCR el rango real de las bobinas variables y del condensador variable, y ubicar la toma de la bobina de entrada.
+  \item Montar cada etapa por separado y verificar la polarizaciÃ³n DC antes de aplicar seÃ±al.
+  \item OL: verificar el arranque y medir frecuencia y nivel en el pin 6 en los extremos de la bobina (745 y 1545~kHz) y en el centro.
+  \item C/E + ARF: para 1200, 1600 y 2000~kHz, ajustar $C_t$ y $L_{ARF}$ al mÃ¡ximo de la salida, medir ganancia y ancho de banda, e inyectar la imagen ($f_{RF} - 910$~kHz) para medir el rechazo.
+  \item AFI: inyectar 455~kHz a travÃ©s de 1.5~k$\Omega$, barrer la frecuencia y obtener la curva de respuesta.
+  \item Integrar el sistema, aplicar una seÃ±al AM en 1200, 1600 y 2000~kHz, sintonizar con los tres elementos variables y medir la FI con el osciloscopio y el analizador de espectro.
+\end{enumerate}
+
+\subsection{Registro fotogrÃ¡fico del montaje}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{montaje_a.jpg}\\[1pt]
+  {\footnotesize (a)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{montaje_b.jpg}\\[1pt]
+  {\footnotesize (b)}
+\end{minipage}
+\caption{Montaje completo del receptor sintonizable en protoboard: (a) y (b) dos vistas.}
+\label{fig:montaje}
+\end{figure}
+
+% ============================================================
+\section{Resultados y anÃ¡lisis}
+\label{sec:resultados}
+\pendiente{PÃ¡rrafo introductorio: cÃ³mo se montÃ³ el receptor (por etapas y luego integrado), quÃ© equipos se usaron y si el docente comprobÃ³ el funcionamiento en la entrega.}
+
+\subsection{PolarizaciÃ³n DC}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Puntos de operaciÃ³n: cÃ¡lculo, simulaciÃ³n y mediciÃ³n.}
+\label{tab:res_dc}
+\begin{tabular}{llccc}
+\toprule
+Etapa & Magnitud & Calculado & Simulado & Medido \\
+\midrule
+ARF (Q1) & $V_B$ & 6.7 V & 6.81 V & \med \\
+ & $V_E$ & 6.0 V & 6.13 V & \med \\
+ & $I_C$ & 2.0 mA & 2.10 mA & \med \\ \addlinespace
+OL (Q2) & $V_B$ & 2.75 V & -- & \med \\
+ & $I_C$ & 9.3 mA & 9.3 mA & \med \\ \addlinespace
+AFI (Q3) & $V_B$ & 6.4 V & 6.52 V & \med \\
+ & $V_E$ & 5.7 V & 5.83 V & \med \\
+ & $I_C$ & 3.0 mA & 3.06 mA & \med \\ \addlinespace
+SA612AN & $V_{CC}$ (pin 8) & 6 V & 6 V & \med \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\pendiente{Comparar los valores medidos con los calculados (error porcentual) y explicar las diferencias ($V_{BE}$ real, tolerancia de resistencias, corriente de base en el divisor).}
+
+\subsection{Elementos variables}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Rango de los elementos variables: requerido y medido con el LCR.}
+\label{tab:res_var}
+\begin{tabular}{lccc}
+\toprule
+Elemento & Requerido & Medido mÃ­n. & Medido mÃ¡x. \\
+\midrule
+$C_t$ (C/E) & 59.4--225 pF & \med & \med \\
+$L_{ARF}$ & 24.5--68 $\mu$H & \med & \med \\
+$L_{OL}$ & 2.33--10 $\mu$H & \med & \med \\
+Toma $L_b$ (C/E) & 1.27 $\mu$H & \multicolumn{2}{c}{\med} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\pendiente{Indicar si los elementos cubren todo el rango; si no, cuÃ¡l es la banda realmente cubierta.}
+
+\subsection{Oscilador local}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Oscilador local: diseÃ±o, simulaciÃ³n y mediciÃ³n.}
+\label{tab:res_ol}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ccccc}
+\toprule
+$f_{OL}$ diseÃ±o & $f_{OL}$ sim. & $f_{OL}$ med. & Pin 6 sim. & Pin 6 med. \\
+(kHz) & (kHz) & (kHz) & (mVpp) & (mVpp) \\
+\midrule
+745 & 746.4 & \med & 263 & \med \\
+1145 & 1145.8 & \med & 249 & \med \\
+1545 & 1545.0 & \med & 235 & \med \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\pendiente{Error de frecuencia, si el OL arrancÃ³ en toda la banda, si el nivel en el pin 6 quedÃ³ entre 200 y 300~mVpp y la pureza espectral (armÃ³nicos en dBc).}
+
+\subsection{Circuito de entrada + ARF}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{med_arf_1200.jpg}
+\caption{Respuesta medida del C/E + ARF en 1200~kHz.}
+\label{fig:med_arf_1200}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{med_arf_2000.jpg}
+\caption{Respuesta medida del C/E + ARF en 2000~kHz.}
+\label{fig:med_arf_2000}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{C/E + ARF: simulaciÃ³n y mediciÃ³n.}
+\label{tab:res_arf}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{1200 kHz} & \multicolumn{2}{c}{1600 kHz} & \multicolumn{2}{c}{2000 kHz} \\
+ParÃ¡metro & Sim. & Med. & Sim. & Med. & Sim. & Med. \\
+\midrule
+$f_0$ (kHz) & 1190 & \med & 1587 & \med & 1988 & \med \\
+B (kHz) & 82.3 & \med & 80.6 & \med & 77.0 & \med \\
+Ant.$\rightarrow$pin 1 (dB) & 23.1 & \med & 23.4 & \med & 23.6 & \med \\
+Imagen (dB) & 56.5 & \med & 44.4 & \med & 38.9 & \med \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\pendiente{Comparar sintonÃ­a, ganancia y ancho de banda; verificar que el rechazo de imagen medido en 2000~kHz supera 30~dB.}
+
+\subsection{Amplificador de FI}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{ParÃ¡metros del AFI: diseÃ±o, simulaciÃ³n y mediciÃ³n.}
+\label{tab:res_afi}
+\begin{tabular}{lccc}
+\toprule
+ParÃ¡metro & DiseÃ±o & Simulado & Medido \\
+\midrule
+$f_0$ & 455 kHz & 453.2 kHz & \med \\
+B $-3$ dB & 10 kHz & 9.6 kHz & \med \\
+$Q$ & 45.5 & 47.3 & \med \\
+$A_v$ base $\rightarrow R_L$ & 1.5 & 1.50 & \med \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\pendiente{Comparar frecuencia central, ancho de banda y ganancia; indicar el ajuste hecho en el nÃºcleo o en $C_{fi}$.}
+
+\subsection{Mezclador y sistema integrado}
+
+
+\pendiente{Verificar $f_{FI} = f_{RF} - f_{OL}$ en cada punto, la ganancia de conversiÃ³n del SA612AN ($V_{pin4}/V_{pin1}$), si la modulaciÃ³n se conserva y si la ganancia total es pareja en la banda.}
+
+% ============================================================
+\section{DiscusiÃ³n}
+
+\subsubsection{Del receptor fijo al sintonizable}
+Al conservar la polarizaciÃ³n, los derivadores y el AFI del receptor fijo, el cambio a sintonizable se redujo a tres elementos variables. La elecciÃ³n de cuÃ¡l elemento variar en cada tanque no es indiferente: en el ARF y el OL variar $L$ mantiene los derivadores capacitivos y con ellos la adaptaciÃ³n al SA612AN y la realimentaciÃ³n $\beta$ del Colpitts; en el C/E variar $C$ permite conservar la bobina con toma de la antena.
+
+\subsubsection{Rechazo de imagen en el extremo alto}
+Con inyecciÃ³n inferior la imagen estÃ¡ siempre 910~kHz por debajo de la seÃ±al, asÃ­ que su separaciÃ³n relativa cae al subir la frecuencia y el rechazo pasa de 54.2~dB en 1200~kHz a 34.8~dB en 2000~kHz. AdemÃ¡s, con $L$ fija y $C$ variable el $Q$ del C/E cae en el extremo alto. Por eso la especificaciÃ³n se verificÃ³ en 2000~kHz y no en 1200~kHz, y ese anÃ¡lisis mostrÃ³ que la toma del receptor fijo dejaba el rechazo en 29.6~dB. En el ARF ocurre lo contrario: con $C$ fija el $Q$ sube de 8.2 a 12.6 y compensa en parte la pÃ©rdida.
+
+\subsubsection{Compromisos de diseÃ±o}
+La inyecciÃ³n inferior conserva el diseÃ±o de 1200~kHz y aleja la imagen de la banda, pero obliga a que la bobina del OL varÃ­e 4.3:1, un rango difÃ­cil para una sola bobina de nÃºcleo ajustable; si la bobina disponible no lo alcanza, se puede dividir la banda en dos o conmutar tomas. Sintonizar con tres ajustes independientes es mÃ¡s lento que con un variable de tres secciones, pero evita el cÃ¡lculo de seguimiento y permite llevar cada tanque exactamente a su pico.
+
+\subsubsection{Limitaciones}
+Las etapas se simularon sin el mezclador, con resistencias equivalentes en los pines 1 y 6; la resistencia del pin 6 (20~k$\Omega$) es supuesta. Se supuso el mismo $Q$ de bobina en todo el rango, aunque una bobina de nÃºcleo ajustable suele perder $Q$ con el nÃºcleo afuera. La capacidad parÃ¡sita del C/E se tomÃ³ del receptor fijo, lo que explica el corrimiento de 10--12~kHz de los picos simulados.
+
+\subsubsection{TeorÃ­a, simulaciÃ³n y mediciÃ³n}
+Las frecuencias del OL simuladas se apartaron menos del 0.2\% del diseÃ±o y las ganancias del ARF menos del 6\%; el rechazo de imagen simulado superÃ³ al calculado en todos los puntos. \pendiente{Agregar la comparaciÃ³n con las mediciones y las causas de las diferencias (tolerancias, $Q$ real de las bobinas variables, parÃ¡sitas del protoboard, carga de las sondas).}
+
+% ============================================================
+\section{Conclusiones}
+\begin{itemize}
+  \item El receptor fijo de 1200~kHz se extendiÃ³ a la banda de 1200--2000~kHz cambiando solo tres elementos: $C_t$ del C/E (225--59.4~pF), $L$ del ARF (68--24.5~$\mu$H) y $L$ del OL (10--2.33~$\mu$H); la polarizaciÃ³n, los derivadores, el mezclador y el AFI no cambiaron.
+  \item Con inyecciÃ³n inferior el peor caso de imagen estÃ¡ en 2000~kHz; la toma de antena del receptor fijo dejaba 29.6~dB y al bajarla a $n = 0.137$ el rechazo calculado sube a 34.8~dB y el simulado a 38.9~dB.
+  \item El C/E + ARF simulado entrega 23.1 a 23.6~dB desde la antena hasta el SA612AN en toda la banda, con 77 a 82~kHz de ancho de banda.
+  \item Variar $L$ en el Colpitts mantiene $\beta = 0.5$; $\beta A_v$ va de 2.08 a 1.89 y el OL simulado arranca de 746.4 a 1545.0~kHz con 263 a 235~mVpp en el pin 6, dentro del rango del SA612AN.
+  \item El AFI del receptor fijo (453.2~kHz, 9.6~kHz de ancho de banda) sirve sin cambios para toda la banda.
+  \item \pendiente{ConclusiÃ³n sobre el funcionamiento medido del receptor integrado en la banda.}
+\end{itemize}
+
+% ============================================================
+\begin{thebibliography}{9}
+\bibitem{bowick} Bowick, C. (2008). \textit{RF circuit design} (2.Âª ed.). Newnes.
+\bibitem{krauss} Krauss, H. L., Bostian, C. W., y Raab, F. H. (1980). \textit{Solid state radio engineering}. John Wiley \& Sons.
+\bibitem{sa612} NXP Semiconductors. (s.f.). \textit{SA612A: Double-balanced mixer and oscillator} [Hoja de datos].
+\bibitem{2n2222} ON Semiconductor. (s.f.). \textit{P2N2222A: Amplifier transistors, NPN silicon} [Hoja de datos].
+\bibitem{razavi} Razavi, B. (2012). \textit{RF microelectronics} (2.Âª ed.). Prentice Hall.
+\bibitem{tomasi} Tomasi, W. (2003). \textit{Sistemas de comunicaciones electrÃ³nicas} (4.Âª ed.). Pearson EducaciÃ³n.
+\bibitem{guia} Universidad de IbaguÃ©. (2026). \textit{GuÃ­a proyecto final: ElectrÃ³nica RF} [GuÃ­a de laboratorio].
+\end{thebibliography}
+
+% ============================================================
+\appendix
+\section{CÃ¡lculos de diseÃ±o a mano}
+Las pÃ¡ginas siguientes reproducen los cÃ¡lculos de diseÃ±o hechos a mano para el receptor sintonizable.
+
+\FloatBarrier
+\includepdf[pages=-,fitpaper=true,pagecommand={}]{figuras/calculos_sintonizable.pdf}
+
+% ============================================================
+% CAPTURAS DE LTSPICE QUE NO SE UBICARON (estÃ¡n en figuras/).
+% Descomentar y mover a la figura que corresponda si aplican:
+%   lt_extra_455k_ac.jpg        colpits.asc, I(R3), pico en 455.39 kHz (-52.35 dB)
+%   lt_extra_455k_tran.jpg      colpits.raw, V(n002), periodo = 455.38 kHz
+%   lt_extra_1208k_n003.jpg     colpits.raw, V(n003), 1.208 MHz, ~650 mV
+%   lt_extra_1203k_n003.jpg     colpits.raw, V(n003), 1.203 MHz, ~8.5 V
+%   lt_extra_1216k_IL2.jpg      colpits.raw, I(L2), 1.216 MHz, ~233 mA
+% Ejemplo:
+%   \begin{figure}[H]\centering
+%   \includegraphics[width=\linewidth]{lt_extra_1208k_n003.jpg}
+%   \caption{...}\label{fig:...}\end{figure}
+
+\end{document}
+

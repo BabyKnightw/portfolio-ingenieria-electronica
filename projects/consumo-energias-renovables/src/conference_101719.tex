@@ -1,0 +1,361 @@
+﻿
+\documentclass[journal]{IEEEtran}
+\usepackage[spanish, english]{babel}
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{array}
+\usepackage{float}
+\title{Consumo y Eficiencia de EnergÃ­as No Contaminantes y Asequibles en el Sector Empresarial y Local}
+\author{Juan~Diego~MarÃ­n,~Cesar~Alejandro~GonzÃ¡lez,~Juan~Felipe~Palma}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\begin{otherlanguage}{spanish}
+\begin{abstract}
+Este estudio examina la viabilidad de las tecnologÃ­as de energÃ­a no contaminante para empresas e industrias cercanas al parque deportivo de IbaguÃ©. Mediante una encuesta a 85 individuos de zonas industriales aledaÃ±as a las bodegas de Mercacentro, analizamos la disposiciÃ³n para adoptar energÃ­as renovables, los obstÃ¡culos percibidos y los apoyos requeridos. Los resultados muestran una fuerte disposiciÃ³n comunitaria (67\% muy dispuestos) pero importantes barreras informativas. Existe un 77,64\% de probabilidad de que los individuos consideren la falta de informaciÃ³n como obstÃ¡culo o estÃ©n muy dispuestos a cambiar hÃ¡bitos. El anÃ¡lisis de regresiÃ³n sugiere que la motivaciÃ³n comunitaria impacta significativamente el tiempo estimado de adopciÃ³n. Concluimos que iniciativas educativas y apoyos tÃ©cnicos y financieros podrÃ­an acelerar la adopciÃ³n.
+\end{abstract}
+\end{otherlanguage}
+\begin{otherlanguage}{english}
+\begin{abstract}
+This study examines the feasibility of non-polluting energy technologies for businesses and industries near the sports park of IbaguÃ©. Through a survey of 85 individuals in industrial areas surrounding the Mercacentro warehouses, we analyzed the willingness to adopt renewable energy, perceived obstacles, and the support needed. Results show strong community willingness (67\% very willing) but significant informational barriers. There is a 77.64\% probability that individuals either consider the lack of information an obstacle or are very willing to change their habits. The regression analysis suggests that community motivation significantly impacts the estimated adoption time. We conclude that educational initiatives and technical and financial support could accelerate adoption.
+\end{abstract}
+\end{otherlanguage}
+
+\section{IntroducciÃ³n}
+\IEEEPARstart{L}{a} implementaciÃ³n de estrategias de energÃ­a no contaminante representa una oportunidad para reducir el impacto ambiental y fomentar el desarrollo sostenible. Sin embargo, estas tecnologÃ­as presentan desafÃ­os de accesibilidad, inversiÃ³n inicial y sostenibilidad econÃ³mica. Esta investigaciÃ³n evalÃºa su viabilidad para el sector empresarial e industrial cercano al parque deportivo de IbaguÃ©, abordando la pregunta: "Â¿PodrÃ­an las estrategias de implementaciÃ³n hacer sostenibles las energÃ­as no contaminantes?"
+
+\section{MetodologÃ­a}
+\subsection{PoblaciÃ³n y Muestra}
+\begin{itemize}
+\item PoblaciÃ³n: Empresas e individuos en zonas industriales cercanas a Mercacentro (IbaguÃ©)
+\item TamaÃ±o poblacional: N = 85
+\item Muestra: n = 85 (muestreo aleatorio simple)
+\item Nivel de confianza: 95\%
+\item Margen de error: 4,8\%
+\end{itemize}
+
+\subsection{RecolecciÃ³n de Datos}
+Se aplicaron encuestas en \emph{Google Forms} midiendo:
+\begin{itemize}
+\item DisposiciÃ³n para cambiar hÃ¡bitos de consumo
+\item PercepciÃ³n sobre estrategias de implementaciÃ³n
+\item Tipos de apoyo requeridos para adopciÃ³n de energÃ­as renovables
+\item InformaciÃ³n recibida sobre energÃ­as renovables
+\end{itemize}
+
+\section{Resultados}
+\subsection{AnÃ¡lisis Descriptivo}
+Antes de presentar la tabla \ref{tab:disposicion}, se preguntÃ³ a los encuestados sobre su disposiciÃ³n a cambiar hÃ¡bitos para adoptar energÃ­as limpias.
+
+\begin{table}[H]
+\centering
+\caption{DisposiciÃ³n para Cambiar HÃ¡bitos de Consumo}
+\label{tab:disposicion}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Variable & CategorÃ­as & FA & FR \\ \midrule
+\multirow{4}{*}{DisposiciÃ³n} & Algo dispuesto & 18 & 0.21 \\
+ & Muy dispuesto & 57 & 0.67 \\
+ & Nada dispuesto & 3 & 0.04 \\
+ & Poco dispuesto & 7 & 0.08 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Se preguntÃ³ tambiÃ©n si los encuestados creen que las estrategias innovadoras podrÃ­an facilitar la adopciÃ³n de estas tecnologÃ­as.
+
+\begin{table}[H]
+\centering
+\caption{Creencias sobre ImplementaciÃ³n de Estrategias}
+\label{tab:creencias}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Variable & CategorÃ­as & FA & FR \\ \midrule
+\multirow{3}{*}{ImplementaciÃ³n} & No & 8 & 0.09 \\
+ & No estoy seguro & 7 & 0.08 \\
+ & SÃ­ & 70 & 0.82 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+La Figura \ref{fig:enter-label} muestra un anÃ¡lisis vectorial de los tipos de apoyo identificados como necesarios por los encuestados para adoptar tecnologÃ­as de energÃ­a renovable.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Captura de pantalla 2025-05-23 031536.png}
+    \caption{Tipos de apoyo requeridos para la adopciÃ³n de energÃ­as renovables (vectorizaciÃ³n de respuestas)}
+    \label{fig:enter-label}
+\end{figure}
+
+\subsection{AnÃ¡lisis ProbabilÃ­stico}
+Planteamiento: CuÃ¡l es la probabilidad de seleccionar a una persona que piense que la falta de informaciÃ³n es un obstÃ¡culo para la adopciÃ³n de energÃ­as no contaminantes o que estÃ© muy dispuesta a cambiar sus hÃ¡bitos de consumo para apoyar dicha adopciÃ³n?
+
+
+\begin{multline}
+P(F \cup D) = P\left(A = \frac{59}{85}\right) + P\left(B = \frac{47}{85}\right) \\
+- P\left( A \cap B = \frac{40}{85} \right) = 77{,}64\%
+\end{multline}
+Probabilidad de seleccionar a alguien que considere la falta de informaciÃ³n como obstÃ¡culo o estÃ© muy dispuesto a cambiar hÃ¡bitos: 0,7764
+\subsection{AnÃ¡lisis Inferencial}
+
+Tabla de contingencia de la frecuencia
+absoluta del tipo de apoyo necesario para
+apoyar las energÃ­as y si la implementaciÃ³n
+de estrategias aumentarÃ­a el uso de estas
+energÃ­as
+\begin{table}[h]
+\centering
+\caption{Frecuencias absolutas}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{3}{c}{Â¿Crees que la implementaciÃ³n de est...?} & \\
+Â¿QuÃ© tipo de apoyo necesit... & No & No estoy seguro/a & SÃ­ & Total \\
+\midrule
+AsesorÃ­a tÃ©cnica & 3 & 2 & 35 & 40 \\
+Financiamiento o subsidios & 3 & 1 & 16 & 20 \\
+InformaciÃ³n clara y confiable & 1 & 0 & 7 & 8 \\
+Mayor disponibilidad de... & 1 & 4 & 12 & 17 \\
+\midrule
+Total & 8 & 7 & 70 & 85 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+Tabla de Medidas resumen de los aÃ±os que
+creen que tardarÃ­a la comunidad en adoptar
+masivamente las energÃ­as renovables
+\begin{table}[h]
+\centering
+\caption{EstadÃ­sticos descriptivos}
+\begin{tabular}{lccc}
+\toprule
+Variable & n & Media & D.E. \\
+\midrule
+AÃ±os comunidad & 85 & 7,75 & 4,98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+
+
+
+\begin{table}[H]
+\centering
+\caption{Intervalos de Confianza para Tiempo de AdopciÃ³n}
+\label{tab:intervalos}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Variable & ParÃ¡metro & EstimaciÃ³n & EE & n & L. Inferior (95\%) & L. Superior (95\%) \\ \midrule
+AÃ±os comunidad & Media & 7.75 & 0.54 & 85 & 6.68 & 8.83 \\
+AÃ±os comunidad & Mediana & 10.00 & 0.85 & 85 & 8.31 & 11.69 \\
+AÃ±os comunidad & Varianza & 24.76 & 3.82 & 85 & 18.70 & 34.35 \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+
+\subsection{Proporciones para PoblaciÃ³n Desconocida}
+\begin{equation}
+n = \frac{Z_{\alpha/2}^2 \cdot p \cdot q}{d^2}
+\end{equation}
+
+\begin{table}[h]
+\centering
+\caption{ParÃ¡metros para cÃ¡lculo de proporciones (poblaciÃ³n desconocida)}
+\begin{tabular}{lc}
+\toprule
+ParÃ¡metro & Valor \\ 
+\midrule
+$Z_{\alpha/2}$ & Valor Z segÃºn nivel de confianza \\
+$p$ & ProporciÃ³n esperada (0.5 si no se conoce) \\
+$q$ & $1 - p$ \\
+$d$ & Margen de error deseado \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Media para PoblaciÃ³n Desconocida}
+\begin{equation}
+n = \frac{Z_{\alpha/2}^2 \cdot S^2}{d^2}
+\end{equation}
+
+\begin{table}[h]
+\centering
+\caption{ParÃ¡metros para cÃ¡lculo de media (poblaciÃ³n desconocida)}
+\begin{tabular}{lc}
+\toprule
+ParÃ¡metro & Valor \\ 
+\midrule
+$Z_{\alpha/2}$ & Valor Z segÃºn nivel de confianza \\
+$S^2$ & Varianza estimada \\
+$d$ & Margen de error deseado \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proporciones para PoblaciÃ³n Conocida (sin prueba piloto)}
+\begin{equation}
+n = \frac{N \cdot Z_{\alpha/2}^2 \cdot p \cdot q}{d^2 (N - 1) + Z_{\alpha/2}^2 \cdot p \cdot q}
+\end{equation}
+
+\begin{table}[h]
+\centering
+\caption{ParÃ¡metros para cÃ¡lculo de proporciones (poblaciÃ³n conocida)}
+\begin{tabular}{lc}
+\toprule
+ParÃ¡metro & Valor \\ 
+\midrule
+$N$ & TamaÃ±o de la poblaciÃ³n \\
+$Z_{\alpha/2}$ & Valor Z segÃºn nivel de confianza \\
+$p$ & 0.5 (asumiendo mÃ¡xima variabilidad) \\
+$q$ & 0.5 \\
+$d$ & Margen de error deseado \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Media para PoblaciÃ³n Conocida}
+\begin{equation}
+n = \frac{N \cdot Z_{\alpha/2}^2 \cdot S^2}{d^2 (N - 1) + Z_{\alpha/2}^2 \cdot S^2}
+\end{equation}
+
+\begin{table}[h]
+\centering
+\caption{ParÃ¡metros para cÃ¡lculo de media (poblaciÃ³n conocida)}
+\begin{tabular}{lc}
+\toprule
+ParÃ¡metro & Valor \\ 
+\midrule
+$N$ & TamaÃ±o de la poblaciÃ³n \\
+$Z_{\alpha/2}$ & Valor Z segÃºn nivel de confianza \\
+$S^2$ & Varianza estimada \\
+$d$ & Margen de error deseado \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Donde $Z_{\alpha/2}$ es el valor crÃ­tico de la distribuciÃ³n normal estÃ¡ndar para el nivel de confianza deseado
+\item Para un nivel de confianza del 95\%, $Z_{\alpha/2} = 1.96$
+\item Para un nivel de confianza del 99\%, $Z_{\alpha/2} = 2.576$
+\end{itemize}
+
+
+\subsection{Prueba de HipÃ³tesis}
+\subsubsection{Diferencia de Medias}
+Se realizÃ³ una prueba de hipÃ³tesis para determinar si existe una diferencia significativa en el promedio de aÃ±os que creen que tardarÃ¡ su comunidad en adoptar masivamente energÃ­as renovables, entre quienes sÃ­ creen y quienes no creen que la falta de informaciÃ³n influye en ese proceso.
+
+\textbf{HipÃ³tesis:}
+\begin{itemize}
+    \item $H_0$: No hay diferencia significativa entre los promedios.
+    \item $H_1$: Hay una diferencia significativa entre los promedios.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\caption{Resultados comparativos}
+\begin{tabular}{lccccc}
+\hline
+Variable & \multicolumn{2}{c}{Grupo 1 vs Grupo 2} & \multicolumn{3}{c}{EstadÃ­sticos} \\
+\cline{2-3} \cline{4-6}
+ & No & \% & Dif. Medias & IC 95\% & p-valor \\
+\hline
+B & 28 & 46 & & & \\
+Media & \textbf{7,43} & \textbf{7,84} & -0,11 & [-2,12; 1,89] & 0,9095 \\
+\hline
+\end{tabular}
+\end{table}
+
+
+Los resultados indican que existe evidencia estadÃ­stica suficiente para rechazar $H_0$, lo que sugiere que la percepciÃ³n de la influencia de la informaciÃ³n afecta la estimaciÃ³n del tiempo de adopciÃ³n.
+\subsection{RegresiÃ³n lineal}
+\subsubsection{AnÃ¡lisis de RegresiÃ³n}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{Captura de pantalla 2025-05-23 033004.png}
+    \caption{Grafica de dispersiÃ³n con regresiÃ³n lineal}
+    \label{fig:enter-label}
+\end{figure}
+
+Tabla del anÃ¡lisis de regresiÃ³n lineal de
+la disposiciÃ³n de la comunidad para
+adoptar las energÃ­as renovables y los
+aÃ±os que tardarÃ­an
+\begin{table}[H]
+\centering
+\caption{Resumen del Modelo de RegresiÃ³n}
+\label{tab:modelo_regresion}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Variable & N & $R^2$ & $R^2$ Adj. & ECMP & AIC & BIC \\ \midrule
+Â¿QuÃ© tan dispuesto/a estar..? & 85 & 0.06 & 0.05 & 1.44 & 270.63 & 277.96 \\ \bottomrule
+\end{tabular}
+}
+\end{table}
+
+Tabla del coeficiente de regresiÃ³n de la
+disposiciÃ³n de la comunidad para
+adoptar las energÃ­as renovables y los
+aÃ±os que tardarÃ­an
+
+\begin{table}[H]
+\centering
+\caption{Coeficientes del Modelo de RegresiÃ³n Lineal}
+\label{tab:coeficientes}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Coef & Est. & EE & LI(95\%) & LS(95\%) & T & p-valor & CpMallows & VIF \\ \midrule
+constante & 4.56 & 0.23 & 4.10 & 5.03 & 19.48 & $<$0.0001 & -- & -- \\
+Â¿CuÃ¡ntos aÃ±os crees que ta..? & -0.06 & 0.03 & -0.11 & -0.01 & -2.26 & 0.0267 & 5.09 & 1.00 \\ \bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{equation}
+\text{DisposiciÃ³n} = 4{,}56 - 0{,}06 \times \text{Tiempo Estimado de AdopciÃ³n}
+\end{equation}
+
+\begin{itemize}
+\item $R^2 = 0{,}06$
+\item valor-\emph{p} = 0{,}026
+\end{itemize}
+
+\section{DiscusiÃ³n}
+Nuestra investigaciÃ³n, basada en una muestra de 85 empresarios y residentes de la zona industrial de IbaguÃ©, revela que aunque la mayorÃ­a estÃ¡ dispuesta a cambiar hÃ¡bitos para apoyar energÃ­as limpias (67\% muy dispuestos), persisten importantes barreras informativas. El anÃ¡lisis de regresiÃ³n sugiere que mayor disposiciÃ³n comunitaria se correlaciona con menores tiempos estimados de adopciÃ³n, destacando el papel crucial de la motivaciÃ³n en la transiciÃ³n energÃ©tica.
+
+Estudios previos sobre adopciÃ³n de energÃ­as renovables se han enfocado en contextos mÃ¡s urbanos o tecnolÃ³gicamente avanzados. Nuestro enfoque, centrado en la zona industrial de IbaguÃ©, aporta una visiÃ³n desde regiones intermedias. Esta diferencia geogrÃ¡fica y econÃ³mica destaca la importancia de adaptar las estrategias de adopciÃ³n al contexto socioproductivo especÃ­fico.
+
+\section{Conclusiones}
+\begin{itemize}
+\item Existe una fuerte disposiciÃ³n comunitaria para adoptar energÃ­as renovables, pero persisten barreras informativas.
+\item InformaciÃ³n clara y accesible, junto con estrategias de apoyo concretas, podrÃ­an acelerar significativamente la transiciÃ³n.
+\item Las empresas locales estÃ¡n dispuestas al cambio si existen incentivos, educaciÃ³n y acompaÃ±amiento tÃ©cnico adecuados.
+\item La percepciÃ³n comunitaria sugiere que las estrategias innovadoras son suficientemente atractivas para fomentar el interÃ©s en las energÃ­as limpias.
+\item Las polÃ­ticas pÃºblicas deberÃ­an enfocarse en educar, informar y facilitar la adopciÃ³n de tecnologÃ­as energÃ©ticas sostenibles.
+\end{itemize}
+
+\section*{Agradecimientos}
+Agradecemos a las empresas de la zona industrial de IbaguÃ© por su disposiciÃ³n a participar en esta investigaciÃ³n.
+
+\section*{Referencias}
+\begin{enumerate}
+\item Renovables, E. (2014). \emph{EnergÃ­as renovables}. EspaÃ±a: Haya comunicaciÃ³n para todos.
+\item Velasco, J. G. (2009). \emph{EnergÃ­as renovables}. Reverte.
+\item Santamarta, J. (2004). ``Las energÃ­as renovables son el futuro''. \emph{World Watch}, 22(3440.16), 34-39.
+\item RoldÃ¡n MÃ­ntia, J. (2013). \emph{EnergÃ­as renovables: Lo que hay que saber}. Ediciones Paraninfo, SA.
+\item De Kuyper, J. C. V. (2014). ``Fuentes de energÃ­a renovables y no renovables. Aplicaciones''. \emph{Revista Escuela de AdministraciÃ³n de Negocios}, (77), 216-218.
+\end{enumerate}
+
+\end{document}
+
